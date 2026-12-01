@@ -33,7 +33,7 @@ trait SearchableWidget
                 continue;
             }
 
-            if (Str::contains(Str::lower($text), $word)) {
+            if (Str::contains(Str::lower((string) $text), $word)) {
                 return true;
             }
         }

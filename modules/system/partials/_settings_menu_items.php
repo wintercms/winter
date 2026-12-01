@@ -3,7 +3,7 @@ $context = System\Classes\SettingsManager::instance()->getContext();
 
 $collapsedGroups = explode(
     '|',
-    isset($_COOKIE['sidenav_treegroupStatus']) ? $_COOKIE['sidenav_treegroupStatus'] : null
+    $_COOKIE['sidenav_treegroupStatus'] ?? ''
 );
 ?>
 
@@ -19,11 +19,11 @@ $collapsedGroups = explode(
 
             <ul <?= $collapsed ? 'style="overflow: visible; height: 0px; display: none;"' : null ?>>
                 <?php foreach ($items as $item): ?>
-                    <li class="<?= strtolower($item->owner) == $context->owner && strtolower($item->code) == $context->itemCode ? 'active' : false ?>" data-keywords="<?= e(trans($item->keywords)) ?>">
+                    <li class="<?= strtolower($item->owner) == $context->owner && strtolower($item->code) == $context->itemCode ? 'active' : false ?>" data-keywords="<?= $item->keywords ? e(trans($item->keywords)) : '' ?>">
                         <a href="<?= $item->url ?>" ontouchstart="">
                             <i class="<?= $item->icon ?>"></i>
                             <span class="header"><?= e(trans($item->label)) ?></span>
-                            <span class="description"><?= e(trans($item->description)) ?></span>
+                            <span class="description"><?= $item->description ? e(trans($item->description)) : '' ?></span>
                         </a>
                     </li>
                 <?php endforeach ?>

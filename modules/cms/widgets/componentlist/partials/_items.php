@@ -5,7 +5,7 @@
             <div class="group">
                 <h4><a href="#"><?= e(trans($item->title)) ?></a></h4>
                 <i class="<?= e($item->icon) ?>"></i>
-                <span class="description"><?= e(trans($item->description)) ?></span>
+                <span class="description"><?= $item->description ? e(trans($item->description)) : '' ?></span>
             </div>
             <?= $this->makePartial('component_list', ['components'=>$item->items]) ?>
         </li>
