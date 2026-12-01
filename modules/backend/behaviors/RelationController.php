@@ -465,7 +465,7 @@ class RelationController extends ControllerBehavior
          * Determine the partial to use based on the supplied section option
          */
         $section = $options['section'] ?? null;
-        switch (strtolower($section)) {
+        switch (strtolower((string) $section)) {
             case 'toolbar':
                 return $this->toolbarWidget ? $this->toolbarWidget->render() : null;
 

@@ -71,7 +71,7 @@ class MailSetting extends Model
         $this->smtp_port = array_get($mailers['smtp'], 'port', 587);
         $this->smtp_user = array_get($mailers['smtp'], 'username');
         $this->smtp_password = array_get($mailers['smtp'], 'password');
-        $this->smtp_authorization = !!strlen($this->smtp_user);
+        $this->smtp_authorization = !!strlen((string) $this->smtp_user);
         $this->failover_mailers = implode(',', $config->get('mail.mailers.failover.mailers', []));
     }
 

@@ -863,7 +863,7 @@ class MediaManager extends WidgetBase
         $sortBy = $this->getSortBy();
         $sortDirection = $this->getSortDirection();
         $searchTerm = $this->getSearchTerm();
-        $searchMode = strlen($searchTerm) > 0;
+        $searchMode = strlen((string) $searchTerm) > 0;
 
         if (!$searchMode) {
             $this->vars['items'] = $this->listFolderItems($folder, $filter, ['by' => $sortBy, 'direction' => $sortDirection]);
