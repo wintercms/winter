@@ -46,7 +46,7 @@ return [
             'engine' => 'InnoDB',
             'host' => env('DB_HOST', '127.0.0.1'),
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                (PHP_VERSION_ID >= 80500 ? \Pdo\Mysql::ATTR_SSL_CA : \PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
             'password' => env('DB_PASSWORD', ''),
             'port' => env('DB_PORT', '3306'),

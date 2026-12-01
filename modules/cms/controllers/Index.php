@@ -737,7 +737,7 @@ class Index extends Controller
 
         $widgetConfig = $this->makeConfig($formConfigs[$type]);
 
-        $ext = pathinfo($template->fileName, PATHINFO_EXTENSION);
+        $ext = pathinfo((string) $template->fileName, PATHINFO_EXTENSION);
         if ($type === 'content') {
             switch ($ext) {
                 case 'htm':

@@ -527,7 +527,7 @@ class Controller extends ControllerBase
                 /*
                  * Validate the handler partial list
                  */
-                if ($partialList = trim(Request::header('X_WINTER_REQUEST_PARTIALS'))) {
+                if ($partialList = trim((string) Request::header('X_WINTER_REQUEST_PARTIALS'))) {
                     $partialList = explode('&', $partialList);
 
                     foreach ($partialList as $partial) {
