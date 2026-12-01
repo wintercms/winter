@@ -177,7 +177,6 @@ class ReportContainerSecurityTest extends PluginTestCase
     {
         foreach ([UserPreference::class, SystemParameters::class] as $model) {
             $cache = new \ReflectionProperty($model, 'cache');
-            $cache->setAccessible(true);
             $cache->setValue(null, []);
         }
 

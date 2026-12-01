@@ -261,7 +261,6 @@ class RelationControllerScopingTest extends BackendTestCase
     {
         $behavior = $controller->getClassExtension(\Backend\Behaviors\RelationController::class);
         $property = new \ReflectionProperty($behavior, 'pivotWidget');
-        $property->setAccessible(true);
 
         return $property->getValue($behavior);
     }
