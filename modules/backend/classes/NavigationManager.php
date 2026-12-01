@@ -655,6 +655,10 @@ class NavigationManager
      */
     public function getContextOwner()
     {
+        if ($this->contextOwner === null) {
+            return null;
+        }
+
         return $this->aliases[$this->contextOwner] ?? $this->contextOwner;
     }
 

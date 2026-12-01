@@ -266,7 +266,7 @@ class Repeater extends FormWidgetBase
         // outside of the form element that contains all the repeater
         // fields that would normally be used to identify that case
         $handler = $this->controller->getAjaxHandler();
-        if (!$this->loaded && starts_with($handler, $this->alias . 'Form')) {
+        if (!$this->loaded && starts_with((string) $handler, $this->alias . 'Form')) {
             // Attempt to get the index of the repeater
             $handler = str_after($handler, $this->alias . 'Form');
             preg_match("~^(\d+)~", $handler, $matches);
