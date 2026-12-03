@@ -16,7 +16,7 @@
         value="<?= e($field->value) ?>"
         placeholder="<?= e(trans($field->placeholder)) ?>"
         class="form-control"
-        autocomplete="off"
+        <?= $field->hasAttribute('autocomplete') ? '' : 'autocomplete="off"' ?>
         <?= $min !== false ? 'min="' . $min . '"' : ''; ?>
         <?= $max !== false ? 'max="' . $max . '"' : ''; ?>
         <?= $field->hasAttribute('pattern') ? '' : 'pattern="-?\d+(\.\d+)?"' ?>
