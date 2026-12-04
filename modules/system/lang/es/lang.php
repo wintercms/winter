@@ -492,7 +492,7 @@ return [
         'view_the_dashboard' => 'Ver el Escritorio',
         'manage_default_dashboard' => 'Gestionar el escritorio predeterminado',
         'manage_default_dashboard_comment' => 'Este permiso permite al usuario cambiar el escritorio predeterminado, incluida la configuración de los módulos de informes, que se muestra al resto de usuarios del back-end. Esto puede suponer un riesgo de seguridad si se concede a un usuario que no es de confianza.',
-        'manage_branding' => 'Perzonalizar el back-end',
+        'manage_branding' => 'Personalizar el back-end',
         'manage_branding_comment' => 'Este permiso permite al usuario personalizar la apariencia del back-end, incluido el contenido CSS personalizado. Esto puede suponer un riesgo de seguridad si se concede a un usuario que no es de confianza.'
     ],
     'log' => [
