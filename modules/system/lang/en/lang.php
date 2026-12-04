@@ -181,6 +181,7 @@ return [
         'method' => 'Mail method',
         'sender_name' => 'Sender name',
         'sender_email' => 'Sender email',
+        'sendmail_path_invalid' => 'Please specify a valid sendmail path.',
         'php_mail' => 'PHP mail',
         'smtp' => 'SMTP',
         'smtp_address' => 'SMTP address',
