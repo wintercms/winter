@@ -1736,7 +1736,7 @@ class Lists extends WidgetBase
             $value = sprintf($column->format, $value);
         }
 
-        return htmlentities($value, ENT_QUOTES, 'UTF-8', false);
+        return htmlentities((string) $value, ENT_QUOTES, 'UTF-8', false);
     }
 
     /**

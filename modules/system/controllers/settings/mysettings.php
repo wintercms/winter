@@ -13,7 +13,7 @@
                     <a href="<?= $item->url ?>">
                         <div class="item-icon"><i class="<?= $item->icon ?>"></i></div>
                         <h5><?= e(trans($item->label)) ?></h5>
-                        <p><?= e(trans($item->description)) ?></p>
+                        <p><?= $item->description ? e(trans($item->description)) : '' ?></p>
                     </a>
                 </div>
             <?php endforeach ?>
