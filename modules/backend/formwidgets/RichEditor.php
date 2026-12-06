@@ -95,6 +95,7 @@ class RichEditor extends FormWidgetBase
         $this->vars['readOnly'] = $this->readOnly;
         $this->vars['name'] = $this->getFieldName();
         $this->vars['value'] = $this->getLoadValue();
+        $this->vars['previewDocument'] = $this->previewMode ? $this->getPreviewDocument($this->vars['value']) : null;
         $this->vars['toolbarButtons'] = $this->evalToolbarButtons();
         $this->vars['useMediaManager'] = BackendAuth::getUser()->hasAccess('media.manage_media');
 
@@ -129,6 +130,28 @@ class RichEditor extends FormWidgetBase
         }
 
         return $buttons;
+    }
+
+    /**
+     * Returns the document the preview frame renders. The stored value is HTML that nothing has sanitised, so it is
+     * only ever rendered inside a frame sandboxed without `allow-scripts`, never in the backend page itself.
+     */
+    protected function getPreviewDocument($value): string
+    {
+        $value = (string) $value;
+
+        if ($this->fullPage) {
+            return $value;
+        }
+
+        $styles = '<link rel="stylesheet" href="' . e($this->getAssetPath('css/richeditor.css')) . '">';
+
+        if (EditorSetting::isConfigured()) {
+            $styles .= '<style>' . EditorSetting::renderCss() . '</style>';
+        }
+
+        return '<!DOCTYPE html><html><head><meta charset="utf-8">' . $styles . '</head>'
+            . '<body class="fr-view" style="margin: 0">' . $value . '</body></html>';
     }
 
     public function onLoadPageLinksForm()

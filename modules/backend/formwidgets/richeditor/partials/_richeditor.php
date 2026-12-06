@@ -1,6 +1,11 @@
 <!-- Rich Editor -->
 <?php if ($this->previewMode): ?>
-    <div class="form-control"><?= $value ?></div>
+    <iframe
+        class="form-control field-richeditor-preview"
+        sandbox="allow-same-origin"
+        srcdoc="<?= e($previewDocument) ?>"
+        onload="var d = this.contentDocument, s = getComputedStyle(this); if (!d || !d.body) return; if (d.body.classList.contains('fr-view')) { d.body.style.fontFamily = s.fontFamily; d.body.style.fontSize = s.fontSize; d.body.style.color = s.color; } this.style.height = (d.documentElement.scrollHeight + this.offsetHeight - this.clientHeight + parseFloat(s.paddingTop) + parseFloat(s.paddingBottom)) + 'px'"
+    ></iframe>
 <?php else: ?>
     <div
         id="<?= $this->getId() ?>"

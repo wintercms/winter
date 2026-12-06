@@ -352,13 +352,69 @@ class BackendMarkupEscapingTest extends PluginTestCase
         );
     }
 
-    protected function renderRichEditor(array $config = []): string
+    /**
+     * The stored value is HTML that nothing sanitises. Preview mode renders it as markup, so it renders it only inside a
+     * frame whose sandbox withholds `allow-scripts`, never in the backend page.
+     */
+    public function testRichEditorPreviewRendersTheValueOnlyInsideASandboxedFrame()
+    {
+        $value = '<p>Hello <strong>world</strong></p><img src=x onerror="window.pwned=1"><script>window.pwned=2</script>';
+
+        $html = $this->renderRichEditor(['previewMode' => true], $value);
+
+        $this->assertStringNotContainsString('<img', $html);
+        $this->assertStringNotContainsString('<script', $html);
+        $this->assertStringNotContainsString('<strong', $html);
+
+        $this->assertSame(['allow-same-origin'], $this->attributeValues($html, 'sandbox'));
+
+        $documents = $this->attributeValues($html, 'srcdoc');
+        $this->assertCount(1, $documents);
+        $this->assertStringContainsString('<body class="fr-view" style="margin: 0">' . $value . '</body>', $documents[0]);
+    }
+
+    /**
+     * Invalidation case: text that is itself an entity is shown as written, so the attribute is double encoded.
+     */
+    public function testRichEditorPreviewKeepsEncodedTextAsText()
+    {
+        $html = $this->renderRichEditor(['previewMode' => true], '<p>Use &lt;b&gt; for bold</p>');
+
+        $this->assertStringContainsString('<p>Use &lt;b&gt; for bold</p>', $this->attributeValues($html, 'srcdoc')[0]);
+    }
+
+    public function testRichEditorPreviewOfAFullPageIsTheDocumentAsStored()
+    {
+        $value = '<!DOCTYPE html><html><head><title>Page</title></head><body><p>Hi</p></body></html>';
+
+        $html = $this->renderRichEditor(['previewMode' => true, 'fullPage' => true], $value);
+
+        $this->assertSame([$value], $this->attributeValues($html, 'srcdoc'));
+        $this->assertSame(['allow-same-origin'], $this->attributeValues($html, 'sandbox'));
+    }
+
+    /**
+     * Invalidation case: the editor itself is unchanged, and still gets the value escaped in its textarea.
+     */
+    public function testRichEditorEditModeIsNotFramed()
+    {
+        $html = $this->renderRichEditor([], '<p>Hello</p>');
+
+        $this->assertStringNotContainsString('<iframe', $html);
+        $this->assertStringContainsString('data-control="richeditor"', $html);
+        $this->assertStringContainsString('&lt;p&gt;Hello&lt;/p&gt;</textarea>', $html);
+    }
+
+    protected function renderRichEditor(array $config = [], ?string $value = null): string
     {
         $user = new User;
         $user->is_superuser = true;
         $this->actingAs($user);
 
-        return (string) (new RichEditor(new Controller, new FormField('test', 'Test'), ['model' => $user] + $config))->render();
+        $field = new FormField('test', 'Test');
+        $field->value = $value;
+
+        return (string) (new RichEditor(new Controller, $field, ['model' => $user] + $config))->render();
     }
 
     /**
