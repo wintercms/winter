@@ -9,7 +9,7 @@
         value="<?= e($field->value) ?>"
         placeholder="<?= e(trans($field->placeholder)) ?>"
         class="form-control"
-        autocomplete="off"
+        <?= $field->hasAttribute('autocomplete') ? '' : 'autocomplete="off"' ?>
         <?= $field->getAttributes() ?>
     />
 <?php endif ?>
