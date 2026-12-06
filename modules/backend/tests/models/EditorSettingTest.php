@@ -477,4 +477,22 @@ class EditorSettingTest extends PluginTestCase
             'table cell styles' => ['html_style_table_cell'],
         ];
     }
+
+    /**
+     * An iframe `srcdoc` is a whole document that runs with the backend's origin, so a stored one is script in the
+     * session of whoever opens the content. The editor keeps iframes (embeds) but drops the attribute by default, in
+     * the model's default and in the editor's own fallback list alike.
+     */
+    public function testDefaultAllowedAttributesLeaveOutSrcdoc()
+    {
+        $attributes = preg_split('/[\s,]+/', EditorSetting::instance()->getDefaultValue('html_allow_attributes'));
+
+        $this->assertNotContains('srcdoc', $attributes);
+        $this->assertContains('src', $attributes);
+
+        foreach (['richeditor.js', 'build-plugins-min.js'] as $script) {
+            $source = file_get_contents(base_path('modules/backend/formwidgets/richeditor/assets/js/' . $script));
+            $this->assertStringNotContainsString("'srcdoc'", $source, $script);
+        }
+    }
 }
