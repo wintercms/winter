@@ -172,6 +172,9 @@ namespace Backend\Tests\Widgets
             // at the top level of a form: the NO_SAVE_DATA sentinel (-1) must never be
             // written to the model.
             $this->assertNotSame(FormField::NO_SAVE_DATA, $data['nested_nosave'] ?? null);
+
+            // Nor may the raw posted value that the widget declined to save
+            $this->assertArrayNotHasKey('nested_nosave', $data);
         }
 
         public function testDisabledNestedFieldIsNotSaved()

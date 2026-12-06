@@ -1240,9 +1240,11 @@ class Form extends WidgetBase
                 continue;
             }
 
-            // Exclude fields where the widget returns NO_SAVE_DATA
+            // Exclude fields where the widget returns NO_SAVE_DATA, including the raw
+            // posted value collected above, so it never reaches the model
             $widgetValue = $widget->getSaveValue($fieldValue);
             if ($widgetValue === FormField::NO_SAVE_DATA) {
+                $this->dataArrayForget($result, $parts);
                 continue;
             }
             $this->dataArraySet($result, $parts, $widgetValue);
@@ -1488,5 +1490,33 @@ class Form extends WidgetBase
         $array[array_shift($parts)] = $value;
 
         return $array;
+    }
+
+    /**
+     * Variant to array_forget() but preserves dots in key names. Parent arrays left
+     * empty by the removal are removed too, so they are not saved as empty values.
+     */
+    protected function dataArrayForget(array &$array, array $parts): void
+    {
+        $key = array_shift($parts);
+
+        if (!array_key_exists($key, $array)) {
+            return;
+        }
+
+        if (!count($parts)) {
+            unset($array[$key]);
+            return;
+        }
+
+        if (!is_array($array[$key])) {
+            return;
+        }
+
+        $this->dataArrayForget($array[$key], $parts);
+
+        if (!count($array[$key])) {
+            unset($array[$key]);
+        }
     }
 }
