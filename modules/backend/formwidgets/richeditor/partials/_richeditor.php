@@ -18,9 +18,9 @@
             data-editor-lang="<?= $editorLang ?>"
         <?php endif ?>
         <?php if ($toolbarButtons): ?>
-            data-toolbar-buttons="<?= implode(',', $toolbarButtons) ?>"
+            data-toolbar-buttons="<?= e(implode(',', $toolbarButtons)) ?>"
         <?php elseif ($globalToolbarButtons): ?>
-            data-toolbar-buttons="<?= str_replace(" ", "", $globalToolbarButtons) ?>"
+            data-toolbar-buttons="<?= e(str_replace(" ", "", $globalToolbarButtons)) ?>"
         <?php endif ?>
         <?php if ($allowEmptyTags): ?>
             data-allow-empty-tags="<?= e($allowEmptyTags) ?>"

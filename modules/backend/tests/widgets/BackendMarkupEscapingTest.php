@@ -315,6 +315,70 @@ class BackendMarkupEscapingTest extends PluginTestCase
         return json_decode($attributes->item(0)->value, true, 512, JSON_THROW_ON_ERROR);
     }
 
+    /**
+     * The global toolbar is a free-text Editor Setting, written into an attribute on every rich editor.
+     */
+    public function testRichEditorGlobalToolbarButtonsAreEscaped()
+    {
+        EditorSetting::set('html_toolbar_buttons', static::PAYLOAD);
+        SettingsModel::clearInternalCache();
+
+        $html = $this->renderRichEditor();
+
+        $this->assertStringNotContainsString('<img', $html);
+        $this->assertSame([str_replace(' ', '', static::PAYLOAD)], $this->attributeValues($html, 'data-toolbar-buttons'));
+    }
+
+    public function testRichEditorFieldToolbarButtonsAreEscaped()
+    {
+        $html = $this->renderRichEditor(['toolbarButtons' => static::PAYLOAD]);
+
+        $this->assertStringNotContainsString('<img', $html);
+        $this->assertSame([static::PAYLOAD], $this->attributeValues($html, 'data-toolbar-buttons'));
+    }
+
+    /**
+     * Invalidation case: button names, commas and the `|` separator are what a toolbar is made of, and pass unchanged.
+     */
+    public function testRichEditorToolbarButtonsPreserveOrdinaryValues()
+    {
+        EditorSetting::set('html_toolbar_buttons', 'bold, italic, |, insertLink');
+        SettingsModel::clearInternalCache();
+
+        $this->assertSame(['bold,italic,|,insertLink'], $this->attributeValues($this->renderRichEditor(), 'data-toolbar-buttons'));
+        $this->assertSame(
+            ['bold,italic,|,insertLink'],
+            $this->attributeValues($this->renderRichEditor(['toolbarButtons' => 'bold|italic||insertLink']), 'data-toolbar-buttons')
+        );
+    }
+
+    protected function renderRichEditor(array $config = []): string
+    {
+        $user = new User;
+        $user->is_superuser = true;
+        $this->actingAs($user);
+
+        return (string) (new RichEditor(new Controller, new FormField('test', 'Test'), ['model' => $user] + $config))->render();
+    }
+
+    /**
+     * Every value of $attribute in $html, entity decoded by the parser exactly as a browser would.
+     */
+    protected function attributeValues(string $html, string $attribute): array
+    {
+        $document = new DOMDocument;
+        libxml_use_internal_errors(true);
+        $document->loadHTML('<html><body>' . $html . '</body></html>');
+        libxml_clear_errors();
+
+        $values = [];
+        foreach ((new DOMXPath($document))->query('//@' . $attribute) as $node) {
+            $values[] = $node->value;
+        }
+
+        return $values;
+    }
+
     protected function listenForPageLinks(array $links): void
     {
         Event::listen('backend.richeditor.listTypes', fn () => ['test-type' => 'Test']);
