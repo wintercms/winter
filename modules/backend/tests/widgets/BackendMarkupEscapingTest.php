@@ -5,6 +5,7 @@ namespace Backend\Tests\Widgets;
 use Backend\Classes\Controller;
 use Backend\Classes\FormField;
 use Backend\FormWidgets\RichEditor;
+use Backend\Models\BrandSetting;
 use Backend\Models\EditorSetting;
 use Backend\Models\User;
 use Backend\Widgets\Filter;
@@ -13,6 +14,7 @@ use DOMXPath;
 use Event;
 use Winter\Storm\Filesystem\PathResolver;
 use System\Behaviors\SettingsModel;
+use System\Classes\SettingsManager;
 use System\Tests\Bootstrap\PluginTestCase;
 use System\Tests\Concerns\MigratesDatabaseOnce;
 use System\Traits\ViewMaker;
@@ -95,6 +97,45 @@ class BackendMarkupEscapingTest extends PluginTestCase
 
         $filter->setScopeValue($scope, null);
         $this->assertStringContainsString('data-checked="0"', (string) $filter->renderScopeElement($scope));
+    }
+
+    /**
+     * The menu mode is validated on save, but a value stored before that, or written around the model, is still
+     * read back into the main menu of every backend page.
+     */
+    public function testMainMenuModeIsEscaped()
+    {
+        $html = $this->renderMainMenu(static::PAYLOAD);
+
+        // The menu has an avatar image of its own.
+        $this->assertStringNotContainsString('<img src=x', $html);
+        $this->assertStringContainsString('navbar-mode-&quot;&gt;&lt;img src=x onerror=&quot;window.pwned=1"', $html);
+    }
+
+    public function testMainMenuModePreservesItsOptions()
+    {
+        $this->assertStringContainsString('class="navbar control-toolbar navbar-mode-inline_no_icons"', $this->renderMainMenu('inline_no_icons'));
+    }
+
+    protected function renderMainMenu(string $mode): string
+    {
+        $settings = BrandSetting::instance();
+        $settings->menu_mode = $mode;
+        $settings->forceSave();
+        SettingsModel::clearInternalCache();
+
+        $user = new User;
+        $user->is_superuser = true;
+        $this->actingAs($user);
+
+        // The menu lists the user's own settings items, and none are registered in a test.
+        SettingsManager::instance()->registerCallback(fn ($manager) => $manager->registerSettingItems('Backend.Tests', []));
+
+        try {
+            return (string) (new Controller)->makeLayoutPartial('mainmenu');
+        } finally {
+            $settings->resetDefault();
+        }
     }
 
     /**

@@ -67,6 +67,7 @@ class BrandSetting extends Model
     public $rules = [
         'app_name'     => 'required',
         'app_tagline'  => 'required',
+        'menu_mode'    => 'nullable|in:inline,inline_no_icons,tile,collapse',
     ];
 
     /**
