@@ -2,6 +2,7 @@
 
 namespace System\Tests\Models;
 
+use Illuminate\Encryption\Encrypter;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -41,6 +42,19 @@ class MailSettingTest extends PluginTestCase
     protected function getStoredValues(): array
     {
         return json_decode(DB::table('system_settings')->where('item', 'system_mail_settings')->value('value'), true);
+    }
+
+    /**
+     * Overwrites a single stored setting in the database, bypassing the model.
+     */
+    protected function putStoredValue(string $key, $value): void
+    {
+        $values = $this->getStoredValues();
+        $values[$key] = $value;
+
+        DB::table('system_settings')
+            ->where('item', 'system_mail_settings')
+            ->update(['value' => json_encode($values)]);
     }
 
     /**
@@ -191,12 +205,7 @@ class MailSettingTest extends PluginTestCase
     public function testPlainTextValueStoredBeforeEncryptionIsStillReadable()
     {
         MailSetting::set('smtp_user', 'mailer');
-
-        $values = $this->getStoredValues();
-        $values['smtp_password'] = 'legacy-secret';
-        DB::table('system_settings')
-            ->where('item', 'system_mail_settings')
-            ->update(['value' => json_encode($values)]);
+        $this->putStoredValue('smtp_password', 'legacy-secret');
 
         $this->reloadSettings();
 
@@ -206,5 +215,41 @@ class MailSettingTest extends PluginTestCase
         MailSetting::set('smtp_user', 'other');
 
         $this->assertSame('legacy-secret', Crypt::decrypt($this->getStoredValues()['smtp_password']));
+    }
+
+    public function testValueEncryptedWithAnotherKeyIsKeptButNotReadAsPlainText()
+    {
+        $cipher = config('app.cipher');
+        $payload = (new Encrypter(Encrypter::generateKey($cipher), $cipher))->encrypt('hunter2');
+
+        MailSetting::set('smtp_user', 'mailer');
+        $this->putStoredValue('smtp_password', $payload);
+
+        $this->reloadSettings();
+
+        $this->assertNull(MailSetting::get('smtp_password'));
+        $this->assertNull(MailSetting::instance()->smtp_password);
+        $this->assertTrue(
+            DB::table('system_event_logs')
+                ->where('level', 'warning')
+                ->where('message', 'like', 'Unable to decrypt the "smtp_password" setting of "system_mail_settings"%')
+                ->exists()
+        );
+
+        // Saving other settings writes it back as it was stored instead of encrypting it again
+        MailSetting::set('smtp_user', 'other');
+
+        $this->assertSame($payload, $this->getStoredValues()['smtp_password']);
+
+        $this->reloadSettings();
+        MailSetting::set('smtp_port', 2525);
+
+        $this->assertSame($payload, $this->getStoredValues()['smtp_password']);
+
+        // Setting a new value replaces it
+        $this->reloadSettings();
+        MailSetting::set('smtp_password', 'new-secret');
+
+        $this->assertSame('new-secret', Crypt::decrypt($this->getStoredValues()['smtp_password']));
     }
 }
