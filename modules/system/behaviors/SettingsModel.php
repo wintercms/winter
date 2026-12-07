@@ -32,8 +32,8 @@ use Winter\Storm\Database\Model;
  * when it is loaded, so they are always readable as plain values through the model. Values
  * stored before a setting was marked as encrypted are read as-is and are encrypted the next
  * time the settings are saved. Values that cannot be decrypted, e.g. after the application
- * key was changed, are logged and read as null, and stay stored as they are until a new
- * value is set.
+ * key was changed, are logged and read as null, and stay stored as they are until a new,
+ * non-empty value is set.
  *
  */
 class SettingsModel extends ModelBehavior
@@ -206,8 +206,12 @@ class SettingsModel extends ModelBehavior
 
         $this->fieldValues[$key] = $value;
 
-        // A new value replaces a stored value that could not be decrypted
-        unset($this->undecryptableValues[$key]);
+        // A new value replaces a stored value that could not be decrypted. An empty value does
+        // not, as that is how the unreadable value is shown (e.g. an empty password field in
+        // the backend form), so saving it back unchanged must keep the stored value.
+        if ($value !== null && $value !== '') {
+            unset($this->undecryptableValues[$key]);
+        }
     }
 
     /**

@@ -58,6 +58,16 @@ class MailSettingTest extends PluginTestCase
     }
 
     /**
+     * Encrypts a value with a key other than the application key, so that it cannot be decrypted.
+     */
+    protected function encryptWithAnotherKey(string $value): string
+    {
+        $cipher = config('app.cipher');
+
+        return (new Encrypter(Encrypter::generateKey($cipher), $cipher))->encrypt($value);
+    }
+
+    /**
      * Drops every cached copy of the settings so that the next read comes from the database.
      */
     protected function reloadSettings(): void
@@ -219,8 +229,7 @@ class MailSettingTest extends PluginTestCase
 
     public function testValueEncryptedWithAnotherKeyIsKeptButNotReadAsPlainText()
     {
-        $cipher = config('app.cipher');
-        $payload = (new Encrypter(Encrypter::generateKey($cipher), $cipher))->encrypt('hunter2');
+        $payload = $this->encryptWithAnotherKey('hunter2');
 
         MailSetting::set('smtp_user', 'mailer');
         $this->putStoredValue('smtp_password', $payload);
@@ -251,5 +260,33 @@ class MailSettingTest extends PluginTestCase
         MailSetting::set('smtp_password', 'new-secret');
 
         $this->assertSame('new-secret', Crypt::decrypt($this->getStoredValues()['smtp_password']));
+    }
+
+    public function testEmptyValueDoesNotReplaceValueEncryptedWithAnotherKey()
+    {
+        $payload = $this->encryptWithAnotherKey('hunter2');
+
+        MailSetting::set('smtp_user', 'mailer');
+        $this->putStoredValue('smtp_password', $payload);
+
+        $this->reloadSettings();
+
+        // The backend form shows the unreadable password as an empty field and submits it as such
+        $settings = MailSetting::instance();
+        $settings->smtp_user = 'other';
+        $settings->smtp_password = '';
+        $settings->save();
+
+        $this->assertSame('other', $this->getStoredValues()['smtp_user']);
+        $this->assertSame($payload, $this->getStoredValues()['smtp_password']);
+
+        $this->reloadSettings();
+        MailSetting::set('smtp_password', null);
+
+        $this->assertSame($payload, $this->getStoredValues()['smtp_password']);
+
+        $this->reloadSettings();
+
+        $this->assertNull(MailSetting::get('smtp_password'));
     }
 }
