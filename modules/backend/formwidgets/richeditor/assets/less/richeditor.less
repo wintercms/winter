@@ -166,6 +166,58 @@
 }
 
 //
+// Forms in popups, such as the link form, styled like Froala's
+//
+
+.jodit-popup .jodit-ui-form {
+    .jodit-ui-input__label,
+    .jodit-ui-select__label {
+        margin-bottom: 2px;
+        color: #555;
+        font-size: 12px;
+    }
+
+    .jodit-ui-input__wrapper,
+    .jodit-ui-select__wrapper {
+        border-radius: 3px;
+    }
+
+    // A list box, which has no dropdown arrow
+    .jodit-ui-select__input[size] {
+        height: auto;
+        padding: 4px 6px;
+        background-image: none;
+    }
+
+    .jodit-ui-checkbox {
+        gap: 8px;
+        margin-bottom: 4px;
+        cursor: pointer;
+    }
+
+    .jodit-ui-checkbox__label {
+        color: #333;
+        font-size: 13px;
+    }
+
+    .jodit-ui-block_align_full {
+        justify-content: flex-end;
+        margin-top: 4px;
+        margin-bottom: 0;
+    }
+
+    .jodit-ui-button_variant_primary {
+        background: #666;
+        color: #fff;
+        border-radius: 3px;
+
+        &:hover:not([disabled]) {
+            background: #555;
+        }
+    }
+}
+
+//
 // Source view in the code editor, which covers Jodit's textarea until it takes over
 //
 
