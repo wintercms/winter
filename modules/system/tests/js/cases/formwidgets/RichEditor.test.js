@@ -403,6 +403,24 @@ describe('Rich editor form widget (Jodit)', function () {
             }, done);
         });
 
+        it('fixes the editor height to the field size, as Froala did, so long content scrolls', function (done) {
+            run(done, '', '<p>a</p>', function (window, $) {
+                // jsdom has no layout, so give the size indicator the height the stylesheet would
+                $.fn.height = function () {
+                    return this.hasClass('height-indicator') ? 350 : 0;
+                };
+            }, function (page) {
+                expect(page.widget.editor.jodit.o.height).toBe(350);
+                expect(page.widget.editor.jodit.o.minHeight).toBe(page.window.Jodit.defaultOptions.minHeight);
+            });
+        });
+
+        it('edits right to left in a right-to-left backend', function (done) {
+            run(done, 'style="direction: rtl"', '<p>a</p>', null, function (page) {
+                expect(page.widget.editor.jodit.o.direction).toBe('rtl');
+            });
+        });
+
         it('makes no request to a CDN for the source view or beautifier', function (done) {
             run(done, '', '', null, function (page) {
                 expect(page.widget.editor.jodit.o.sourceEditor).toBe('area');
@@ -462,7 +480,7 @@ describe('Rich editor form widget (Jodit)', function () {
         it('saves unedited content as it was loaded', function (done) {
             var html = '<table class="oc-table"><thead><tr><th colspan="2">h</th></tr></thead>'
                 + '<tbody><tr><td style="width: 50%;">1</td><td>2</td></tr></tbody></table>'
-                + '<iframe src="https://www.youtube.com/embed/x" allowfullscreen=""></iframe>'
+                + '<iframe src="/embed/x" allowfullscreen=""></iframe>'
                 + '<ul><li>a<ol><li>b</li></ol></li></ul>'
                 + '<p>a&nbsp;b &amp; c</p>'
                 + '<p><a href="/x" target="_blank" rel="noopener">link</a></p>'

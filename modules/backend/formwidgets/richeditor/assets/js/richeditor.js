@@ -142,7 +142,6 @@
         paragraphFormat: null,
         tableStyles: null,
         tableCellStyles: null,
-        aceVendorPath: '/',
         readOnly: false
     }
 
@@ -261,11 +260,13 @@
                 }
             }
 
-        if (this.$el.hasClass('stretch')) {
-            options.height = '100%'
-        }
-        else {
-            options.minHeight = $('.height-indicator', this.$el).height() || 200
+        // As with Froala, the size of the field fixes the height of the editor, and its content scrolls
+        options.height = this.$el.hasClass('stretch')
+            ? '100%'
+            : $('.height-indicator', this.$el).height() || 200
+
+        if (this.$el.css('direction') === 'rtl') {
+            options.direction = 'rtl'
         }
 
         if (this.options.fullpage) {

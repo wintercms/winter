@@ -51,6 +51,11 @@
     .jodit-container:not(.jodit_inline) {
         border: none;
         .border-radius(@input-border-radius);
+
+        // The content padding of Froala
+        .jodit-wysiwyg {
+            padding: 20px;
+        }
     }
 
     .jodit-toolbar__box:not(:empty) {
@@ -77,15 +82,8 @@
         &.size-giant { min-height: @size-giant; }
     }
 
-    // Read-only fields look like other disabled fields
+    // As with Froala, a read-only field shows its content as usual and disables its toolbar
     &[data-read-only="true"] {
-        .jodit-workplace,
-        .jodit-wysiwyg {
-            background-color: @input-bg-disabled;
-            color: @input-color-disabled;
-            cursor: not-allowed;
-        }
-
         .jodit-toolbar__box {
             opacity: .6;
             pointer-events: none;
@@ -122,6 +120,11 @@
 
     figure[data-ui-block] {
         .richeditor-snippet();
+
+        // The editor fills an empty block with a line break, which would push the label onto a line of its own
+        > br {
+            display: none;
+        }
     }
 
     figure[data-video], figure[data-audio] {
