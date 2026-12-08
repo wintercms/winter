@@ -984,6 +984,20 @@ describe('Rich editor form widget (Jodit)', function () {
             });
         });
 
+        it('keeps non-breaking spaces and does not sandbox frames when the content is edited, as Froala did', function (done) {
+            var widget;
+
+            make('', '<p>a&nbsp;b</p><iframe src="/embed/x"></iframe><p>c</p>', null).then(function (page) {
+                widget = page.widget;
+                widget.editor.jodit.e.fire('change');
+
+                // The editor cleans the content a moment after it changes
+                return new Promise(function (resolve) { page.window.setTimeout(resolve, 600); });
+            }).then(function () {
+                expect(widget.getContent()).toBe('<p>a&nbsp;b</p><iframe src="/embed/x"></iframe><p>c</p>');
+            }).then(function () { done(); }, done);
+        });
+
         it('adds a paragraph after a focused block on Enter, and leaves the text where the cursor was', function (done) {
             var keys = [];
 
