@@ -5,6 +5,7 @@ namespace Backend\Tests\FormWidgets;
 use Backend\Classes\Controller;
 use Backend\Classes\FormField;
 use Backend\FormWidgets\RichEditor;
+use Backend\Models\Preference;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Config;
 use System\Models\Parameter;
@@ -137,9 +138,10 @@ class RichEditorTest extends PluginTestCase
 
     public function testSourceViewGetsTheCodeEditorAssetsAndTheUsersCodeEditorPreferences(): void
     {
-        Config::set('editor.theme', 'twilight');
-        Config::set('editor.show_minimap', false);
-        Config::set('editor.auto_closing', false);
+        $preferences = Preference::instance();
+        $preferences->editor_theme = 'one-dark-pro.json';
+        $preferences->editor_show_minimap = false;
+        $preferences->editor_auto_closing = false;
 
         $config = (function () {
             return $this->getCodeEditorConfig();
@@ -150,7 +152,7 @@ class RichEditorTest extends PluginTestCase
             $config['js']
         );
         $this->assertStringContainsString('modules/backend/formwidgets/codeeditor/assets/css/codeeditor.css?v', $config['css']);
-        $this->assertSame('twilight', $config['options']['theme']);
+        $this->assertSame('one-dark-pro.json', $config['options']['theme']);
         $this->assertFalse($config['options']['showMinimap']);
         // By the code editor's data attribute name
         $this->assertFalse($config['options']['autoCloseTags']);
