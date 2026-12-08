@@ -114,5 +114,6 @@ return [
         'upload_failed' => 'Quelque chose a mal tourné. Veuillez réessayer.',
         'inline_style' => 'Style en ligne',
         'emoticons' => 'Émoticônes',
+        'insert_video' => 'Insérer une vidéo',
     ],
 ];

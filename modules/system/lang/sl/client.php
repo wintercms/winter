@@ -124,5 +124,6 @@ return [
         'upload_failed' => 'Nekaj je šlo narobe. Prosimo, poskusite ponovno.',
         'inline_style' => 'Vrstični slog',
         'emoticons' => 'Emotikoni',
+        'insert_video' => 'Vstavi video posnetek',
     ],
 ];

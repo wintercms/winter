@@ -63,5 +63,6 @@ return [
         'upload_failed' => 'Ceva n-a mers bine. Vă rugăm să încercați din nou.',
         'inline_style' => 'Stil în linie',
         'emoticons' => 'Emoticoane',
+        'insert_video' => 'Inserare video',
     ],
 ];

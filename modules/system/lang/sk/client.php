@@ -105,5 +105,6 @@ return [
         'upload_failed' => 'Niečo sa pokazilo. Prosím, skúste to znova.',
         'inline_style' => 'Inline štýl',
         'emoticons' => 'Emotikony',
+        'insert_video' => 'Vložiť video',
     ],
 ];

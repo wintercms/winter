@@ -958,6 +958,32 @@ describe('Rich editor form widget (Jodit)', function () {
             });
         });
 
+        it('inserts a video URL as a video block named after its file, as Froala did', function (done) {
+            run(done, '', '<p>a</p>', null, function (page) {
+                var jodit = page.widget.editor.jodit;
+                jodit.s.setCursorIn(jodit.editor.querySelector('p'), false);
+                jodit.prompt = function (label, title, callback) {
+                    callback('https://www.youtube.com/watch?v=x');
+                };
+                jodit.o.controls.video.exec(jodit);
+
+                expect(page.widget.getContent()).toBe(
+                    '<p>a</p><figure data-video="https://www.youtube.com/watch?v=x" data-label="watch?v=x">&nbsp;</figure>'
+                );
+            });
+        });
+
+        it('keeps the empty paragraph after a block at the end for the cursor, but does not save it', function (done) {
+            run(done, '', '<p>a</p>', null, function (page) {
+                var jodit = page.widget.editor.jodit;
+                jodit.s.setCursorIn(jodit.editor.querySelector('p'), false);
+                page.widget.insertUiBlock(page.$('<figure data-snippet="hero" data-ui-block="true">&nbsp;</figure>'));
+
+                expect(jodit.editor.lastElementChild.tagName).toBe('P');
+                expect(page.widget.getContent()).toBe('<p>a</p><figure data-snippet="hero" data-ui-block="true">&nbsp;</figure>');
+            });
+        });
+
         it('adds a paragraph after a focused block on Enter, and leaves the text where the cursor was', function (done) {
             var keys = [];
 

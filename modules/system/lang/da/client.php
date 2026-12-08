@@ -101,5 +101,6 @@ return [
         'upload_failed' => 'Noget gik galt. Prøv igen.',
         'inline_style' => 'På linje',
         'emoticons' => 'Humørikoner',
+        'insert_video' => 'Indsæt video',
     ],
 ];

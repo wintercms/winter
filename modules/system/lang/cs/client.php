@@ -111,5 +111,6 @@ return [
         'upload_failed' => 'Něco se pokazilo. Prosím zkuste to znovu.',
         'inline_style' => 'Inline styl',
         'emoticons' => 'Emotikony',
+        'insert_video' => 'Vložit video',
     ],
 ];

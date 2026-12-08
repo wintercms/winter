@@ -94,5 +94,6 @@ return [
         'upload_failed' => 'Κάτι πήγε στραβά. Προσπαθήστε ξανά.',
         'inline_style' => 'Ενσωματωμένος τύπος',
         'emoticons' => 'Emoticons',
+        'insert_video' => 'Εισαγωγή βίντεο',
     ],
 ];

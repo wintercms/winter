@@ -97,5 +97,6 @@ return [
         'upload_failed' => '문제가 발생했습니다. 다시 시도하십시오.',
         'inline_style' => '인라인 스타일',
         'emoticons' => '이모티콘',
+        'insert_video' => '동영상 삽입',
     ],
 ];

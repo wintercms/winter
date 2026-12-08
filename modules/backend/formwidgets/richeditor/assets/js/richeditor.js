@@ -459,7 +459,12 @@
                 mmFile: this.mediaControl('mmFile', 'icon-folder', trans('browse', 'Browse'), this.browseFiles),
                 mmVideo: this.mediaControl('mmVideo', 'icon-folder', trans('browse', 'Browse'), this.browseVideos),
                 mmAudio: this.mediaControl('mmAudio', 'icon-volume-up', trans('insert_audio', 'Insert Audio'), this.browseAudio),
-                audio: this.mediaControl('audio', 'icon-volume-up', trans('insert_audio', 'Insert Audio'), this.promptAudio)
+                audio: this.mediaControl('audio', 'icon-volume-up', trans('insert_audio', 'Insert Audio'), this.promptAudio),
+                // Like Froala, a video URL becomes a video block, rather than Jodit's YouTube and Vimeo frames, and the
+                // atom replaces Jodit's video popup rather than merging with it
+                video: Jodit.atom(
+                    this.mediaControl('video', 'icon-video-camera', trans('insert_video', 'Insert Video'), this.promptVideo)
+                )
             }
 
         $.each(FE.COMMANDS, function (name, command) {
@@ -1011,6 +1016,13 @@
         // The editor fills blocks it sees as empty with a line break
         $(template.content.querySelectorAll('figure[contenteditable="false"] > br, figure[data-ui-block] > br')).remove()
 
+        // The editor keeps an empty paragraph after a block at the end for the cursor, which Froala did not save
+        var last = template.content.lastElementChild
+
+        if (last && !last.nextSibling && $(last).is('p') && $(last).prev().is('figure') && this.isEmptyParagraph($(last))) {
+            $(last).remove()
+        }
+
         $(template.content.querySelectorAll('[data-video], [data-audio]')).each(function () {
             $(this)
                 .removeAttr('contenteditable data-ui-block tabindex draggable')
@@ -1404,6 +1416,18 @@
         this.jodit.prompt('URL', trans('insert_audio', 'Insert Audio'), function (url) {
             if (url) {
                 self.insertAudio(url, url.substring(url.lastIndexOf('/') + 1))
+            }
+        })
+    }
+
+    RichEditor.prototype.promptVideo = function() {
+        var self = this
+
+        this.saveSelection()
+
+        this.jodit.prompt('URL', trans('insert_video', 'Insert Video'), function (url) {
+            if (url) {
+                self.insertVideo(url, url.substring(url.lastIndexOf('/') + 1))
             }
         })
     }

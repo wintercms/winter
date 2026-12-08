@@ -108,5 +108,6 @@ return [
         'upload_failed' => 'Algo salió mal. Por favor, vuelva a intentarlo.',
         'inline_style' => 'Estilo en línea',
         'emoticons' => 'Emoticones',
+        'insert_video' => 'Insertar video',
     ],
 ];

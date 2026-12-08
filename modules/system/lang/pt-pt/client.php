@@ -97,5 +97,6 @@ return [
         'upload_failed' => 'Algo deu errado. Por favor, tente novamente.',
         'inline_style' => 'Estilo embutido',
         'emoticons' => 'Emoticons',
+        'insert_video' => 'Inserir vídeo',
     ],
 ];

@@ -110,5 +110,6 @@ return [
         'upload_failed' => 'Jotain meni pieleen. Yritä uudelleen.',
         'inline_style' => 'Linjassa tyyli',
         'emoticons' => 'Hymiöitä',
+        'insert_video' => 'Lisää video',
     ],
 ];

@@ -95,5 +95,6 @@ return [
         'upload_failed' => '錯誤，請再試一次。',
         'inline_style' => '內聯樣式',
         'emoticons' => '表情',
+        'insert_video' => '插入影片',
     ],
 ];

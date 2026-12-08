@@ -114,5 +114,6 @@ return [
         'upload_failed' => 'Bir şeyler yanlış gitti. Lütfen tekrar deneyin.',
         'inline_style' => 'Çizgide stili',
         'emoticons' => 'İfadeler',
+        'insert_video' => 'Video ekle',
     ],
 ];

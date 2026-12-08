@@ -115,5 +115,6 @@ return [
         'upload_failed' => 'Something went wrong. Please try again.',
         'inline_style' => 'Inline Style',
         'emoticons' => 'Emoticons',
+        'insert_video' => 'Insert Video',
     ],
 ];

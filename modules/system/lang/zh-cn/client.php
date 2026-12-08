@@ -101,5 +101,6 @@ return [
         'upload_failed' => '发生错误，请重试。',
         'inline_style' => '内联样式',
         'emoticons' => '表情符号',
+        'insert_video' => '插入视频',
     ],
 ];

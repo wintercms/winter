@@ -115,5 +115,6 @@ return [
         'upload_failed' => 'Qualcosa non ha funzionato. Riprova, per favore.',
         'inline_style' => 'Stile in Linea',
         'emoticons' => 'Emoticon',
+        'insert_video' => 'Inserisci Video',
     ],
 ];

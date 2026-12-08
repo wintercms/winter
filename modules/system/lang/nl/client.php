@@ -111,5 +111,6 @@ return [
         'upload_failed' => 'Er is iets fout gegaan. Probeer opnieuw.',
         'inline_style' => 'Inline stijl',
         'emoticons' => 'Emoticons',
+        'insert_video' => 'Video invoegen',
     ],
 ];

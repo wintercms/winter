@@ -108,5 +108,6 @@ return [
         'upload_failed' => 'Có lỗi xảy ra. Vui lòng thử lại sau.',
         'inline_style' => 'Kiểu dòng',
         'emoticons' => 'Biểu tượng cảm xúc',
+        'insert_video' => 'Chèn video',
     ],
 ];

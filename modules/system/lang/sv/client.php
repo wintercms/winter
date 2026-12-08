@@ -63,5 +63,6 @@ return [
         'upload_failed' => 'Något gick fel. Var god försök igen.',
         'inline_style' => 'Infogad stil',
         'emoticons' => 'Uttryckssymboler',
+        'insert_video' => 'Infoga video',
     ],
 ];

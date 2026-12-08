@@ -27,5 +27,6 @@ return [
         'upload_failed' => '.حدث خطأ ما. حاول مرة اخرى',
         'inline_style' => 'النمط المضمن',
         'emoticons' => 'المشاعر',
+        'insert_video' => 'إدراج فيديو',
     ],
 ];

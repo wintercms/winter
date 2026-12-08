@@ -97,5 +97,6 @@ return [
         'upload_failed' => 'Midagi läks valesti. Palun proovi uuesti.',
         'inline_style' => 'Järjekorras stiil',
         'emoticons' => 'Emotikonid',
+        'insert_video' => 'Lisa video',
     ],
 ];

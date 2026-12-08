@@ -112,5 +112,6 @@ return [
         'upload_failed' => 'Valami elromlott. Kérjük próbálja újra.',
         'inline_style' => ' Helyi stílus',
         'emoticons' => 'Hangulatjelek',
+        'insert_video' => 'Videó beillesztése',
     ],
 ];

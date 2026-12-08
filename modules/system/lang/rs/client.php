@@ -111,5 +111,6 @@ return [
         'upload_failed' => 'Nešto krenulo naopako. Pokušajte ponovo.',
         'inline_style' => 'Umetnutih stilova',
         'emoticons' => 'Emotikona',
+        'insert_video' => 'Umetanje video',
     ],
 ];
