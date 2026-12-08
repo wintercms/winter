@@ -43,6 +43,43 @@ class RichEditorTest extends PluginTestCase
         App::setLocale('en');
     }
 
+    public function testSavesAnEmptyEditorAsAnEmptyString(): void
+    {
+        $widget = $this->makeWidget();
+
+        foreach ([
+            '',
+            '<p><br></p>',
+            '<p></p>',
+            "<p><br/></p>\n<p>&nbsp;</p>",
+            '<div class="x"> <br> </div>',
+            "<p>\u{00A0}\u{FEFF}</p>",
+        ] as $value) {
+            $this->assertSame('', $widget->getSaveValue($value), $value);
+        }
+    }
+
+    public function testSavesOtherValuesUnchanged(): void
+    {
+        $widget = $this->makeWidget();
+
+        foreach ([
+            '<p>a</p>',
+            '<p><br></p><p>0</p>',
+            '<p><img src="/a.png"></p>',
+            '<p><iframe src="https://example.com"></iframe></p>',
+            '<p><embed src="/a.swf"></p>',
+            '<hr>',
+            '<table><tr><td></td></tr></table>',
+            '<p><a href="/x"></a></p>',
+            " <p>a</p>\n",
+        ] as $value) {
+            $this->assertSame($value, $widget->getSaveValue($value), $value);
+        }
+
+        $this->assertNull($widget->getSaveValue(null));
+    }
+
     public function testLoadsTheJoditEditorAssets(): void
     {
         $assets = $this->assetsOf($this->makeWidget());

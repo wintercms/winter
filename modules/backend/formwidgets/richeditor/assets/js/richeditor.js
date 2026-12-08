@@ -227,7 +227,11 @@
                 cleanHTML: {
                     removeEmptyElements: false,
                     replaceOldTags: false,
-                    denyTags: false
+                    denyTags: false,
+                    convertUnsafeEmbeds: false,
+                    sandboxIframesInContent: false,
+                    fillEmptyParagraph: false,
+                    collapseEmptyValueToEmptyString: true
                 },
                 addNewLineTagsTriggers: Jodit.atom(this.splitList(this.options.lineBreakerTags, DEFAULT_LINE_BREAKER_TAGS)),
                 wrapNodes: {
