@@ -109,5 +109,7 @@ return [
         'table_style' => 'Tabelstijl',
         'cell_style' => 'Celstijl',
         'upload_failed' => 'Er is iets fout gegaan. Probeer opnieuw.',
+        'inline_style' => 'Inline stijl',
+        'emoticons' => 'Emoticons',
     ],
 ];

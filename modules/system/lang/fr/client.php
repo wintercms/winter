@@ -112,5 +112,7 @@ return [
         'table_style' => 'Style de tableau',
         'cell_style' => 'Style de cellule',
         'upload_failed' => 'Quelque chose a mal tourné. Veuillez réessayer.',
+        'inline_style' => 'Style en ligne',
+        'emoticons' => 'Émoticônes',
     ],
 ];

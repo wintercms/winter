@@ -61,5 +61,7 @@ return [
         'table_style' => 'Tabellformat',
         'cell_style' => 'Cellformat',
         'upload_failed' => 'Något gick fel. Var god försök igen.',
+        'inline_style' => 'Infogad stil',
+        'emoticons' => 'Uttryckssymboler',
     ],
 ];

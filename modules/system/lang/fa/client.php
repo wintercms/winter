@@ -108,5 +108,7 @@ return [
         'table_style' => 'سبک جدول',
         'cell_style' => 'سبک های همراه',
         'upload_failed' => 'خطایی رخ داده است ، لطفا مجددا تلاش کنید',
+        'inline_style' => 'خطی سبک',
+        'emoticons' => 'شکلک ها',
     ],
 ];

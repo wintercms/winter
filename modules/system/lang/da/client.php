@@ -99,5 +99,7 @@ return [
         'table_style' => 'Tabeludseende',
         'cell_style' => 'Celleudseende',
         'upload_failed' => 'Noget gik galt. Prøv igen.',
+        'inline_style' => 'På linje',
+        'emoticons' => 'Humørikoner',
     ],
 ];

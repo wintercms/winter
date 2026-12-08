@@ -109,5 +109,7 @@ return [
         'table_style' => 'Stil tabele',
         'cell_style' => 'Mobilni stil',
         'upload_failed' => 'Nešto krenulo naopako. Pokušajte ponovo.',
+        'inline_style' => 'Umetnutih stilova',
+        'emoticons' => 'Emotikona',
     ],
 ];

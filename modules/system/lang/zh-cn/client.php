@@ -99,5 +99,7 @@ return [
         'table_style' => '表格样式',
         'cell_style' => '单元格样式',
         'upload_failed' => '发生错误，请重试。',
+        'inline_style' => '内联样式',
+        'emoticons' => '表情符号',
     ],
 ];

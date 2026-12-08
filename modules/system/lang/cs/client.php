@@ -109,5 +109,7 @@ return [
         'table_style' => 'Styl tabulky',
         'cell_style' => 'Styl buňky',
         'upload_failed' => 'Něco se pokazilo. Prosím zkuste to znovu.',
+        'inline_style' => 'Inline styl',
+        'emoticons' => 'Emotikony',
     ],
 ];

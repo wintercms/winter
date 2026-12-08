@@ -360,6 +360,29 @@
 .jodit-dialog__box {
   z-index: 9995;
 }
+.richeditor-emoticons {
+  display: grid;
+  grid-template-columns: repeat(8, 32px);
+  gap: 2px;
+  padding: 6px;
+}
+.richeditor-emoticons .richeditor-emoticon {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 20px;
+  line-height: 32px;
+  cursor: pointer;
+  -webkit-border-radius: 3px;
+  -moz-border-radius: 3px;
+  border-radius: 3px;
+}
+.richeditor-emoticons .richeditor-emoticon:hover,
+.richeditor-emoticons .richeditor-emoticon:focus {
+  background: var(--jd-color-button-background-hover);
+}
 .jodit-popup .fr-dropdown-menu {
   min-width: 160px;
   max-height: 275px;

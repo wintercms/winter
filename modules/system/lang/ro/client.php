@@ -61,5 +61,7 @@ return [
         'table_style' => 'Stil tabel',
         'cell_style' => 'Stil celulă',
         'upload_failed' => 'Ceva n-a mers bine. Vă rugăm să încercați din nou.',
+        'inline_style' => 'Stil în linie',
+        'emoticons' => 'Emoticoane',
     ],
 ];

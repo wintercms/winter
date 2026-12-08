@@ -93,5 +93,7 @@ return [
         'table_style' => '表樣式',
         'cell_style' => '儲存格樣式',
         'upload_failed' => '錯誤，請再試一次。',
+        'inline_style' => '內聯樣式',
+        'emoticons' => '表情',
     ],
 ];

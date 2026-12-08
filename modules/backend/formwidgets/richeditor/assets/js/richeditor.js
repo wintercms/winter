@@ -32,6 +32,7 @@
         bold: 'bold',
         clearFormatting: 'eraser',
         color: 'brush',
+        emoticons: 'emoticons',
         fontFamily: 'font',
         fontSize: 'fontsize',
         formatOL: 'ol',
@@ -39,6 +40,8 @@
         fullscreen: 'fullsize',
         html: 'source',
         indent: 'indent',
+        inlineClass: 'classSpan',
+        inlineStyle: 'inlineStyle',
         insertFile: 'file',
         insertHR: 'hr',
         insertImage: 'image',
@@ -49,9 +52,11 @@
         outdent: 'outdent',
         paragraphFormat: 'paragraph',
         paragraphStyle: 'paragraphStyle',
+        print: 'print',
         quote: 'quote',
         redo: 'redo',
         selectAll: 'selectall',
+        specialCharacters: 'symbols',
         strikeThrough: 'strikethrough',
         subscript: 'subscript',
         superscript: 'superscript',
@@ -74,6 +79,28 @@
     var DEFAULT_ALLOW_EMPTY_TAGS = ['textarea', 'a', 'iframe', 'object', 'video', 'style', 'script', '.fa', '.fr-emoticon', '.fr-inner', 'path', 'line', 'hr', 'i']
 
     var DEFAULT_NO_WRAP_TAGS = ['figure', 'script', 'style']
+
+    // The inline styles, inline classes and emoticons of Froala, for the buttons that replace its plugins
+    var DEFAULT_INLINE_STYLES = {
+        'Big Red': 'font-size: 20px; color: red;',
+        'Small Blue': 'font-size: 14px; color: blue;'
+    }
+
+    var DEFAULT_INLINE_CLASSES = {
+        'fr-class-code': 'Code',
+        'fr-class-highlighted': 'Highlighted',
+        'fr-class-transparency': 'Transparent'
+    }
+
+    var EMOTICONS = (function () {
+        var list = []
+
+        for (var code = 0x1F600; code <= 0x1F637; code++) {
+            list.push(String.fromCodePoint(code))
+        }
+
+        return list
+    })()
 
     var DEFAULT_TABLE_STYLES = {
         'oc-dashed-borders': 'Dashed Borders',
@@ -299,10 +326,18 @@
                 ? String(this.options.toolbarButtons).split(',')
                 : $.wn.richEditorButtons,
             useMediaManager = !!this.options.useMediaManager,
-            buttons = []
+            buttons = [],
+            seen = []
 
         $.each(names, function (index, name) {
             name = $.trim(name)
+
+            // Like Froala, show a button once when the list names it again, as the full preset does
+            if (name !== '|' && name !== '-' && seen.indexOf(name) !== -1) {
+                return
+            }
+
+            seen.push(name)
 
             if (name === 'insertAudio') {
                 buttons.push(useMediaManager ? 'mmAudio' : 'audio')
@@ -351,7 +386,7 @@
                     list: Jodit.atom(this.paragraphFormats())
                 },
                 paragraphStyle: {
-                    icon: this.defineIcon('paragraphStyle', 'icon-paint-brush'),
+                    icon: this.defineIcon('paragraphStyle', 'icon-magic'),
                     tooltip: trans('paragraph_style', 'Paragraph Style'),
                     list: Jodit.atom(this.options.paragraphStyles || {
                         'oc-text-gray': 'Gray',
@@ -367,11 +402,50 @@
                         }
                     }
                 },
+                // Like Froala, the button nests the block in a quote, and its list can also take a level away
                 quote: {
                     icon: this.defineIcon('quote', 'icon-quote-left'),
                     tooltip: trans('quote', 'Quote'),
-                    exec: function (jodit) {
-                        jodit.execCommand('formatBlock', false, 'blockquote')
+                    list: Jodit.atom({
+                        increase: trans('quote_increase', 'Increase'),
+                        decrease: trans('quote_decrease', 'Decrease')
+                    }),
+                    exec: function (jodit, current, options) {
+                        var args = options && options.control && options.control.args
+
+                        self.changeQuoteLevel(args && args.length ? args[0] : 'increase')
+                    }
+                },
+                classSpan: {
+                    list: Jodit.atom(FE.DEFAULTS.inlineClasses || DEFAULT_INLINE_CLASSES)
+                },
+                inlineStyle: {
+                    icon: this.defineIcon('inlineStyle', 'icon-paint-brush'),
+                    tooltip: trans('inline_style', 'Inline Style'),
+                    list: Jodit.atom($.map(FE.DEFAULTS.inlineStyles || DEFAULT_INLINE_STYLES, function (css, label) {
+                        return label
+                    })),
+                    // Like Froala, each item shows its style
+                    childTemplate: function (jodit, key, label) {
+                        var styles = FE.DEFAULTS.inlineStyles || DEFAULT_INLINE_STYLES
+
+                        return $('<div />').append($('<span />').attr('style', styles[label]).text(label)).html()
+                    },
+                    exec: function (jodit, current, options) {
+                        var args = options && options.control && options.control.args,
+                            styles = FE.DEFAULTS.inlineStyles || DEFAULT_INLINE_STYLES
+
+                        if (args && args.length && styles[args[0]]) {
+                            jodit.s.commitStyle({ attributes: { style: self.parseCss(styles[args[0]]) } })
+                            jodit.synchronizeValues()
+                        }
+                    }
+                },
+                emoticons: {
+                    icon: this.defineIcon('emoticons', 'icon-smile-o'),
+                    tooltip: trans('emoticons', 'Emoticons'),
+                    popup: function (jodit, current, close) {
+                        return self.emoticonsPopup(close)
                     }
                 },
                 pageLinks: {
@@ -1115,6 +1189,82 @@
         })
 
         return tables
+    }
+
+    /*
+     * Nests the block at the cursor in a new quote, or takes the innermost quote around it away.
+     */
+    RichEditor.prototype.changeQuoteLevel = function(change) {
+        var $block = $(this.jodit.s.current()).closest(BLOCKS)
+
+        if (!$block.length || !$.contains(this.jodit.editor, $block.get(0))) {
+            return
+        }
+
+        if ($block.is('li')) {
+            $block = $block.closest('ul, ol')
+        }
+
+        this.jodit.s.save()
+
+        if (change === 'decrease') {
+            var $quote = $block.closest('blockquote')
+
+            if ($quote.length && $.contains(this.jodit.editor, $quote.get(0))) {
+                $quote.replaceWith($quote.contents())
+            }
+        }
+        else {
+            $block.wrap('<blockquote></blockquote>')
+        }
+
+        this.jodit.s.restore()
+        this.jodit.synchronizeValues()
+    }
+
+    /*
+     * Returns the style properties of a CSS declaration list, such as 'font-size: 20px; color: red;'.
+     */
+    RichEditor.prototype.parseCss = function(css) {
+        var style = {}
+
+        $.each(String(css).split(';'), function (index, declaration) {
+            var colon = declaration.indexOf(':')
+
+            if (colon > 0) {
+                var property = $.trim(declaration.substring(0, colon)).replace(/-([a-z])/g, function (match, letter) {
+                    return letter.toUpperCase()
+                })
+
+                style[property] = $.trim(declaration.substring(colon + 1))
+            }
+        })
+
+        return style
+    }
+
+    RichEditor.prototype.emoticonsPopup = function(close) {
+        var self = this,
+            $popup = $('<div class="richeditor-emoticons"></div>')
+
+        $.each(EMOTICONS, function (index, emoticon) {
+            $('<button type="button" class="richeditor-emoticon"></button>')
+                .text(emoticon)
+                .appendTo($popup)
+        })
+
+        // Keeps the selection in the editor while an emoticon is clicked
+        $popup.on('mousedown', function (ev) {
+            ev.preventDefault()
+        })
+
+        $popup.on('click', '.richeditor-emoticon', function () {
+            close()
+            self.jodit.s.insertHTML(document.createTextNode($(this).text()))
+            self.jodit.synchronizeValues()
+        })
+
+        return $popup.get(0)
     }
 
     RichEditor.prototype.toggleBlockClass = function(className) {

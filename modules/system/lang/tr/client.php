@@ -112,5 +112,7 @@ return [
         'table_style' => 'Tablo stili',
         'cell_style' => 'Hücre stili',
         'upload_failed' => 'Bir şeyler yanlış gitti. Lütfen tekrar deneyin.',
+        'inline_style' => 'Çizgide stili',
+        'emoticons' => 'İfadeler',
     ],
 ];

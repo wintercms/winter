@@ -100,5 +100,7 @@ return [
         'table_style' => 'Tabell stil',
         'cell_style' => 'Celle stil',
         'upload_failed' => 'Noe gikk galt. Vær så snill, prøv på nytt.',
+        'inline_style' => 'På linje stil',
+        'emoticons' => 'Emoticons',
     ],
 ];

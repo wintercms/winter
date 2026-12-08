@@ -112,5 +112,7 @@ return [
         'table_style' => 'Tabellenformatierung',
         'cell_style' => 'Zellen-Stil',
         'upload_failed' => 'Etwas ist schief gelaufen. Bitte versuchen Sie es erneut.',
+        'inline_style' => 'Inlineformatierung',
+        'emoticons' => 'Emoticons',
     ],
 ];

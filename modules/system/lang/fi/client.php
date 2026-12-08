@@ -108,5 +108,7 @@ return [
         'table_style' => 'Taulukko tyyli',
         'cell_style' => 'Solun tyyli',
         'upload_failed' => 'Jotain meni pieleen. Yritä uudelleen.',
+        'inline_style' => 'Linjassa tyyli',
+        'emoticons' => 'Hymiöitä',
     ],
 ];

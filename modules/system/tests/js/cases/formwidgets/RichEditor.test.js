@@ -209,6 +209,86 @@ describe('Rich editor form widget (Jodit)', function () {
                 });
         });
 
+        it('maps the buttons of the Froala plugins Winter bundled, and print and special characters', function (done) {
+            var warnings = [];
+
+            run(done, 'data-toolbar-buttons="inlineStyle,inlineClass,emoticons,specialCharacters,print"', '',
+                function (window) {
+                    window.console.warn = function (message) {
+                        warnings.push(message);
+                    };
+                }, function (page) {
+                    expect(page.widget.editor.jodit.o.buttons).toEqual(
+                        ['inlineStyle', 'classSpan', 'emoticons', 'symbols', 'print']
+                    );
+                    expect(warnings).toEqual([]);
+                });
+        });
+
+        it('shows a button once when the toolbar list names it again, as Froala did', function (done) {
+            run(done, 'data-toolbar-buttons="selectAll,|,bold,|,selectAll,html"', '', null, function (page) {
+                expect(page.widget.editor.jodit.o.buttons).toEqual(['selectall', '|', 'bold', '|', 'source']);
+            });
+        });
+
+        it('lists the inline classes of Froala, or those a plugin set in the Froala defaults', function (done) {
+            run(done, '', '', null, function (page) {
+                expect(page.widget.editor.jodit.o.controls.classSpan.list).toEqual({
+                    'fr-class-code': 'Code',
+                    'fr-class-highlighted': 'Highlighted',
+                    'fr-class-transparency': 'Transparent',
+                });
+            });
+        });
+
+        it('applies a Froala inline style to the selected text', function (done) {
+            run(done, '', '<p>abc</p>', null, function (page) {
+                var jodit = page.widget.editor.jodit;
+                jodit.s.select(jodit.editor.querySelector('p').firstChild);
+                jodit.o.controls.inlineStyle.exec(jodit, null, {control: {args: ['Big Red']}});
+
+                expect(page.widget.getContent()).toBe('<p><span style="font-size: 20px; color: red;">abc</span></p>');
+                expect(jodit.o.controls.inlineStyle.childTemplate(jodit, 'Big Red', 'Big Red'))
+                    .toBe('<span style="font-size: 20px; color: red;">Big Red</span>');
+            });
+        });
+
+        it('nests the block at the cursor in a quote, and takes a quote level away, as Froala did', function (done) {
+            run(done, '', '<p>a</p>', null, function (page) {
+                var jodit = page.widget.editor.jodit,
+                    quote = function (change) {
+                        jodit.s.setCursorIn(jodit.editor.querySelector('p'));
+                        jodit.o.controls.quote.exec(jodit, null, change ? {control: {args: [change]}} : {});
+                    };
+
+                // The button itself adds a level
+                quote();
+                expect(page.widget.getContent()).toBe('<blockquote><p>a</p></blockquote>');
+                quote('increase');
+                expect(page.widget.getContent()).toBe('<blockquote><blockquote><p>a</p></blockquote></blockquote>');
+                quote('decrease');
+                quote('decrease');
+                expect(page.widget.getContent()).toBe('<p>a</p>');
+            });
+        });
+
+        it('inserts the emoticon chosen in the emoticons popup as text', function (done) {
+            run(done, '', '<p>a</p>', null, function (page) {
+                var jodit = page.widget.editor.jodit,
+                    closed = false;
+                jodit.s.setCursorIn(jodit.editor.querySelector('p'), false);
+                var popup = jodit.o.controls.emoticons.popup(jodit, null, function () {
+                    closed = true;
+                });
+
+                expect(popup.querySelectorAll('.richeditor-emoticon').length).toBe(56);
+                page.$(popup).find('.richeditor-emoticon').first().trigger('click');
+
+                expect(closed).toBe(true);
+                expect(page.widget.getContent()).toBe('<p>a\u{1F600}</p>');
+            });
+        });
+
         it('reads the default toolbar from $.oc.richEditorButtons when it is changed at load time', function (done) {
             run(done, '', '', function (window, $) {
                 $.oc.richEditorButtons.splice(0, $.oc.richEditorButtons.length, 'bold', 'underline');

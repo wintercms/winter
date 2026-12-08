@@ -163,6 +163,34 @@
 }
 
 //
+// Emoticons popup
+//
+
+.richeditor-emoticons {
+    display: grid;
+    grid-template-columns: repeat(8, 32px);
+    gap: 2px;
+    padding: 6px;
+
+    .richeditor-emoticon {
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border: none;
+        background: none;
+        font-size: 20px;
+        line-height: 32px;
+        cursor: pointer;
+        .border-radius(3px);
+
+        &:hover,
+        &:focus {
+            background: var(--jd-color-button-background-hover);
+        }
+    }
+}
+
+//
 // Dropdowns of commands that plugins register, which use the Froala markup
 //
 

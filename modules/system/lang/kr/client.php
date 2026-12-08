@@ -95,5 +95,7 @@ return [
         'table_style' => '표 스타일',
         'cell_style' => '셀 스타일',
         'upload_failed' => '문제가 발생했습니다. 다시 시도하십시오.',
+        'inline_style' => '인라인 스타일',
+        'emoticons' => '이모티콘',
     ],
 ];

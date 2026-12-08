@@ -106,5 +106,7 @@ return [
         'table_style' => 'Estilo de tabla',
         'cell_style' => 'Estilo de celda',
         'upload_failed' => 'Algo salió mal. Por favor, vuelva a intentarlo.',
+        'inline_style' => 'Estilo en línea',
+        'emoticons' => 'Emoticones',
     ],
 ];

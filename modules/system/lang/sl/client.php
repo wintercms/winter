@@ -122,5 +122,7 @@ return [
         'table_style' => 'Slog tabele',
         'cell_style' => 'Slog celice',
         'upload_failed' => 'Nekaj je šlo narobe. Prosimo, poskusite ponovno.',
+        'inline_style' => 'Vrstični slog',
+        'emoticons' => 'Emotikoni',
     ],
 ];

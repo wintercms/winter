@@ -109,5 +109,7 @@ return [
         'table_style' => 'Estilo de tabela',
         'cell_style' => 'Estilo de célula',
         'upload_failed' => 'Algo deu errado. Por favor, tente novamente.',
+        'inline_style' => 'Estilo embutido',
+        'emoticons' => 'Emoticons',
     ],
 ];

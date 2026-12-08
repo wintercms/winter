@@ -106,5 +106,7 @@ return [
         'table_style' => 'Kiểu bảng',
         'cell_style' => 'Kiểu ô',
         'upload_failed' => 'Có lỗi xảy ra. Vui lòng thử lại sau.',
+        'inline_style' => 'Kiểu dòng',
+        'emoticons' => 'Biểu tượng cảm xúc',
     ],
 ];

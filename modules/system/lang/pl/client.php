@@ -99,5 +99,7 @@ return [
         'table_style' => 'Styl tabeli',
         'cell_style' => 'Styl komórki',
         'upload_failed' => 'Coś poszło nie tak. Proszę spróbuj ponownie.',
+        'inline_style' => 'Stylu zgodna',
+        'emoticons' => 'Emotikony',
     ],
 ];

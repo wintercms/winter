@@ -25,5 +25,7 @@ return [
         'table_style' => 'نمط الجدول',
         'cell_style' => 'نمط الخلية',
         'upload_failed' => '.حدث خطأ ما. حاول مرة اخرى',
+        'inline_style' => 'النمط المضمن',
+        'emoticons' => 'المشاعر',
     ],
 ];

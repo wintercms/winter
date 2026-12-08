@@ -113,5 +113,7 @@ return [
         'table_style' => 'Table Style',
         'cell_style' => 'Cell Style',
         'upload_failed' => 'Something went wrong. Please try again.',
+        'inline_style' => 'Inline Style',
+        'emoticons' => 'Emoticons',
     ],
 ];

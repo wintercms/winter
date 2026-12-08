@@ -95,5 +95,7 @@ return [
         'table_style' => 'Tabel stiili',
         'cell_style' => 'Lahter stiili',
         'upload_failed' => 'Midagi läks valesti. Palun proovi uuesti.',
+        'inline_style' => 'Järjekorras stiil',
+        'emoticons' => 'Emotikonid',
     ],
 ];

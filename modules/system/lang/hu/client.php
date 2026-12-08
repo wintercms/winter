@@ -110,5 +110,7 @@ return [
         'table_style' => 'Táblázat stílusa',
         'cell_style' => 'Cella stílusa',
         'upload_failed' => 'Valami elromlott. Kérjük próbálja újra.',
+        'inline_style' => ' Helyi stílus',
+        'emoticons' => 'Hangulatjelek',
     ],
 ];

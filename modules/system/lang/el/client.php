@@ -92,5 +92,7 @@ return [
         'table_style' => 'Εξατομίκευση πίνακα',
         'cell_style' => 'Εξατομίκευση κελιού',
         'upload_failed' => 'Κάτι πήγε στραβά. Προσπαθήστε ξανά.',
+        'inline_style' => 'Ενσωματωμένος τύπος',
+        'emoticons' => 'Emoticons',
     ],
 ];
