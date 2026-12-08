@@ -198,7 +198,14 @@
 
         this.$textarea.val(this.cleanHtml(this.$textarea.val()))
 
-        this.jodit = Jodit.make(this.$textarea.get(0), this.makeJoditOptions())
+        var options = this.makeJoditOptions()
+
+        // Lets plugins change the Jodit options, such as its buttons and controls, before the editor starts
+        if (window.Snowboard) {
+            Snowboard.globalEvent('formwidgets.richeditor.beforeInit', this, options)
+        }
+
+        this.jodit = Jodit.make(this.$textarea.get(0), options)
         this.editor.attach(this.jodit)
         this.$textarea.data('froala.editor', this.editor)
 

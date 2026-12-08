@@ -12,6 +12,10 @@
  *
  * JavaScript API:
  * $('textarea').froalaEditor('html.get') - calls a method of the editor object for the textarea
+ *
+ * @deprecated Kept so existing plugins work; it will be removed in a later version. New code should change the Jodit
+ * options in the Snowboard 'formwidgets.richeditor.beforeInit' event, which passes the widget and the options, and
+ * use the Jodit instance at widget.jodit.
  */
 +function ($) { "use strict";
 

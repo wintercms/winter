@@ -112,7 +112,24 @@ describe('Rich editor form widget (Jodit)', function () {
                 });
             }, function (page) {
                 expect(seen).toEqual([page.widget]);
-                expect(page.window.globalEvents).toEqual([['formwidgets.richeditor.init', page.widget]]);
+                expect(page.window.globalEvents).toEqual([
+                    ['formwidgets.richeditor.beforeInit', page.widget],
+                    ['formwidgets.richeditor.init', page.widget],
+                ]);
+            });
+        });
+
+        it('lets a plugin change the Jodit options in the Snowboard beforeInit event', function (done) {
+            run(done, 'data-toolbar-buttons="bold"', '', function (window) {
+                window.Snowboard.globalEvent = function (name, widget, options) {
+                    if (name === 'formwidgets.richeditor.beforeInit') {
+                        options.buttons.push('italic');
+                        options.spellcheck = false;
+                    }
+                };
+            }, function (page) {
+                expect(page.widget.editor.jodit.o.buttons).toEqual(['bold', 'italic']);
+                expect(page.widget.editor.jodit.o.spellcheck).toBe(false);
             });
         });
 
