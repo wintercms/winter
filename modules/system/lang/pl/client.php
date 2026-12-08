@@ -88,5 +88,16 @@ return [
             'open' => 'Otwórz',
             'cancel' => 'Anuluj'
         ]
-    ]
+    ],
+    'richeditor' => [
+        'paragraph_style' => 'Styl akapitu',
+        'quote' => 'Cytat',
+        'quote_increase' => 'Wzrost',
+        'quote_decrease' => 'Zmniejszenie',
+        'choose_link' => 'Wybierz link',
+        'browse' => 'Przeglądanie',
+        'table_style' => 'Styl tabeli',
+        'cell_style' => 'Styl komórki',
+        'upload_failed' => 'Coś poszło nie tak. Proszę spróbuj ponownie.',
+    ],
 ];

@@ -102,4 +102,15 @@ return [
             'cancel' => 'Abbrechen',
         ],
     ],
+    'richeditor' => [
+        'paragraph_style' => 'Absatzformatierung',
+        'quote' => 'Zitieren',
+        'quote_increase' => 'Vergrößern',
+        'quote_decrease' => 'Verkleinern',
+        'choose_link' => 'Einen Link auswählen',
+        'browse' => 'Durchsuchen',
+        'table_style' => 'Tabellenformatierung',
+        'cell_style' => 'Zellen-Stil',
+        'upload_failed' => 'Etwas ist schief gelaufen. Bitte versuchen Sie es erneut.',
+    ],
 ];

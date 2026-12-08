@@ -99,4 +99,15 @@ return [
             'cancel' => 'Zrušit',
         ],
     ],
+    'richeditor' => [
+        'paragraph_style' => 'Odstavec styl',
+        'quote' => 'Citát',
+        'quote_increase' => 'Navýšit',
+        'quote_decrease' => 'Snížení',
+        'choose_link' => 'Zvolte odkaz',
+        'browse' => 'Procházet',
+        'table_style' => 'Styl tabulky',
+        'cell_style' => 'Styl buňky',
+        'upload_failed' => 'Něco se pokazilo. Prosím zkuste to znovu.',
+    ],
 ];

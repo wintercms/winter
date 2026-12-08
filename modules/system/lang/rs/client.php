@@ -99,4 +99,15 @@ return [
             'cancel' => 'Otkaži',
         ],
     ],
+    'richeditor' => [
+        'paragraph_style' => 'Stil pasusa',
+        'quote' => 'Ponude',
+        'quote_increase' => 'Povećanje',
+        'quote_decrease' => 'Smanjivanje',
+        'choose_link' => 'Odaberite vezu',
+        'browse' => 'Potraži',
+        'table_style' => 'Stil tabele',
+        'cell_style' => 'Mobilni stil',
+        'upload_failed' => 'Nešto krenulo naopako. Pokušajte ponovo.',
+    ],
 ];

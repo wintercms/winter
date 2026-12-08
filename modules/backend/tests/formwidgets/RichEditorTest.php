@@ -34,11 +34,30 @@ class RichEditorTest extends PluginTestCase
             return $this->getValidEditorLang();
         };
 
-        App::setLocale('en');
-        $this->assertNull($lang->call($widget));
+        $expected = [
+            'en' => null,
+            'en-gb' => null,
+            'pt-BR' => 'pt_br',
+            'de' => 'de',
+            'zh-tw' => 'zh_tw',
+            // Jodit names these languages differently
+            'cs' => 'cs_cz',
+            'uk' => 'ua',
+            'nb-no' => 'no',
+            'kr' => 'ko',
+            'pt-pt' => 'pt_br',
+            // Regional locales without their own translation use the base language
+            'fr-ca' => 'fr',
+            'es-ar' => 'es',
+            // Languages Jodit does not have show English
+            'th' => null,
+            'da' => null,
+        ];
 
-        App::setLocale('pt-BR');
-        $this->assertSame('pt_br', $lang->call($widget));
+        foreach ($expected as $locale => $editorLang) {
+            App::setLocale($locale);
+            $this->assertSame($editorLang, $lang->call($widget), "Locale $locale");
+        }
 
         App::setLocale('en');
     }

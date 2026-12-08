@@ -97,5 +97,16 @@ return [
             'open' => 'Avaa',
             'cancel' => 'Peruuta'
         ]
-    ]
+    ],
+    'richeditor' => [
+        'paragraph_style' => 'Kappaleen tyyli',
+        'quote' => 'Lainaus',
+        'quote_increase' => 'Lisätä',
+        'quote_decrease' => 'Pienennä',
+        'choose_link' => 'Valitse linkki',
+        'browse' => 'Selailla',
+        'table_style' => 'Taulukko tyyli',
+        'cell_style' => 'Solun tyyli',
+        'upload_failed' => 'Jotain meni pieleen. Yritä uudelleen.',
+    ],
 ];

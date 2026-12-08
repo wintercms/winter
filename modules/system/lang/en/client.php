@@ -102,4 +102,16 @@ return [
             'cancel' => 'Cancel',
         ],
     ],
+    'richeditor' => [
+        'paragraph_style' => 'Paragraph Style',
+        'quote' => 'Quote',
+        'quote_increase' => 'Increase',
+        'quote_decrease' => 'Decrease',
+        'choose_link' => 'Choose Link',
+        'browse' => 'Browse',
+        'insert_audio' => 'Insert Audio',
+        'table_style' => 'Table Style',
+        'cell_style' => 'Cell Style',
+        'upload_failed' => 'Something went wrong. Please try again.',
+    ],
 ];

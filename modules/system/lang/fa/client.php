@@ -97,5 +97,16 @@ return [
             'open' => 'باز کردن',
             'cancel' => 'انصراف'
         ]
-    ]
+    ],
+    'richeditor' => [
+        'paragraph_style' => 'پاراگراف سبک',
+        'quote' => 'نقل قول',
+        'quote_increase' => 'افزایش دادن',
+        'quote_decrease' => 'نزول کردن',
+        'choose_link' => 'لینک را انتخاب کنید',
+        'browse' => 'فهرست',
+        'table_style' => 'سبک جدول',
+        'cell_style' => 'سبک های همراه',
+        'upload_failed' => 'خطایی رخ داده است ، لطفا مجددا تلاش کنید',
+    ],
 ];

@@ -99,6 +99,13 @@
         console.warn('Rich editor: ' + message)
     }
 
+    /*
+     * Returns a label in the backend language, from the richeditor section of the client language files.
+     */
+    function trans(key, fallback) {
+        return $.wn.lang.get('richeditor.' + key, fallback)
+    }
+
     var pageLinksEditor = null
 
     // RICHEDITOR CLASS DEFINITION
@@ -234,9 +241,9 @@
                 },
                 popup: {
                     cells: Jodit.atom(Jodit.defaultOptions.popup.cells.concat([
-                        this.tableStyleControl('tableStyle', 'Table Style', 'icon-paint-brush',
+                        this.tableStyleControl('tableStyle', trans('table_style', 'Table Style'), 'icon-paint-brush',
                             this.options.tableStyles || DEFAULT_TABLE_STYLES, this.proxy(this.selectedTables)),
-                        this.tableStyleControl('tableCellStyle', 'Cell Style', 'icon-magic',
+                        this.tableStyleControl('tableCellStyle', trans('cell_style', 'Cell Style'), 'icon-magic',
                             this.options.tableCellStyles || DEFAULT_TABLE_CELL_STYLES, this.proxy(this.selectedCells))
                     ]))
                 },
@@ -345,7 +352,7 @@
                 },
                 paragraphStyle: {
                     icon: this.defineIcon('paragraphStyle', 'icon-paint-brush'),
-                    tooltip: 'Paragraph Style',
+                    tooltip: trans('paragraph_style', 'Paragraph Style'),
                     list: Jodit.atom(this.options.paragraphStyles || {
                         'oc-text-gray': 'Gray',
                         'oc-text-bordered': 'Bordered',
@@ -362,23 +369,23 @@
                 },
                 quote: {
                     icon: this.defineIcon('quote', 'icon-quote-left'),
-                    tooltip: 'Quote',
+                    tooltip: trans('quote', 'Quote'),
                     exec: function (jodit) {
                         jodit.execCommand('formatBlock', false, 'blockquote')
                     }
                 },
                 pageLinks: {
                     icon: this.defineIcon('pageLinks', 'icon-search'),
-                    tooltip: 'Choose Link',
+                    tooltip: trans('choose_link', 'Choose Link'),
                     exec: function () {
                         self.openPageLinks()
                     }
                 },
-                mmImage: this.mediaControl('mmImage', 'icon-folder', 'Browse images', this.browseImages),
-                mmFile: this.mediaControl('mmFile', 'icon-folder', 'Browse files', this.browseFiles),
-                mmVideo: this.mediaControl('mmVideo', 'icon-folder', 'Browse videos', this.browseVideos),
-                mmAudio: this.mediaControl('mmAudio', 'icon-volume-up', 'Insert Audio', this.browseAudio),
-                audio: this.mediaControl('audio', 'icon-volume-up', 'Insert Audio', this.promptAudio)
+                mmImage: this.mediaControl('mmImage', 'icon-folder', trans('browse', 'Browse'), this.browseImages),
+                mmFile: this.mediaControl('mmFile', 'icon-folder', trans('browse', 'Browse'), this.browseFiles),
+                mmVideo: this.mediaControl('mmVideo', 'icon-folder', trans('browse', 'Browse'), this.browseVideos),
+                mmAudio: this.mediaControl('mmAudio', 'icon-volume-up', trans('insert_audio', 'Insert Audio'), this.browseAudio),
+                audio: this.mediaControl('audio', 'icon-volume-up', trans('insert_audio', 'Insert Audio'), this.promptAudio)
             }
 
         $.each(FE.COMMANDS, function (name, command) {
@@ -676,7 +683,7 @@
                     return xhr
                 }
             }).then(function (result) {
-                resolve(result && result.link ? result : { error: result && result.error || $.wn.lang.get('richeditor.upload_failed', 'The file could not be uploaded.') })
+                resolve(result && result.link ? result : { error: result && result.error || trans('upload_failed', 'Something went wrong. Please try again.') })
             }, function (xhr, textStatus) {
                 var text = $.trim(xhr.responseText || '')
 
@@ -685,7 +692,7 @@
                     text = ''
                 }
 
-                resolve({ error: text || $.wn.lang.get('richeditor.upload_failed', 'The file could not be uploaded.') })
+                resolve({ error: text || trans('upload_failed', 'Something went wrong. Please try again.') })
             })
         })
     }
@@ -1223,7 +1230,7 @@
 
         this.saveSelection()
 
-        this.jodit.prompt('URL', 'Insert Audio', function (url) {
+        this.jodit.prompt('URL', trans('insert_audio', 'Insert Audio'), function (url) {
             if (url) {
                 self.insertAudio(url, url.substring(url.lastIndexOf('/') + 1))
             }

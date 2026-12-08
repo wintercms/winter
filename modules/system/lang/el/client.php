@@ -81,5 +81,16 @@ return [
             'open' => 'Άνοιγμα',
             'cancel' => 'Άκυρο',
         ]
-    ]
+    ],
+    'richeditor' => [
+        'paragraph_style' => 'Εξατομίκευση παραγράφου',
+        'quote' => 'Απόσπασμα',
+        'quote_increase' => 'Αύξηση',
+        'quote_decrease' => 'Μείωση',
+        'choose_link' => 'Επιλογή συνδέσμου',
+        'browse' => 'Περιήγηση',
+        'table_style' => 'Εξατομίκευση πίνακα',
+        'cell_style' => 'Εξατομίκευση κελιού',
+        'upload_failed' => 'Κάτι πήγε στραβά. Προσπαθήστε ξανά.',
+    ],
 ];

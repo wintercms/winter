@@ -99,4 +99,15 @@ return [
             'cancel' => 'Annuleren',
         ],
     ],
+    'richeditor' => [
+        'paragraph_style' => 'Paragraaf stijl',
+        'quote' => 'Citaat',
+        'quote_increase' => 'Toenemen',
+        'quote_decrease' => 'Afnemen',
+        'choose_link' => 'Link kiezen',
+        'browse' => 'Bladeren',
+        'table_style' => 'Tabelstijl',
+        'cell_style' => 'Celstijl',
+        'upload_failed' => 'Er is iets fout gegaan. Probeer opnieuw.',
+    ],
 ];

@@ -29,6 +29,9 @@ describe('Rich editor form widget (Jodit)', function () {
                 'modules/system/assets/ui/js/foundation.baseclass.js',
                 'modules/system/assets/ui/js/foundation.controlutils.js',
                 'modules/system/tests/js/fixtures/formWidget/FormWidgetStubs.js',
+                'modules/backend/assets/js/winter.lang.js',
+                'modules/system/assets/js/lang/lang.en.js',
+                'modules/system/assets/js/lang/lang.de.js',
                 'modules/backend/formwidgets/richeditor/assets/vendor/jodit/jodit.min.js',
                 'modules/backend/formwidgets/richeditor/assets/js/froala.js',
                 'modules/backend/formwidgets/richeditor/assets/js/richeditor.js',
@@ -418,6 +421,18 @@ describe('Rich editor form widget (Jodit)', function () {
         it('edits right to left in a right-to-left backend', function (done) {
             run(done, 'style="direction: rtl"', '<p>a</p>', null, function (page) {
                 expect(page.widget.editor.jodit.o.direction).toBe('rtl');
+            });
+        });
+
+        it('shows its own labels in the backend language', function (done) {
+            run(done, 'data-toolbar-buttons="paragraphStyle,quote,insertAudio"', '', function (window, $) {
+                $.wn.lang.load('de');
+            }, function (page) {
+                var controls = page.widget.editor.jodit.o.controls;
+                expect(controls.paragraphStyle.tooltip).toBe('Absatzformatierung');
+                expect(controls.quote.tooltip).toBe('Zitieren');
+                // Froala had no German for this label, so it shows the English one
+                expect(controls.audio.tooltip).toBe('Insert Audio');
             });
         });
 

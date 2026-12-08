@@ -147,15 +147,43 @@ class RichEditor extends FormWidgetBase
     }
 
     /**
-     * Returns the language code for the editor, or null for English. The editor includes its translations and
-     * shows English for a language it does not have.
+     * The languages that Jodit includes, by their Jodit code.
+     */
+    protected const EDITOR_LANGUAGES = [
+        'ar', 'az', 'cs_cz', 'de', 'en', 'es', 'fa', 'fi', 'fr', 'he', 'hu', 'id', 'it', 'ja', 'ko', 'mn', 'nl', 'no',
+        'pl', 'pt_br', 'ru', 'sk', 'sv', 'tr', 'ua', 'zh_cn', 'zh_tw',
+    ];
+
+    /**
+     * Winter locales whose Jodit language has a different code.
+     */
+    protected const EDITOR_LANGUAGE_ALIASES = [
+        'cs' => 'cs_cz',
+        'kr' => 'ko',
+        'nb_no' => 'no',
+        'pt_pt' => 'pt_br',
+        'uk' => 'ua',
+    ];
+
+    /**
+     * Returns the Jodit language for the backend locale, or null when that is English or Jodit does not have it,
+     * in which case the editor shows English. A regional locale without its own translation, such as fr-ca,
+     * uses its base language.
      * @return string|null
      */
     protected function getValidEditorLang()
     {
         $locale = str_replace('-', '_', strtolower(App::getLocale()));
 
-        return $locale === 'en' ? null : $locale;
+        foreach ([$locale, strtok($locale, '_')] as $code) {
+            $code = static::EDITOR_LANGUAGE_ALIASES[$code] ?? $code;
+
+            if (in_array($code, static::EDITOR_LANGUAGES, true)) {
+                return $code === 'en' ? null : $code;
+            }
+        }
+
+        return null;
     }
 
     /**

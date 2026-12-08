@@ -98,5 +98,17 @@ return [
             'open' => 'Megnyitás',
             'cancel' => 'Mégsem'
         ]
-    ]
+    ],
+    'richeditor' => [
+        'paragraph_style' => 'Bekezdés stílusa',
+        'quote' => 'Idézet',
+        'quote_increase' => 'Növelés',
+        'quote_decrease' => 'Csökkentés',
+        'choose_link' => 'Keresés a lapok között',
+        'browse' => 'Böngészés a Médiában',
+        'insert_audio' => 'Audió beillesztése',
+        'table_style' => 'Táblázat stílusa',
+        'cell_style' => 'Cella stílusa',
+        'upload_failed' => 'Valami elromlott. Kérjük próbálja újra.',
+    ],
 ];

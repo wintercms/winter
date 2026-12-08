@@ -98,4 +98,15 @@ return [
             'cancel' => 'ยกเลิก',
         ],
     ],
+    'richeditor' => [
+        'paragraph_style' => 'ลักษณะย่อหน้า',
+        'quote' => 'อ้าง',
+        'quote_increase' => 'เพิ่ม',
+        'quote_decrease' => 'ลดลง',
+        'choose_link' => 'เลือกการเชื่อมโยง',
+        'browse' => 'เรียกดู',
+        'table_style' => 'ลักษณะตาราง',
+        'cell_style' => 'รูปแบบของเซลล์',
+        'upload_failed' => 'บางอย่างผิดปกติ. กรุณาลองอีกครั้ง.',
+    ],
 ];

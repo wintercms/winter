@@ -91,5 +91,17 @@ return [
             'open' => 'Otvoriť',
             'cancel' => 'Zrušiť'
         ]
-    ]
+    ],
+    'richeditor' => [
+        'paragraph_style' => 'Štýl odstavca',
+        'quote' => 'Citát',
+        'quote_increase' => 'Navýšiť',
+        'quote_decrease' => 'Znížiť',
+        'choose_link' => 'Vyberte odkaz',
+        'browse' => 'Vybrať',
+        'insert_audio' => 'Vložiť zvuk',
+        'table_style' => 'Štýl tabuľky',
+        'cell_style' => 'Štýl bunky',
+        'upload_failed' => 'Niečo sa pokazilo. Prosím, skúste to znova.',
+    ],
 ];

@@ -51,4 +51,15 @@ return [
         'cancel_button_text' => 'Avbryt',
     ],
 
+    'richeditor' => [
+        'paragraph_style' => 'Styckesformat',
+        'quote' => 'Citat',
+        'quote_increase' => 'Öka',
+        'quote_decrease' => 'Minska',
+        'choose_link' => 'Välj länk',
+        'browse' => 'Bläddra',
+        'table_style' => 'Tabellformat',
+        'cell_style' => 'Cellformat',
+        'upload_failed' => 'Något gick fel. Var god försök igen.',
+    ],
 ];

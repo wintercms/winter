@@ -102,4 +102,15 @@ return [
             'cancel' => 'İptal',
         ],
     ],
+    'richeditor' => [
+        'paragraph_style' => 'Paragraf stili',
+        'quote' => 'Alıntı',
+        'quote_increase' => 'Artırmak',
+        'quote_decrease' => 'Azalış',
+        'choose_link' => 'Bağlantıyı seçin',
+        'browse' => 'Gözat',
+        'table_style' => 'Tablo stili',
+        'cell_style' => 'Hücre stili',
+        'upload_failed' => 'Bir şeyler yanlış gitti. Lütfen tekrar deneyin.',
+    ],
 ];

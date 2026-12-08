@@ -88,5 +88,16 @@ return [
             'open' => 'Åben',
             'cancel' => 'Fortryd'
         ]
-    ]
+    ],
+    'richeditor' => [
+        'paragraph_style' => 'Afsnit',
+        'quote' => 'Citat',
+        'quote_increase' => 'Forøg',
+        'quote_decrease' => 'Formindsk',
+        'choose_link' => 'Vælg link',
+        'browse' => 'Gennemse',
+        'table_style' => 'Tabeludseende',
+        'cell_style' => 'Celleudseende',
+        'upload_failed' => 'Noget gik galt. Prøv igen.',
+    ],
 ];
