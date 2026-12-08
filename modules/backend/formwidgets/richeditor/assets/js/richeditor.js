@@ -69,6 +69,28 @@
 
     var DEFAULT_LINE_BREAKER_TAGS = ['figure', 'table', 'hr', 'iframe', 'form', 'dl']
 
+    var UI_BLOCKS = 'figure, [data-ui-block], [contenteditable="false"]'
+
+    var DEFAULT_ALLOW_EMPTY_TAGS = ['textarea', 'a', 'iframe', 'object', 'video', 'style', 'script', '.fa', '.fr-emoticon', '.fr-inner', 'path', 'line', 'hr', 'i']
+
+    var DEFAULT_NO_WRAP_TAGS = ['figure', 'script', 'style']
+
+    var DEFAULT_TABLE_STYLES = {
+        'oc-dashed-borders': 'Dashed Borders',
+        'oc-alternate-rows': 'Alternate Rows'
+    }
+
+    var DEFAULT_TABLE_CELL_STYLES = {
+        'oc-cell-highlighted': 'Highlighted',
+        'oc-cell-thick-border': 'Thick'
+    }
+
+    /*
+     * Tags that are kept when empty whatever the editor settings say: void elements, and the parts of a table,
+     * which Froala filled while editing and so never removed. UI blocks (UI_BLOCKS) are kept as well.
+     */
+    var ALWAYS_EMPTY_TAGS = ['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr', 'table', 'thead', 'tbody', 'tfoot', 'tr', 'td', 'th', 'colgroup']
+
     var IMAGE_EXTENSIONS = /\.(apng|avif|bmp|gif|jpe?g|png|svg|webp)(\?.*)?$/i
 
     var BLOCKS = 'p, h1, h2, h3, h4, h5, h6, pre, blockquote, li, div'
@@ -208,6 +230,17 @@
                     denyTags: false
                 },
                 addNewLineTagsTriggers: Jodit.atom(this.splitList(this.options.lineBreakerTags, DEFAULT_LINE_BREAKER_TAGS)),
+                wrapNodes: {
+                    exclude: new Set(['br', 'hr'].concat(this.splitList(this.options.noWrapTags, DEFAULT_NO_WRAP_TAGS)))
+                },
+                popup: {
+                    cells: Jodit.atom(Jodit.defaultOptions.popup.cells.concat([
+                        this.tableStyleControl('tableStyle', 'Table Style', 'icon-paint-brush',
+                            this.options.tableStyles || DEFAULT_TABLE_STYLES, this.proxy(this.selectedTables)),
+                        this.tableStyleControl('tableCellStyle', 'Cell Style', 'icon-magic',
+                            this.options.tableCellStyles || DEFAULT_TABLE_CELL_STYLES, this.proxy(this.selectedCells))
+                    ]))
+                },
                 enableDragAndDropFileToEditor: !readOnly,
                 uploader: this.makeUploaderOptions(),
                 image: {
@@ -671,6 +704,7 @@
         })
 
         return {
+            allowEmptyTags: this.emptyTagsSelector(),
             allowTags: this.splitList(this.options.allowTags, DEFAULT_ALLOW_TAGS),
             allowAttributes: patterns,
             removeTags: $.grep(this.splitList(this.options.removeTags, DEFAULT_REMOVE_TAGS), function (tag) {
@@ -790,7 +824,58 @@
             self.cleanAttributes(element)
         })
 
+        this.removeEmptyElements(template.content)
+
         return template.innerHTML
+    }
+
+    /*
+     * Returns a selector for the tags and classes in `allowEmptyTags`, leaving out any that are not valid.
+     */
+    RichEditor.prototype.emptyTagsSelector = function() {
+        var items = this.options.allowEmptyTags
+                ? $.grep(String(this.options.allowEmptyTags).split(/[\s,]+/), function (item) {
+                    return item !== ''
+                })
+                : DEFAULT_ALLOW_EMPTY_TAGS,
+            probe = document.createElement('div')
+
+        return $.grep(items, function (selector) {
+            try {
+                probe.matches(selector)
+                return true
+            }
+            catch (e) {
+                warn('The allowed empty tag "' + selector + '" is not a valid selector and is ignored.')
+                return false
+            }
+        }).join(',')
+    }
+
+    /*
+     * Removes elements that have no content, as Froala did, unless `allowEmptyTags` lists them. Removing an
+     * element can leave its parent empty, so this repeats until nothing more is removed.
+     */
+    RichEditor.prototype.removeEmptyElements = function(root) {
+        var selector = this.cleanRules.allowEmptyTags,
+            removed = true
+
+        while (removed) {
+            removed = false
+
+            $.each($.makeArray(root.querySelectorAll('*')), function (index, element) {
+                if (element.firstChild
+                    || ALWAYS_EMPTY_TAGS.indexOf(element.tagName.toLowerCase()) !== -1
+                    || element.matches(UI_BLOCKS)
+                    || (selector && element.matches(selector))
+                ) {
+                    return
+                }
+
+                element.parentNode.removeChild(element)
+                removed = true
+            })
+        }
     }
 
     // UI BLOCKS
@@ -954,6 +1039,74 @@
         else if (!this.jodit.s.isFocused()) {
             this.jodit.s.focus()
         }
+    }
+
+    // TABLES
+    // ============================
+
+    /*
+     * Returns a control for the table popup that toggles the chosen class on the elements that getTargets
+     * returns, like the table and cell style dropdowns of Froala.
+     */
+    RichEditor.prototype.tableStyleControl = function(name, tooltip, iconClass, styles, getTargets) {
+        var hasClass = function (targets, className) {
+            return targets.length > 0 && targets.every(function (target) {
+                return target.classList.contains(className)
+            })
+        }
+
+        return {
+            name: name,
+            tooltip: tooltip,
+            icon: this.defineIcon(name, iconClass),
+            list: Jodit.atom(styles),
+            childTemplate: function (editor, key, value) {
+                return value
+            },
+            isChildActive: function (editor, button) {
+                var args = button && button.control && button.control.args
+
+                return !!(args && hasClass(getTargets(editor), args[0]))
+            },
+            exec: function (editor, current, options) {
+                var args = options && options.control && options.control.args,
+                    targets = getTargets(editor)
+
+                if (!args || !args.length || !targets.length) {
+                    return
+                }
+
+                var add = !hasClass(targets, args[0])
+
+                targets.forEach(function (target) {
+                    target.classList.toggle(args[0], add)
+
+                    if (!target.classList.length) {
+                        target.removeAttribute('class')
+                    }
+                })
+
+                editor.synchronizeValues()
+            }
+        }
+    }
+
+    RichEditor.prototype.selectedCells = function(editor) {
+        return editor.getInstance('Table', editor.o).getAllSelectedCells()
+    }
+
+    RichEditor.prototype.selectedTables = function(editor) {
+        var tables = []
+
+        this.selectedCells(editor).forEach(function (cell) {
+            var table = $(cell).closest('table').get(0)
+
+            if (table && tables.indexOf(table) === -1) {
+                tables.push(table)
+            }
+        })
+
+        return tables
     }
 
     RichEditor.prototype.toggleBlockClass = function(className) {

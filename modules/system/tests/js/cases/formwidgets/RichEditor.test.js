@@ -504,6 +504,40 @@ describe('Rich editor form widget (Jodit)', function () {
                 });
         });
 
+        it('removes empty tags except those the editor settings allow, as Froala did', function (done) {
+            run(done, '', '', null, function (page) {
+                expect(page.widget.cleanHtml(
+                    '<p>a</p><p></p><div><span></span></div><a name="top"></a><i class="icon-x"></i><hr>'
+                    + '<iframe src="/v"></iframe><table><tbody><tr><td></td></tr></tbody></table>',
+                )).toBe(
+                    '<p>a</p><a name="top"></a><i class="icon-x"></i><hr>'
+                    + '<iframe src="/v"></iframe><table><tbody><tr><td></td></tr></tbody></table>',
+                );
+            });
+        });
+
+        it('keeps empty UI blocks with any allowEmptyTags setting', function (done) {
+            run(done, 'data-allow-empty-tags="span"', '', null, function (page) {
+                var blocks = '<figure data-video="/v.mp4"></figure><figure data-snippet="s" data-ui-block="true"></figure>'
+                    + '<div contenteditable="false"></div>';
+
+                expect(page.widget.cleanHtml(blocks + '<figure></figure><p></p>')).toBe(blocks + '<figure></figure>');
+            });
+        });
+
+        it('keeps the empty tags and classes listed in allowEmptyTags', function (done) {
+            run(done, 'data-allow-empty-tags="span, .Keep"', '', null, function (page) {
+                expect(page.widget.cleanHtml('<p></p><span></span><b class="Keep"></b><a name="x"></a>'))
+                    .toBe('<span></span><b class="Keep"></b>');
+            });
+        });
+
+        it('leaves the tags in noWrapTags outside a paragraph', function (done) {
+            run(done, 'data-no-wrap-tags="img"', '<img src="/a.png"><span>b</span>', null, function (page) {
+                expect(page.widget.getContent()).toBe('<img src="/a.png"><p><span>b</span></p>');
+            });
+        });
+
         it('keeps Font Awesome icons and old b and i tags', function (done) {
             run(done, '', '<p><i class="icon-star"></i> <b>bold</b></p>', null, function (page) {
                 expect(page.widget.getContent()).toBe('<p><i class="icon-star"></i> <b>bold</b></p>');
@@ -523,6 +557,86 @@ describe('Rich editor form widget (Jodit)', function () {
                 var result = page.widget.editor.jodit.e.fire('beforePasteInsert', '<p onclick="x()">b</p>');
 
                 expect(result).toBe('<p>B</p>');
+            });
+        });
+    });
+
+    describe('tables', function () {
+        var table = '<table><tbody><tr><td>1</td><td>2</td></tr></tbody></table>';
+
+        function cellControl(page, name) {
+            return page.widget.jodit.o.popup.cells.filter(function (control) {
+                return control && control.name === name;
+            })[0];
+        }
+
+        function select(page, cells) {
+            var tables = page.widget.jodit.getInstance('Table', page.widget.jodit.o);
+
+            cells.forEach(function (cell) {
+                tables.addSelection(cell);
+            });
+        }
+
+        function apply(page, name, className) {
+            var control = cellControl(page, name);
+
+            control.exec(page.widget.jodit, null, { control: { args: [className] } });
+        }
+
+        it('lists the default table and cell styles in the table popup', function (done) {
+            run(done, '', table, null, function (page) {
+                expect(cellControl(page, 'tableStyle').list).toEqual({
+                    'oc-dashed-borders': 'Dashed Borders',
+                    'oc-alternate-rows': 'Alternate Rows',
+                });
+                expect(cellControl(page, 'tableCellStyle').list).toEqual({
+                    'oc-cell-highlighted': 'Highlighted',
+                    'oc-cell-thick-border': 'Thick',
+                });
+                expect(page.widget.jodit.o.popup.cells).toContain('brushCell');
+            });
+        });
+
+        it('lists the table and cell styles from the editor settings', function (done) {
+            run(done, 'data-table-styles=\'{"t-one":"One"}\' data-table-cell-styles=\'{"c-one":"Cell"}\'', table, null,
+                function (page) {
+                    expect(cellControl(page, 'tableStyle').list).toEqual({ 't-one': 'One' });
+                    expect(cellControl(page, 'tableCellStyle').list).toEqual({ 'c-one': 'Cell' });
+                });
+        });
+
+        it('toggles a table style on the table of the selected cells and shows it as active', function (done) {
+            run(done, '', table, null, function (page) {
+                var cell = page.widget.jodit.editor.querySelector('td');
+                var active = function () {
+                    select(page, [cell]);
+
+                    return cellControl(page, 'tableStyle').isChildActive(page.widget.jodit, {
+                        control: { args: ['oc-dashed-borders'] },
+                    });
+                };
+
+                expect(active()).toBe(false);
+                apply(page, 'tableStyle', 'oc-dashed-borders');
+                expect(page.widget.getContent()).toContain('<table class="oc-dashed-borders">');
+
+                expect(active()).toBe(true);
+                apply(page, 'tableStyle', 'oc-dashed-borders');
+                expect(page.widget.getContent()).toContain('<table>');
+            });
+        });
+
+        it('toggles a cell style on the selected cells only', function (done) {
+            run(done, '', table, null, function (page) {
+                var cells = page.widget.jodit.editor.querySelectorAll('td');
+
+                select(page, [cells[1]]);
+                apply(page, 'tableCellStyle', 'oc-cell-highlighted');
+
+                expect(cells[0].className).toBe('');
+                expect(cells[1].classList.contains('oc-cell-highlighted')).toBe(true);
+                expect(page.widget.getContent()).toContain('<td class="oc-cell-highlighted">2</td>');
             });
         });
     });

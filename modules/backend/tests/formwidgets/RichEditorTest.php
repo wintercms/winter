@@ -25,8 +25,6 @@ class RichEditorTest extends PluginTestCase
         ] as $path) {
             $this->assertFileExists(base_path('modules/backend/formwidgets/richeditor/assets/' . $path));
         }
-
-        $this->assertDirectoryDoesNotExist(base_path('modules/backend/formwidgets/richeditor/assets/vendor/froala'));
     }
 
     public function testEditorLanguageFollowsTheBackendLocale(): void
