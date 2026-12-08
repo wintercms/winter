@@ -1,5 +1,8 @@
 /*
- * Rich text editor form field control (WYSIWYG)
+ * Rich text editor form field control (WYSIWYG), using Jodit
+ *
+ * It replaces the Froala based control. It keeps that control's jQuery API and events, and the parts of the
+ * Froala editor API that plugins use (see FroalaStyleEditor), so existing rich editor plugins keep working.
  *
  * Data attributes:
  * - data-control="richeditor" - enables the rich editor plugin
@@ -7,12 +10,74 @@
  * JavaScript API:
  * $('textarea').richEditor()
  *
- * Dependancies:
- * - Froala Editor (froala_editor.js)
+ * Dependencies:
+ * - Jodit (jodit.min.js)
+ * - Froala API for plugins (froala.js)
  */
 +function ($) { "use strict";
     var Base = $.wn.foundation.base,
         BaseProto = Base.prototype
+
+    var FE = $.FroalaEditor,
+        MODE_WYSIWYG = 1,
+        MODE_SOURCE = 2
+
+    /*
+     * Froala toolbar button names, as used by `toolbarButtons` and the editor settings, and the Jodit buttons
+     * that replace them. A name that a plugin registered as a command uses that command, even when it is
+     * listed here. Other names not listed here are left off the toolbar, with a console warning.
+     */
+    var BUTTONS = {
+        align: 'align',
+        bold: 'bold',
+        clearFormatting: 'eraser',
+        color: 'brush',
+        fontFamily: 'font',
+        fontSize: 'fontsize',
+        formatOL: 'ol',
+        formatUL: 'ul',
+        fullscreen: 'fullsize',
+        html: 'source',
+        indent: 'indent',
+        insertFile: 'file',
+        insertHR: 'hr',
+        insertImage: 'image',
+        insertLink: 'link',
+        insertTable: 'table',
+        insertVideo: 'video',
+        italic: 'italic',
+        outdent: 'outdent',
+        paragraphFormat: 'paragraph',
+        paragraphStyle: 'paragraphStyle',
+        quote: 'quote',
+        redo: 'redo',
+        selectAll: 'selectall',
+        strikeThrough: 'strikethrough',
+        subscript: 'subscript',
+        superscript: 'superscript',
+        underline: 'underline',
+        undo: 'undo',
+        '|': '|',
+        '-': '\n'
+    }
+
+    var DEFAULT_ALLOW_TAGS = ['a', 'abbr', 'address', 'area', 'article', 'aside', 'audio', 'b', 'bdi', 'bdo', 'blockquote', 'br', 'button', 'canvas', 'caption', 'cite', 'code', 'col', 'colgroup', 'datalist', 'dd', 'del', 'details', 'dfn', 'dialog', 'div', 'dl', 'dt', 'em', 'embed', 'fieldset', 'figcaption', 'figure', 'footer', 'form', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'header', 'hgroup', 'hr', 'i', 'iframe', 'img', 'input', 'ins', 'kbd', 'keygen', 'label', 'legend', 'li', 'link', 'main', 'map', 'mark', 'menu', 'menuitem', 'meter', 'nav', 'noscript', 'object', 'ol', 'optgroup', 'option', 'output', 'p', 'param', 'pre', 'progress', 'queue', 'rp', 'rt', 'ruby', 's', 'samp', 'script', 'style', 'section', 'select', 'small', 'source', 'span', 'strike', 'strong', 'sub', 'summary', 'sup', 'table', 'tbody', 'td', 'textarea', 'tfoot', 'th', 'thead', 'time', 'title', 'tr', 'track', 'u', 'ul', 'var', 'video', 'wbr']
+
+    var DEFAULT_ALLOW_ATTRIBUTES = ['accept', 'accept-charset', 'accesskey', 'action', 'align', 'allowfullscreen', 'allowtransparency', 'alt', 'aria-.*', 'async', 'autocomplete', 'autofocus', 'autoplay', 'autosave', 'background', 'bgcolor', 'border', 'charset', 'cellpadding', 'cellspacing', 'checked', 'cite', 'class', 'color', 'cols', 'colspan', 'content', 'contenteditable', 'contextmenu', 'controls', 'coords', 'data', 'data-.*', 'datetime', 'default', 'defer', 'dir', 'dirname', 'disabled', 'download', 'draggable', 'dropzone', 'enctype', 'for', 'form', 'formaction', 'frameborder', 'headers', 'height', 'hidden', 'high', 'href', 'hreflang', 'http-equiv', 'icon', 'id', 'ismap', 'itemprop', 'keytype', 'kind', 'label', 'lang', 'language', 'list', 'loop', 'low', 'max', 'maxlength', 'media', 'method', 'min', 'mozallowfullscreen', 'multiple', 'muted', 'name', 'novalidate', 'open', 'optimum', 'pattern', 'ping', 'placeholder', 'playsinline', 'poster', 'preload', 'pubdate', 'radiogroup', 'readonly', 'rel', 'required', 'reversed', 'rows', 'rowspan', 'sandbox', 'scope', 'scoped', 'scrolling', 'seamless', 'selected', 'shape', 'size', 'sizes', 'span', 'src', 'srcdoc', 'srclang', 'srcset', 'start', 'step', 'summary', 'spellcheck', 'style', 'tabindex', 'target', 'title', 'type', 'translate', 'usemap', 'value', 'valign', 'webkitallowfullscreen', 'width', 'wrap']
+
+    var DEFAULT_REMOVE_TAGS = ['script', 'style', 'base']
+
+    var DEFAULT_LINE_BREAKER_TAGS = ['figure', 'table', 'hr', 'iframe', 'form', 'dl']
+
+    var IMAGE_EXTENSIONS = /\.(apng|avif|bmp|gif|jpe?g|png|svg|webp)(\?.*)?$/i
+
+    var BLOCKS = 'p, h1, h2, h3, h4, h5, h6, pre, blockquote, li, div'
+
+    function warn(message) {
+        console.warn('Rich editor: ' + message)
+    }
+
+    var pageLinksEditor = null
 
     // RICHEDITOR CLASS DEFINITION
     // ============================
@@ -23,6 +88,7 @@
         this.$textarea   = this.$el.find('>textarea:first')
         this.$form       = this.$el.closest('form')
         this.editor      = null
+        this.jodit       = null
 
         $.wn.foundation.controlUtils.markDisposable(element)
 
@@ -59,8 +125,6 @@
     }
 
     RichEditor.prototype.init = function() {
-        var self = this;
-
         this.$el.one('dispose-control', this.proxy(this.dispose))
 
         /*
@@ -70,229 +134,1030 @@
             this.$textarea.attr('id', 'element-' + Math.random().toString(36).substring(7))
         }
 
-        /*
-         * Initialize Froala editor
-         */
-        this.initFroala()
+        this.initJodit()
     }
 
-    RichEditor.prototype.initFroala = function() {
-        var froalaOptions = {
-            editorClass: 'control-richeditor',
-            language: this.options.editorLang,
-            fullPage: this.options.fullpage,
-            pageLinksHandler: this.options.linksHandler,
-            uploadHandler: this.options.uploadHandler,
-            aceEditorVendorPath: this.options.aceVendorPath,
-            toolbarSticky: false
-        }
+    RichEditor.prototype.initJodit = function() {
+        this.cleanRules = this.makeCleanRules()
+        this.editor = new FroalaStyleEditor(this)
 
-        if (this.options.toolbarButtons) {
-            froalaOptions.toolbarButtons = this.options.toolbarButtons.split(',')
+        this.$textarea.val(this.cleanHtml(this.$textarea.val()))
+
+        this.jodit = Jodit.make(this.$textarea.get(0), this.makeJoditOptions())
+        this.editor.attach(this.jodit)
+        this.$textarea.data('froala.editor', this.editor)
+
+        $(this.jodit.container).addClass('fr-box fr-basic control-richeditor')
+        $(this.jodit.toolbarContainer).addClass('fr-toolbar')
+        $(this.jodit.workplace).addClass('fr-wrapper')
+        $(this.jodit.editor).addClass('fr-view fr-element')
+
+        this.initUiBlocks()
+
+        this.jodit.e
+            .on('afterGetValueFromEditor', this.proxy(this.onGetValue))
+            .on('beforePasteInsert', this.proxy(this.onPaste))
+            .on('change', this.proxy(this.onChange))
+            .on('keydown', this.proxy(this.onKeydown), { top: true })
+            .on('focus', this.proxy(this.onFocus))
+            .on('blur', this.proxy(this.onBlur))
+            .on('afterSetMode', this.proxy(this.onSetMode))
+
+        this.editor.bridgeEvents(['focus', 'blur', 'keyup', 'input', 'click', 'mousedown', 'mouseup'])
+
+        this.$el.on('focusin', this.proxy(this.onFocusIn))
+        $(this.jodit.container).on('change', this.proxy(this.onEditorChange))
+        this.$form.on('oc.beforeRequest', this.proxy(this.onFormBeforeRequest))
+
+        this.editor.startPlugins()
+        this.editor.events.trigger('initialized')
+
+        this.$textarea.trigger('init.oc.richeditor', [this])
+
+        if (window.Snowboard) {
+            Snowboard.globalEvent("formwidgets.richeditor.init", this)
+        }
+    }
+
+    RichEditor.prototype.makeJoditOptions = function() {
+        var readOnly = !!this.options.readOnly,
+            placeholder = this.$textarea.attr('placeholder') || '',
+            controls = this.makeControls(),
+            options = {
+                language: this.options.editorLang || 'en',
+                buttons: Jodit.atom(this.makeButtons(controls)),
+                controls: controls,
+                toolbarAdaptive: false,
+                // The widget fires the textarea change event itself, so setContent can leave it out
+                triggerChangeEvent: false,
+                toolbarSticky: false,
+                statusbar: false,
+                allowResizeX: false,
+                allowResizeY: false,
+                readonly: readOnly,
+                placeholder: placeholder,
+                showPlaceholder: placeholder !== '',
+                sourceEditor: 'area',
+                beautifyHTML: false,
+                askBeforePasteHTML: false,
+                askBeforePasteFromWord: false,
+                defaultActionOnPaste: 'insert_as_html',
+                cleanHTML: {
+                    removeEmptyElements: false,
+                    replaceOldTags: false,
+                    denyTags: false
+                },
+                addNewLineTagsTriggers: Jodit.atom(this.splitList(this.options.lineBreakerTags, DEFAULT_LINE_BREAKER_TAGS)),
+                enableDragAndDropFileToEditor: !readOnly,
+                uploader: this.makeUploaderOptions(),
+                image: {
+                    availableClasses: Jodit.atom(this.styleList(this.options.imageStyles, {
+                        'oc-img-rounded': 'Rounded',
+                        'oc-img-bordered': 'Bordered'
+                    }))
+                },
+                link: {
+                    modeClassName: 'select',
+                    selectMultipleClassName: false,
+                    selectOptionsClassName: Jodit.atom($.map(this.options.linkStyles || {
+                        'oc-link-green': 'Green',
+                        'oc-link-strong': 'Thick'
+                    }, function (text, value) {
+                        return { value: value, text: text }
+                    }))
+                }
+            }
+
+        if (this.$el.hasClass('stretch')) {
+            options.height = '100%'
         }
         else {
-            froalaOptions.toolbarButtons = $.wn.richEditorButtons
+            options.minHeight = $('.height-indicator', this.$el).height() || 200
         }
 
-        froalaOptions.imageStyles = this.options.imageStyles
-            ? this.options.imageStyles
-            : {
-                'oc-img-rounded': 'Rounded',
-                'oc-img-bordered': 'Bordered'
+        if (this.options.fullpage) {
+            options.iframe = true
+            options.editHTMLDocumentMode = true
+
+            var doctype = new DOMParser().parseFromString(this.$textarea.val(), 'text/html').doctype
+
+            if (doctype) {
+                options.iframeDoctype = this.doctypeHtml(doctype)
+            }
+        }
+
+        return options
+    }
+
+    /*
+     * Returns the Jodit buttons for the field's toolbar, read from the `toolbarButtons` option or else from the
+     * shared $.wn.richEditorButtons list that plugins may change while they load.
+     */
+    RichEditor.prototype.makeButtons = function(controls) {
+        var names = this.options.toolbarButtons
+                ? String(this.options.toolbarButtons).split(',')
+                : $.wn.richEditorButtons,
+            useMediaManager = !!this.options.useMediaManager,
+            buttons = []
+
+        $.each(names, function (index, name) {
+            name = $.trim(name)
+
+            if (name === 'insertAudio') {
+                buttons.push(useMediaManager ? 'mmAudio' : 'audio')
+                return
             }
 
-        froalaOptions.linkStyles = this.options.linkStyles
-            ? this.options.linkStyles
-            : {
-                'oc-link-green': 'Green',
-                'oc-link-strong': 'Thick'
+            if (FE.COMMANDS[name] && controls[name]) {
+                buttons.push(name)
+                return
             }
 
-        froalaOptions.paragraphStyles = this.options.paragraphStyles
-            ? this.options.paragraphStyles
-            : {
-                'oc-text-gray': 'Gray',
-                'oc-text-bordered': 'Bordered',
-                'oc-text-spaced': 'Spaced',
-                'oc-text-uppercase': 'Uppercase'
+            if (!BUTTONS.hasOwnProperty(name)) {
+                warn('The toolbar button "' + name + '" is not available in the Jodit editor.')
+                return
             }
 
-        froalaOptions.paragraphFormat = this.options.paragraphFormat
-            ? this.options.paragraphFormat
-            : {
-              'N': 'Normal',
-              'H1': 'Heading 1',
-              'H2': 'Heading 2',
-              'H3': 'Heading 3',
-              'H4': 'Heading 4',
-              'PRE': 'Code'
+            buttons.push(BUTTONS[name])
+
+            if (name === 'insertLink') {
+                buttons.push('pageLinks')
             }
 
-        froalaOptions.tableStyles = this.options.tableStyles
-            ? this.options.tableStyles
-            : {
-                'oc-dashed-borders': 'Dashed Borders',
-                'oc-alternate-rows': 'Alternate Rows'
-            }
-
-        froalaOptions.tableCellStyles = this.options.tableCellStyles
-            ? this.options.tableCellStyles
-            : {
-                'oc-cell-highlighted': 'Highlighted',
-                'oc-cell-thick-border': 'Thick'
-            }
-
-        froalaOptions.toolbarButtonsMD = froalaOptions.toolbarButtons
-        froalaOptions.toolbarButtonsSM = froalaOptions.toolbarButtons
-        froalaOptions.toolbarButtonsXS = froalaOptions.toolbarButtons
-
-        if (this.options.allowEmptyTags) {
-            froalaOptions.htmlAllowedEmptyTags = [];
-
-            this.options.allowEmptyTags.split(/[\s,]+/).forEach(
-                function (selector) {
-                    var tag = selector.split('.', 2)
-                    if (froalaOptions.htmlAllowedEmptyTags.indexOf(tag[0]) === -1) {
-                        froalaOptions.htmlAllowedEmptyTags.push(selector)
-                    }
+            if (useMediaManager) {
+                if (name === 'insertImage') {
+                    buttons.push('mmImage')
                 }
-            )
-        } else {
-            froalaOptions.htmlAllowedEmptyTags = ['textarea', 'a', 'iframe', 'object', 'video', 'style', 'script', '.fa', '.fr-emoticon', '.fr-inner', 'path', 'line', 'hr', 'i']
+                else if (name === 'insertFile') {
+                    buttons.push('mmFile')
+                }
+                else if (name === 'insertVideo') {
+                    buttons.push('mmVideo')
+                }
+                else {
+                    // No Media Manager button for this one
+                }
+            }
+        })
+
+        return buttons
+    }
+
+    RichEditor.prototype.makeControls = function() {
+        var self = this,
+            controls = {
+                paragraph: {
+                    list: Jodit.atom(this.paragraphFormats())
+                },
+                paragraphStyle: {
+                    icon: this.defineIcon('paragraphStyle', 'icon-paint-brush'),
+                    tooltip: 'Paragraph Style',
+                    list: Jodit.atom(this.options.paragraphStyles || {
+                        'oc-text-gray': 'Gray',
+                        'oc-text-bordered': 'Bordered',
+                        'oc-text-spaced': 'Spaced',
+                        'oc-text-uppercase': 'Uppercase'
+                    }),
+                    exec: function (jodit, current, options) {
+                        var args = options && options.control && options.control.args
+
+                        if (args && args.length) {
+                            self.toggleBlockClass(args[0])
+                        }
+                    }
+                },
+                quote: {
+                    icon: this.defineIcon('quote', 'icon-quote-left'),
+                    tooltip: 'Quote',
+                    exec: function (jodit) {
+                        jodit.execCommand('formatBlock', false, 'blockquote')
+                    }
+                },
+                pageLinks: {
+                    icon: this.defineIcon('pageLinks', 'icon-search'),
+                    tooltip: 'Choose Link',
+                    exec: function () {
+                        self.openPageLinks()
+                    }
+                },
+                mmImage: this.mediaControl('mmImage', 'icon-folder', 'Browse images', this.browseImages),
+                mmFile: this.mediaControl('mmFile', 'icon-folder', 'Browse files', this.browseFiles),
+                mmVideo: this.mediaControl('mmVideo', 'icon-folder', 'Browse videos', this.browseVideos),
+                mmAudio: this.mediaControl('mmAudio', 'icon-volume-up', 'Insert Audio', this.browseAudio),
+                audio: this.mediaControl('audio', 'icon-volume-up', 'Insert Audio', this.promptAudio)
+            }
+
+        $.each(FE.COMMANDS, function (name, command) {
+            if (!controls[name]) {
+                // A command named like an editor control replaces that control rather than merging with it
+                controls[name] = Jodit.atom(self.commandControl(name, command))
+            }
+        })
+
+        return controls
+    }
+
+    RichEditor.prototype.mediaControl = function(name, iconClass, tooltip, handler) {
+        var self = this
+
+        return {
+            icon: this.defineIcon(name, iconClass),
+            tooltip: tooltip,
+            exec: function () {
+                handler.call(self)
+            }
+        }
+    }
+
+    /*
+     * Returns a Jodit control for a command registered with $.FroalaEditor.RegisterCommand(). The command's
+     * callback runs with `this` set to the Froala style editor object, as it did with Froala.
+     */
+    RichEditor.prototype.commandControl = function(name, command) {
+        var self = this,
+            icon = FE.iconHtml(name, command),
+            control = {
+                tooltip: command.title || name
+            }
+
+        if (icon) {
+            control.icon = this.defineIcon(name, null, icon)
+        }
+        else {
+            control.text = command.title || name
         }
 
-        froalaOptions.htmlAllowedTags = this.options.allowTags
-            ? this.options.allowTags.split(/[\s,]+/)
-            : ['a', 'abbr', 'address', 'area', 'article', 'aside', 'audio', 'b', 'bdi', 'bdo', 'blockquote', 'br', 'button', 'canvas', 'caption', 'cite', 'code', 'col', 'colgroup', 'datalist', 'dd', 'del', 'details', 'dfn', 'dialog', 'div', 'dl', 'dt', 'em', 'embed', 'fieldset', 'figcaption', 'figure', 'footer', 'form', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'header', 'hgroup', 'hr', 'i', 'iframe', 'img', 'input', 'ins', 'kbd', 'keygen', 'label', 'legend', 'li', 'link', 'main', 'map', 'mark', 'menu', 'menuitem', 'meter', 'nav', 'noscript', 'object', 'ol', 'optgroup', 'option', 'output', 'p', 'param', 'pre', 'progress', 'queue', 'rp', 'rt', 'ruby', 's', 'samp', 'script', 'style', 'section', 'select', 'small', 'source', 'span', 'strike', 'strong', 'sub', 'summary', 'sup', 'table', 'tbody', 'td', 'textarea', 'tfoot', 'th', 'thead', 'time', 'title', 'tr', 'track', 'u', 'ul', 'var', 'video', 'wbr']
+        if (command.type === 'dropdown') {
+            control.popup = function (jodit, current, close, button) {
+                return self.commandDropdown(name, command, close, button)
+            }
+        }
+        else {
+            control.exec = function () {
+                self.runCommand(name, command, [])
+            }
+        }
 
-        froalaOptions.htmlAllowedAttrs = this.options.allowAttributes
-            ? this.options.allowAttributes.split(/[\s,]+/)
-            : ['accept', 'accept-charset', 'accesskey', 'action', 'align', 'allowfullscreen', 'allowtransparency', 'alt', 'aria-.*', 'async', 'autocomplete', 'autofocus', 'autoplay', 'autosave', 'background', 'bgcolor', 'border', 'charset', 'cellpadding', 'cellspacing', 'checked', 'cite', 'class', 'color', 'cols', 'colspan', 'content', 'contenteditable', 'contextmenu', 'controls', 'coords', 'data', 'data-.*', 'datetime', 'default', 'defer', 'dir', 'dirname', 'disabled', 'download', 'draggable', 'dropzone', 'enctype', 'for', 'form', 'formaction', 'frameborder', 'headers', 'height', 'hidden', 'high', 'href', 'hreflang', 'http-equiv', 'icon', 'id', 'ismap', 'itemprop', 'keytype', 'kind', 'label', 'lang', 'language', 'list', 'loop', 'low', 'max', 'maxlength', 'media', 'method', 'min', 'mozallowfullscreen', 'multiple', 'muted', 'name', 'novalidate', 'open', 'optimum', 'pattern', 'ping', 'placeholder', 'playsinline', 'poster', 'preload', 'pubdate', 'radiogroup', 'readonly', 'rel', 'required', 'reversed', 'rows', 'rowspan', 'sandbox', 'scope', 'scoped', 'scrolling', 'seamless', 'selected', 'shape', 'size', 'sizes', 'span', 'src', 'srcdoc', 'srclang', 'srcset', 'start', 'step', 'summary', 'spellcheck', 'style', 'tabindex', 'target', 'title', 'type', 'translate', 'usemap', 'value', 'valign', 'webkitallowfullscreen', 'width', 'wrap']
+        return control
+    }
 
-        froalaOptions.htmlDoNotWrapTags = this.options.noWrapTags
-            ? this.options.noWrapTags.split(/[\s,]+/)
-            : ['figure', 'script', 'style']
+    RichEditor.prototype.runCommand = function(name, command, params) {
+        if (command && typeof command.callback === 'function') {
+            command.callback.apply(this.editor, [name].concat(params))
+        }
 
-        froalaOptions.htmlRemoveTags = this.options.removeTags
-            ? this.options.removeTags.split(/[\s,]+/)
-            : ['script', 'style', 'base']
+        this.jodit.synchronizeValues()
+    }
 
-        froalaOptions.lineBreakerTags = this.options.lineBreakerTags
-            ? this.options.lineBreakerTags.split(/[\s,]+/)
-            : ['figure, table, hr, iframe, form, dl']
+    /*
+     * Returns the dropdown of a command, with the markup of its html() or a list of its options, as Froala
+     * builds it. refreshOnShow can change it each time it opens, and choosing an item calls the command back.
+     */
+    RichEditor.prototype.commandDropdown = function(name, command, close, button) {
+        var self = this,
+            $dropdown = $('<div class="fr-dropdown-menu"><div class="fr-dropdown-wrapper"><div class="fr-dropdown-content"></div></div></div>'),
+            $content = $dropdown.find('.fr-dropdown-content')
 
-        froalaOptions.shortcutsEnabled = ['show', 'bold', 'italic', 'underline', 'indent', 'outdent', 'undo', 'redo']
+        this.saveSelection()
 
-        // Ensure that Winter recognizes AJAX requests from Froala
-        froalaOptions.requestHeaders = {
+        try {
+            $content.html(this.commandDropdownHtml(name, command))
+
+            if (typeof command.refreshOnShow === 'function') {
+                command.refreshOnShow.call(this.editor, $(button && button.container), $dropdown)
+            }
+        }
+        catch (e) {
+            console.error('Rich editor: the "' + name + '" dropdown could not list its options.', e)
+        }
+
+        // Keeps the selection in the editor while an item is clicked
+        $dropdown.on('mousedown', function (ev) {
+            ev.preventDefault()
+        })
+
+        $dropdown.on('click', '.fr-command[data-cmd]', function (ev) {
+            ev.preventDefault()
+            close()
+            self.restoreSelection()
+            var cmd = $(this).attr('data-cmd'),
+                params = []
+
+            for (var i = 1; this.hasAttribute('data-param' + i); i++) {
+                params.push(this.getAttribute('data-param' + i))
+            }
+
+            // As in Froala, an item can run another registered command
+            self.runCommand(cmd, cmd === name ? command : FE.COMMANDS[cmd], params)
+        })
+
+        return $dropdown.get(0)
+    }
+
+    RichEditor.prototype.commandDropdownHtml = function(name, command) {
+        if (typeof command.html === 'function') {
+            return command.html.call(this.editor)
+        }
+
+        var options = typeof command.options === 'function' ? command.options.call(this.editor) : command.options,
+            $list = $('<ul class="fr-dropdown-list" role="presentation"></ul>')
+
+        $.each(options || {}, function (value, label) {
+            $('<a class="fr-command" role="option" href="#"></a>')
+                .attr({ 'data-cmd': name, 'data-param1': value, title: label })
+                .text(label)
+                .appendTo($('<li role="presentation"></li>').appendTo($list))
+        })
+
+        return $list
+    }
+
+    /*
+     * Registers an icon with Jodit and returns its name.
+     */
+    RichEditor.prototype.defineIcon = function(name, iconClass, html) {
+        var iconName = 'winter-' + String(name).replace(/[^A-Za-z0-9-]/g, '-')
+
+        Jodit.modules.Icon.set(iconName, html || '<i class="' + iconClass + '"></i>')
+
+        return iconName
+    }
+
+    RichEditor.prototype.paragraphFormats = function() {
+        var formats = this.options.paragraphFormat || {
+                'N': 'Normal',
+                'H1': 'Heading 1',
+                'H2': 'Heading 2',
+                'H3': 'Heading 3',
+                'H4': 'Heading 4',
+                'PRE': 'Code'
+            },
+            list = {}
+
+        $.each(formats, function (tag, label) {
+            list[tag === 'N' ? 'p' : String(tag).toLowerCase()] = label
+        })
+
+        return list
+    }
+
+    RichEditor.prototype.styleList = function(styles, defaults) {
+        return $.map(styles || defaults, function (label, className) {
+            return [[className, label]]
+        })
+    }
+
+    RichEditor.prototype.splitList = function(value, defaults) {
+        if (!value) {
+            return defaults.slice()
+        }
+
+        return $.grep(String(value).toLowerCase().split(/[\s,]+/), function (item) {
+            return item !== ''
+        })
+    }
+
+    RichEditor.prototype.makeUploaderOptions = function() {
+        var self = this
+
+        var headers = {
             'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
             'X-Requested-With': 'XMLHttpRequest'
         }
 
-        // Get the data from the parent form for including in the request
-        var $form = this.$el.closest('form')
-        var formData = {};
-        if ($form.length > 0) {
-            $.each($form.serializeArray(), function (index, field) {
-                formData[field.name] = field.value;
-            })
+        return {
+            url: window.location.href,
+            headers: headers,
+            filesVariableName: function () {
+                return 'file_data'
+            },
+            prepareData: function (formData) {
+                if (self.$form.length) {
+                    $.each(self.$form.serializeArray(), function (index, field) {
+                        formData.append(field.name, field.value)
+                    })
+                }
+
+                formData.append('_handler', self.options.uploadHandler)
+
+                return formData
+            },
+            isSuccess: function (response) {
+                return !!(response && response.links && response.links.length)
+            },
+            getMessage: function (response) {
+                return response && response.error || ''
+            },
+            /*
+             * Sends each file in its own request, as the upload handler takes one file, and with jQuery, as the
+             * editor's own request drops the plain text reason the server gives for a failed upload.
+             */
+            customUploadFunction: function (data, showProgress) {
+                var files = data.getAll('file_data'),
+                    fields = [],
+                    response = { links: [], error: null }
+
+                data.forEach(function (value, name) {
+                    if (name !== 'file_data') {
+                        fields.push([name, value])
+                    }
+                })
+
+                return files.reduce(function (previous, file, index) {
+                    return previous.then(function () {
+                        var single = new FormData(),
+                            event = /^image\//.test(file.type) ? 'image.beforeUpload' : 'file.beforeUpload'
+
+                        // As in Froala, a handler can cancel the upload of a file
+                        if (self.editor.events.trigger(event, [[file]]) === false) {
+                            return
+                        }
+
+                        $.each(fields, function (i, field) {
+                            single.append(field[0], field[1])
+                        })
+                        single.append('file_data', file, file.name)
+
+                        return self.sendUpload(single, headers, function (percent) {
+                            showProgress((index + percent / 100) / files.length * 100)
+                        }).then(function (result) {
+                            if (result.link) {
+                                response.links.push(result.link)
+                            }
+                            else {
+                                response.error = response.error || result.error
+                            }
+                        })
+                    })
+                }, Promise.resolve()).then(function () {
+                    showProgress(100)
+
+                    // The editor shows the error only when no file uploaded
+                    if (response.error && response.links.length) {
+                        self.jodit.message.error(response.error)
+                    }
+
+                    return response
+                })
+            },
+            process: function (response) {
+                var links = response && response.links || []
+
+                return {
+                    files: links,
+                    isImages: $.map(links, function (link) {
+                        return IMAGE_EXTENSIONS.test(link)
+                    }),
+                    baseurl: '',
+                    error: response && response.error
+                }
+            }
         }
-
-        // File upload
-        froalaOptions.imageUploadURL = froalaOptions.fileUploadURL = window.location
-        froalaOptions.imageUploadParam = froalaOptions.fileUploadParam = 'file_data'
-        froalaOptions.imageUploadParams = froalaOptions.fileUploadParams = $.extend(formData, {
-            _handler: froalaOptions.uploadHandler,
-        })
-
-        var placeholder = this.$textarea.attr('placeholder')
-        froalaOptions.placeholderText = placeholder ? placeholder : ''
-
-        froalaOptions.height = this.$el.hasClass('stretch')
-            ? Infinity
-            : $('.height-indicator', this.$el).height()
-
-        if (!this.options.useMediaManager) {
-            delete $.FroalaEditor.PLUGINS.mediaManager
-        }
-
-        $.FroalaEditor.ICON_TEMPLATES = {
-            font_awesome: '<i class="icon-[NAME]"></i>',
-            text: '<span style="text-align: center;">[NAME]</span>',
-            image: '<img src=[SRC] alt=[ALT] />'
-        }
-
-        this.$textarea.on('froalaEditor.initialized', this.proxy(this.build))
-        this.$textarea.on('froalaEditor.contentChanged', this.proxy(this.onChange))
-        this.$textarea.on('froalaEditor.html.get', this.proxy(this.onSyncContent))
-        this.$textarea.on('froalaEditor.html.set', this.proxy(this.onSetContent))
-        this.$textarea.on('froalaEditor.paste.beforeCleanup', this.proxy(this.beforeCleanupPaste))
-        this.$form.on('oc.beforeRequest', this.proxy(this.onFormBeforeRequest))
-
-        this.$textarea.froalaEditor(froalaOptions)
-
-        this.editor = this.$textarea.data('froala.editor')
-
-        // Stop unnecessary "change" events from making it to the field element;
-        // only the textarea should be able to trigger the change event.
-        this.editor.$box.on('change', function (e) {
-            e.stopPropagation()
-        });
-
-        if (this.options.readOnly) {
-            this.editor.edit.off()
-        }
-
-        this.$el.on('keydown', '.fr-view figure', this.proxy(this.onFigureKeydown))
-
-        Snowboard.globalEvent("formwidgets.richeditor.init",this)
     }
 
+    /*
+     * Posts one file to the upload handler. Resolves with {link} on success, or {error} with the reason.
+     */
+    RichEditor.prototype.sendUpload = function(data, headers, onProgress) {
+        return new Promise(function (resolve) {
+            $.ajax({
+                url: window.location.href,
+                type: 'POST',
+                data: data,
+                dataType: 'json',
+                processData: false,
+                contentType: false,
+                headers: headers,
+                xhr: function () {
+                    var xhr = $.ajaxSettings.xhr()
+
+                    if (xhr.upload) {
+                        xhr.upload.addEventListener('progress', function (ev) {
+                            if (ev.lengthComputable) {
+                                onProgress(ev.loaded / ev.total * 100)
+                            }
+                        })
+                    }
+
+                    return xhr
+                }
+            }).then(function (result) {
+                resolve(result && result.link ? result : { error: result && result.error || $.wn.lang.get('richeditor.upload_failed', 'The file could not be uploaded.') })
+            }, function (xhr, textStatus) {
+                var text = $.trim(xhr.responseText || '')
+
+                // An HTML page, such as the sign in page, is not a message to show
+                if (textStatus === 'parsererror' || text.charAt(0) === '<') {
+                    text = ''
+                }
+
+                resolve({ error: text || $.wn.lang.get('richeditor.upload_failed', 'The file could not be uploaded.') })
+            })
+        })
+    }
+
+    // HTML CLEANUP
+    // ============================
+
+    RichEditor.prototype.makeCleanRules = function() {
+        var patterns = $.map(this.splitList(this.options.allowAttributes, DEFAULT_ALLOW_ATTRIBUTES), function (pattern) {
+            try {
+                return new RegExp('^(?:' + pattern + ')$', 'i')
+            }
+            catch (e) {
+                warn('The allowed attribute "' + pattern + '" is not a valid pattern and is ignored.')
+                return null
+            }
+        })
+
+        return {
+            allowTags: this.splitList(this.options.allowTags, DEFAULT_ALLOW_TAGS),
+            allowAttributes: patterns,
+            removeTags: $.grep(this.splitList(this.options.removeTags, DEFAULT_REMOVE_TAGS), function (tag) {
+                return /^[a-z][a-z0-9-]*$/.test(tag)
+            })
+        }
+    }
+
+    /*
+     * Applies the editor settings to HTML: removes the tags in `removeTags` with their content, removes tags that
+     * are not in `allowTags` but keeps their content, and removes attributes that are not in `allowAttributes`.
+     */
+    RichEditor.prototype.cleanHtml = function(html) {
+        if (!html) {
+            return html || ''
+        }
+
+        return this.mapBody(html, this.proxy(this.cleanFragment))
+    }
+
+    /*
+     * Returns the HTML with fn applied to it. A full page document keeps its doctype and head, and fn is applied
+     * to the body content only.
+     */
+    RichEditor.prototype.mapBody = function(html, fn) {
+        if (!this.options.fullpage || !this.isDocument(html)) {
+            return fn(html)
+        }
+
+        var doc = new DOMParser().parseFromString(html, 'text/html'),
+            $body = $(doc.body)
+
+        doc.body.innerHTML = fn(doc.body.innerHTML)
+
+        // The editor marks the body of the document it edits
+        $body.removeClass('fr-view fr-element').removeAttr('spellcheck')
+
+        if (!$body.attr('class')) {
+            $body.removeAttr('class')
+        }
+
+        // The head keeps its styles and meta tags, which the settings for body content would remove
+        $(doc.head).find('script, base, noscript').remove()
+
+        $.each([doc.documentElement, doc.head, doc.body].concat($.makeArray(doc.head.querySelectorAll('*'))), this.proxy(function (index, element) {
+            this.cleanAttributes(element)
+        }))
+
+        return this.doctypeHtml(doc.doctype) + doc.documentElement.outerHTML
+    }
+
+    RichEditor.prototype.isDocument = function(html) {
+        return /^\s*(<!--[\s\S]*?-->\s*)*<(!doctype|html|head|body)[\s>]/i.test(html)
+    }
+
+    RichEditor.prototype.doctypeHtml = function(doctype) {
+        if (!doctype) {
+            return ''
+        }
+
+        var html = '<!DOCTYPE ' + doctype.name
+
+        if (doctype.publicId) {
+            html += ' PUBLIC "' + doctype.publicId + '"'
+        }
+        else if (doctype.systemId) {
+            html += ' SYSTEM'
+        }
+
+        if (doctype.systemId) {
+            html += ' "' + doctype.systemId + '"'
+        }
+
+        return html + '>'
+    }
+
+    /*
+     * Removes the attributes of an element that are not in `allowAttributes`.
+     */
+    RichEditor.prototype.cleanAttributes = function(element) {
+        var patterns = this.cleanRules.allowAttributes
+
+        $.each($.makeArray(element.attributes), function (index, attribute) {
+            var allowed = $.grep(patterns, function (pattern) {
+                return pattern.test(attribute.name)
+            }).length > 0
+
+            if (!allowed) {
+                element.removeAttribute(attribute.name)
+            }
+        })
+    }
+
+    RichEditor.prototype.cleanFragment = function(html) {
+        var self = this,
+            rules = this.cleanRules,
+            template = document.createElement('template')
+
+        template.innerHTML = html
+
+        // Content of noscript is parsed as markup here but as text in the editor, so it cannot be cleaned
+        $(template.content.querySelectorAll('noscript')).remove()
+
+        if (rules.removeTags.length) {
+            $(template.content.querySelectorAll(rules.removeTags.join(','))).remove()
+        }
+
+        $.each($.makeArray(template.content.querySelectorAll('*')), function (index, element) {
+            if (rules.allowTags.indexOf(element.tagName.toLowerCase()) === -1) {
+                while (element.firstChild) {
+                    element.parentNode.insertBefore(element.firstChild, element)
+                }
+                element.parentNode.removeChild(element)
+                return
+            }
+
+            self.cleanAttributes(element)
+        })
+
+        return template.innerHTML
+    }
+
+    // UI BLOCKS
+    // ============================
+
+    RichEditor.prototype.initUiBlocks = function() {
+        $('[data-video], [data-audio]', this.jodit.editor).each(function () {
+            $(this)
+                .addClass('fr-draggable')
+                .attr({
+                    'data-ui-block': 'true',
+                    'draggable': 'true',
+                    'tabindex': '0'
+                })
+                .html('&nbsp;')
+
+            this.setAttribute('contenteditable', 'false')
+        })
+    }
+
+    RichEditor.prototype.stripUiBlocks = function(html) {
+        return this.mapBody(html, this.proxy(this.stripUiBlocksFragment))
+    }
+
+    RichEditor.prototype.stripUiBlocksFragment = function(html) {
+        var template = document.createElement('template')
+
+        template.innerHTML = html
+
+        // The editor fills blocks it sees as empty with a line break
+        $(template.content.querySelectorAll('figure[contenteditable="false"] > br, figure[data-ui-block] > br')).remove()
+
+        $(template.content.querySelectorAll('[data-video], [data-audio]')).each(function () {
+            $(this)
+                .removeAttr('contenteditable data-ui-block tabindex draggable')
+                .removeClass('fr-draggable fr-dragging')
+
+            if (!this.getAttribute('class')) {
+                this.removeAttribute('class')
+            }
+        })
+
+        return template.innerHTML
+    }
+
+    RichEditor.prototype.makeUiBlockElement = function() {
+        var $node = $('<figure contenteditable="false" tabindex="0" data-ui-block="true">&nbsp;</figure>')
+        $node.get(0).contentEditable = false
+        return $node
+    }
+
+    RichEditor.prototype.handleUiBlocksKeydown = function(ev) {
+        if (ev.key !== 'ArrowDown' && ev.key !== 'ArrowUp' && ev.key !== 'Backspace' && ev.key !== 'Delete') {
+            return
+        }
+
+        var $block = $(this.jodit.s.current())
+
+        if ($block.is('br') || $block.get(0) && $block.get(0).nodeType === 3) {
+            $block = $block.parent()
+        }
+
+        if (!$block.length || !$.contains(this.jodit.editor, $block.get(0))) {
+            return
+        }
+
+        switch (ev.key) {
+            case 'ArrowUp':
+                if (this.focusUiBlock($block.prev())) {
+                    ev.preventDefault()
+                }
+                break
+            case 'ArrowDown':
+                if (this.focusUiBlock($block.next())) {
+                    ev.preventDefault()
+                }
+                break
+            case 'Delete':
+                this.clearEmptyBesideUiBlock($block.next(), $block, ev)
+                break
+            case 'Backspace':
+                this.clearEmptyBesideUiBlock($block.prev(), $block, ev)
+                break
+        }
+    }
+
+    RichEditor.prototype.clearEmptyBesideUiBlock = function($block, $paragraph, ev) {
+        if ($block.attr('data-ui-block') !== undefined && $.trim($paragraph.text()).length == 0) {
+            $paragraph.remove()
+            this.focusUiBlock($block)
+            this.jodit.synchronizeValues()
+            ev.preventDefault()
+        }
+    }
+
+    RichEditor.prototype.focusUiBlock = function($block) {
+        if ($block.attr('data-ui-block') !== undefined) {
+            $block.focus()
+            return true
+        }
+
+        return false
+    }
+
+    RichEditor.prototype.focusUiBlockOrText = function($block, atStart) {
+        if (!$block.length || this.focusUiBlock($block)) {
+            return
+        }
+
+        this.jodit.s.setCursorIn($block.get(0), atStart)
+    }
+
+    RichEditor.prototype.onUiBlockKeydown = function(ev, block) {
+        switch (ev.key) {
+            case 'ArrowDown':
+                this.focusUiBlockOrText($(block).next(), true)
+                break
+            case 'ArrowUp':
+                this.focusUiBlockOrText($(block).prev(), false)
+                break
+            case 'Enter':
+                var $paragraph = $('<p><br/></p>')
+                $paragraph.insertAfter(block)
+                this.jodit.s.setCursorIn($paragraph.get(0), true)
+                this.jodit.synchronizeValues()
+                break
+            case 'Backspace':
+            case 'Delete':
+                var $next = $(block).next(),
+                    atStart = true
+
+                if ($next.length == 0) {
+                    $next = $(block).prev()
+                    atStart = false
+                }
+
+                this.focusUiBlockOrText($next, atStart)
+                $(block).remove()
+                this.jodit.synchronizeValues()
+                break
+            default:
+                return
+        }
+
+        ev.preventDefault()
+    }
+
+    // SELECTION
+    // ============================
+
+    RichEditor.prototype.saveSelection = function() {
+        if (this.jodit.s.isFocused()) {
+            this.jodit.s.save()
+        }
+    }
+
+    RichEditor.prototype.restoreSelection = function() {
+        if ($('[data-jodit-selection_marker]', this.jodit.editor).length) {
+            this.jodit.s.restore()
+        }
+        else if (!this.jodit.s.isFocused()) {
+            this.jodit.s.focus()
+        }
+    }
+
+    RichEditor.prototype.toggleBlockClass = function(className) {
+        var $block = $(this.jodit.s.current()).closest(BLOCKS)
+
+        if ($block.length && $.contains(this.jodit.editor, $block.get(0))) {
+            $block.toggleClass(className)
+            this.jodit.synchronizeValues()
+        }
+    }
+
+    // MEDIA AND LINKS
+    // ============================
+
+    RichEditor.prototype.openMediaManager = function(cropAndInsertButton, onInsert) {
+        var self = this
+
+        this.saveSelection()
+
+        new $.wn.mediaManager.popup({
+            alias: 'ocmediamanager',
+            cropAndInsertButton: cropAndInsertButton,
+            onInsert: function (items) {
+                if (onInsert.call(self, items) !== false) {
+                    this.hide()
+                }
+            }
+        })
+    }
+
+    RichEditor.prototype.browseImages = function() {
+        this.openMediaManager(true, function (items) {
+            if (!items.length) {
+                $.wn.alert($.wn.lang.get('mediamanager.invalid_image_empty_insert'))
+                return false
+            }
+
+            var html = ''
+
+            $.each(items, function (index, item) {
+                if (item.documentType !== 'image') {
+                    $.wn.alert($.wn.lang.get('mediamanager.invalid_image_invalid_insert', 'The file "' + item.title + '" is not an image.'))
+                    return
+                }
+
+                html += $('<div />').append($('<img />').attr('src', item.publicUrl)).html()
+            })
+
+            if (html === '') {
+                return false
+            }
+
+            this.insertHtml(html)
+        })
+    }
+
+    RichEditor.prototype.browseFiles = function() {
+        this.openMediaManager(false, function (items) {
+            if (!this.checkSingleItem(items, 'file')) {
+                return false
+            }
+
+            var selected = this.restoreAndGetSelectedText(),
+                $link = $('<a />')
+                    .attr('href', items[0].publicUrl)
+                    .text($.trim(selected) === '' ? items[0].title : selected)
+
+            this.insertHtml($('<div />').append($link).html())
+        })
+    }
+
+    RichEditor.prototype.browseVideos = function() {
+        this.openMediaManager(false, function (items) {
+            if (!this.checkSingleItem(items, 'video')) {
+                return false
+            }
+
+            this.insertVideo(items[0].publicUrl, items[0].title)
+        })
+    }
+
+    RichEditor.prototype.browseAudio = function() {
+        this.openMediaManager(false, function (items) {
+            if (!this.checkSingleItem(items, 'audio')) {
+                return false
+            }
+
+            this.insertAudio(items[0].publicUrl, items[0].title)
+        })
+    }
+
+    RichEditor.prototype.checkSingleItem = function(items, type) {
+        if (!items.length) {
+            $.wn.alert($.wn.lang.get('mediamanager.invalid_' + type + '_empty_insert'))
+            return false
+        }
+
+        if (items.length > 1) {
+            $.wn.alert($.wn.lang.get('mediamanager.invalid_file_single_insert'))
+            return false
+        }
+
+        if (type !== 'file' && items[0].documentType !== type) {
+            $.wn.alert($.wn.lang.get('mediamanager.invalid_' + type + '_invalid_insert', 'The file "' + items[0].title + '" is not supported.'))
+            return false
+        }
+
+        return true
+    }
+
+    RichEditor.prototype.promptAudio = function() {
+        var self = this
+
+        this.saveSelection()
+
+        this.jodit.prompt('URL', 'Insert Audio', function (url) {
+            if (url) {
+                self.insertAudio(url, url.substring(url.lastIndexOf('/') + 1))
+            }
+        })
+    }
+
+    RichEditor.prototype.restoreAndGetSelectedText = function() {
+        this.restoreSelection()
+
+        return this.jodit.s.sel ? this.jodit.s.sel.toString() : ''
+    }
+
+    RichEditor.prototype.openPageLinks = function() {
+        this.saveSelection()
+        pageLinksEditor = this
+
+        $(this.jodit.editor).popup({
+            handler: this.options.linksHandler
+        })
+    }
+
+    /*
+     * Links the selected text, or inserts a link, to the page chosen in the page links popup.
+     */
+    RichEditor.prototype.setLinkFromPopup = function($form) {
+        var $select = $('select[name=pagelink]', $form),
+            href = $select.val(),
+            text = $.trim($('option:selected', $select).text())
+
+        if (!href) {
+            return
+        }
+
+        var selected = this.restoreAndGetSelectedText(),
+            range = this.jodit.s.range
+
+        if ($.trim(selected) !== '' && range && !range.collapsed) {
+            var link = this.jodit.createInside.element('a')
+            link.setAttribute('href', href)
+            link.appendChild(range.extractContents())
+            range.insertNode(link)
+            this.jodit.synchronizeValues()
+            return
+        }
+
+        this.insertHtml($('<div />').append($('<a />').attr('href', href).text(text)).html())
+    }
+
+    // PUBLIC METHODS
+    // ============================
+
     RichEditor.prototype.dispose = function() {
+        if (this.editor) {
+            this.editor.events.trigger('destroy')
+        }
+
         this.unregisterHandlers()
 
-        this.$textarea.froalaEditor('destroy')
+        if (pageLinksEditor === this) {
+            pageLinksEditor = null
+        }
 
-        this.$el.removeData('oc.richEditor')
+        if (this.jodit) {
+            this.jodit.destruct()
+        }
+
+        this.$textarea.removeData('froala.editor')
+        this.$el.removeData('oc.richEditor oc.richeditor')
 
         this.options = null
         this.$el = null
         this.$textarea = null
         this.$form = null
         this.editor = null
+        this.jodit = null
 
         BaseProto.dispose.call(this)
     }
 
     RichEditor.prototype.unregisterHandlers = function() {
-        this.$el.off('keydown', '.fr-view figure', this.proxy(this.onFigureKeydown))
-
-        this.$textarea.off('froalaEditor.initialized', this.proxy(this.build))
-        this.$textarea.off('froalaEditor.contentChanged', this.proxy(this.onChange))
-        this.$textarea.off('froalaEditor.html.get', this.proxy(this.onSyncContent))
-        this.$textarea.off('froalaEditor.html.set', this.proxy(this.onSetContent))
-        this.$textarea.off('froalaEditor.paste.beforeCleanup', this.proxy(this.beforeCleanupPaste))
+        this.$el.off('focusin', this.proxy(this.onFocusIn))
+        $(this.jodit.container).off('change', this.proxy(this.onEditorChange))
         this.$form.off('oc.beforeRequest', this.proxy(this.onFormBeforeRequest))
-
-        $(window).off('resize', this.proxy(this.updateLayout))
-        $(window).off('oc.updateUi', this.proxy(this.updateLayout))
         this.$el.off('dispose-control', this.proxy(this.dispose))
     }
 
-    RichEditor.prototype.build = function(event, editor) {
-        this.updateLayout()
-
-        $(window).on('resize', this.proxy(this.updateLayout))
-        $(window).on('oc.updateUi', this.proxy(this.updateLayout))
-
-        // Bind the keydown listener here to ensure it gets handled before the Froala handlers
-        editor.events.on('keydown', this.proxy(this.onKeydown), true)
-
-        this.$textarea.trigger('init.oc.richeditor', [this])
-    }
-
     RichEditor.prototype.isCodeViewActive = function() {
-        return this.editor && this.editor.codeView && this.editor.codeView.isActive()
+        return !!this.jodit && this.jodit.getRealMode() === MODE_SOURCE
     }
 
     RichEditor.prototype.getElement = function() {
@@ -308,41 +1173,40 @@
     }
 
     RichEditor.prototype.getContent = function() {
-        return this.editor.html.get()
+        return this.jodit.value
     }
 
+    /*
+     * Replaces the content. Like Froala, this is not a change made by the user, so no change events fire.
+     */
     RichEditor.prototype.setContent = function(html) {
-        this.editor.html.set(html)
+        this.settingContent = true
+
+        if (this.options.fullpage && this.isDocument(html)) {
+            this.jodit.o.iframeDoctype = this.doctypeHtml(new DOMParser().parseFromString(html, 'text/html').doctype) || '<!DOCTYPE html>'
+        }
+
+        try {
+            this.jodit.value = this.cleanHtml(html)
+        }
+        finally {
+            this.settingContent = false
+        }
+
+        this.onSetContent()
     }
 
     RichEditor.prototype.syncContent = function() {
-        this.editor.events.trigger('contentChanged')
+        this.$textarea.val(this.getContent())
+        this.onChange()
     }
 
-    RichEditor.prototype.updateLayout = function() {
-        var $editor = $('.fr-wrapper', this.$el),
-            $codeEditor = $('.fr-code', this.$el),
-            $toolbar = $('.fr-toolbar', this.$el),
-            $box = $('.fr-box', this.$el)
-
-        if (!$editor.length) {
-            return
-        }
-
-        if (this.$el.hasClass('stretch') && !$box.hasClass('fr-fullscreen')) {
-            var height = $toolbar.outerHeight(true)
-            $editor.css('top', height+1)
-            $codeEditor.css('top', height)
-        }
-        else {
-            $editor.css('top', '')
-            $codeEditor.css('top', '')
-        }
-    }
+    RichEditor.prototype.updateLayout = function() {}
 
     RichEditor.prototype.insertHtml = function(html) {
-        this.editor.html.insert(html)
-        this.editor.selection.restore()
+        this.restoreSelection()
+        this.jodit.s.insertHTML(this.cleanFragment(html))
+        this.jodit.synchronizeValues()
     }
 
     RichEditor.prototype.insertElement = function($el) {
@@ -353,34 +1217,71 @@
      * Inserts non-editable block (used for snippets, audio and video)
      */
     RichEditor.prototype.insertUiBlock = function($node) {
-        this.$textarea.froalaEditor('figures.insert', $node)
+        var node = $node.clone().get(0)
+
+        this.restoreSelection()
+        this.jodit.s.insertNode(node, false, false)
+
+        var $block = $(node),
+            $parent = $block.parent('p')
+
+        // If the block landed inside a paragraph, move it after the paragraph
+        if (!!$parent.length) {
+            $block.insertAfter($parent)
+
+            if (this.isEmptyParagraph($parent)) {
+                $parent.remove()
+            }
+        }
+
+        // Keep one paragraph after the block for the cursor, so the next insert does not land in the block
+        var $next = $block.next()
+
+        if (!$next.is('p')) {
+            $next = $('<p><br></p>').insertAfter($block)
+        }
+
+        this.initUiBlocks()
+        this.jodit.s.setCursorIn($next.get(0), true)
+        this.jodit.synchronizeValues()
+    }
+
+    RichEditor.prototype.isEmptyParagraph = function($paragraph) {
+        return $.trim($paragraph.text()).length == 0 && !$paragraph.children().not('br').length
     }
 
     RichEditor.prototype.insertVideo = function(url, title) {
-        this.$textarea.froalaEditor('figures.insertVideo', url, title)
+        var $node = this.makeUiBlockElement()
+        $node.attr('data-video', url)
+        $node.attr('data-label', title)
+        this.insertUiBlock($node)
     }
 
     RichEditor.prototype.insertAudio = function(url, title) {
-        this.$textarea.froalaEditor('figures.insertAudio', url, title)
+        var $node = this.makeUiBlockElement()
+        $node.attr('data-audio', url)
+        $node.attr('data-label', title)
+        this.insertUiBlock($node)
     }
 
     // EVENT HANDLERS
     // ============================
 
-    RichEditor.prototype.onSetContent = function(ev, editor) {
-        this.$textarea.trigger('setContent.oc.richeditor', [this])
+    /*
+     * Runs on every read of the editor value, as Froala's html.get event did: removes the editor-only attributes
+     * of UI blocks, lets plugins and syncContent.oc.richeditor listeners change the HTML, then applies the editor
+     * settings.
+     */
+    RichEditor.prototype.onGetValue = function(data) {
+        var html = this.stripUiBlocks(data.value)
+
+        html = this.editor.events.chainTrigger('html.get', html)
+        html = this.onSyncContent(html)
+
+        data.value = this.cleanHtml(html)
     }
 
-    RichEditor.prototype.beforeCleanupPaste = function (ev, editor, clipboard_html) {
-        return ocSanitize(clipboard_html)
-    }
-
-    RichEditor.prototype.onSyncContent = function(ev, editor, html) {
-        // Beautify HTML.
-        if (editor.codeBeautifier) {
-            html = editor.codeBeautifier.run(html, editor.opts.codeBeautifierOptions)
-        }
-
+    RichEditor.prototype.onSyncContent = function(html) {
         var container = {
             html: html
         }
@@ -388,6 +1289,48 @@
         this.$textarea.trigger('syncContent.oc.richeditor', [this, container])
 
         return container.html
+    }
+
+    RichEditor.prototype.onSetContent = function() {
+        this.initUiBlocks()
+        this.editor.events.trigger('html.set')
+        this.$textarea.trigger('setContent.oc.richeditor', [this])
+    }
+
+    RichEditor.prototype.onSetMode = function() {
+        if (this.jodit.getRealMode() === MODE_WYSIWYG) {
+            this.onSetContent()
+        }
+    }
+
+    RichEditor.prototype.onPaste = function(html) {
+        if (typeof html !== 'string') {
+            return
+        }
+
+        html = this.editor.events.chainTrigger('paste.beforeCleanup', html)
+
+        if (typeof window.ocSanitize === 'function') {
+            html = window.ocSanitize(html)
+        }
+
+        return this.cleanFragment(html)
+    }
+
+    /*
+     * Only the textarea triggers the change event of the field.
+     */
+    RichEditor.prototype.onEditorChange = function(ev) {
+        ev.stopPropagation()
+    }
+
+    RichEditor.prototype.onChange = function() {
+        if (this.settingContent) {
+            return
+        }
+
+        this.editor.events.trigger('contentChanged')
+        this.$textarea.trigger('change')
     }
 
     RichEditor.prototype.onFocus = function() {
@@ -398,37 +1341,312 @@
         this.$el.removeClass('editor-focus')
     }
 
-    RichEditor.prototype.onFigureKeydown = function(ev) {
-        this.$textarea.trigger('figureKeydown.oc.richeditor', [ev, this])
-    }
+    /*
+     * Runs before the editor's own key handling, and stops it when a listener or the widget uses the key.
+     */
+    RichEditor.prototype.onKeydown = function(ev) {
+        var keyEv = $.Event(ev),
+            $figure = $(ev.target).closest('figure')
 
-    RichEditor.prototype.onKeydown = function(ev, editor, keyEv) {
         this.$textarea.trigger('keydown.oc.richeditor', [keyEv, this])
 
-        if (ev.isDefaultPrevented()) {
+        if (this.editor.events.trigger('keydown', [keyEv]) === false) {
+            keyEv.preventDefault()
+        }
+
+        if (!keyEv.isDefaultPrevented()) {
+            if ($figure.length && $.contains(this.jodit.editor, $figure.get(0))) {
+                this.onFigureKeydown(keyEv)
+            }
+            else {
+                this.handleUiBlocksKeydown(ev)
+            }
+        }
+
+        if (ev.defaultPrevented || keyEv.isDefaultPrevented()) {
+            ev.preventDefault()
+            this.jodit.e.stopPropagation('keydown')
             return false
         }
     }
 
-    RichEditor.prototype.onChange = function(ev) {
-        this.$textarea.trigger('change')
+    /*
+     * Handles a key pressed in a figure. Keys used on a focused block are not left to the editor, as it acts on
+     * the text cursor, which is elsewhere while a block has focus.
+     */
+    RichEditor.prototype.onFigureKeydown = function(keyEv) {
+        this.$textarea.trigger('figureKeydown.oc.richeditor', [keyEv, this])
+
+        if (!keyEv.isDefaultPrevented() && $(keyEv.target).attr('data-ui-block') !== undefined) {
+            this.onUiBlockKeydown(keyEv, keyEv.target)
+        }
     }
 
     /*
-     * Instantly synchronizes HTML content.
-     * The onSyncContent() method (above) is involved into this call,
-     * so the resulting HTML is (optionally) beautified.
+     * When a popup is open and this editor is outside it, stops focusin events from the editor reaching the
+     * popup's focus trap. Inserting content focuses the editor, and the trap taking focus back loops without end.
+     */
+    RichEditor.prototype.onFocusIn = function(ev) {
+        var $modal = $('.modal.in').last()
+
+        if ($modal.length && !$modal.has(this.$el).length) {
+            ev.stopPropagation()
+        }
+    }
+
+    /*
+     * Before a form request, copies the editor HTML into the textarea, including HTML typed in the source view.
      */
     RichEditor.prototype.onFormBeforeRequest = function(ev) {
-        if (!this.editor) {
+        if (!this.jodit) {
             return
         }
 
         if (this.isCodeViewActive()) {
-            this.editor.html.set(this.editor.codeView.get())
+            var $source = $('.jodit-source textarea', this.$el)
+
+            if ($source.length) {
+                this.jodit.value = $source.val()
+            }
         }
 
-        this.$textarea.val(this.editor.html.get())
+        this.$textarea.val(this.getContent())
+    }
+
+    // FROALA STYLE EDITOR
+    // ============================
+
+    /*
+     * The editor object that plugins written for Froala receive: from getEditor(), from
+     * $textarea.data('froala.editor'), as `this` in registered command callbacks, and as the argument to each $.FroalaEditor.PLUGINS function.
+     * It offers the parts of the Froala editor API those plugins use, on top of Jodit.
+     */
+    var FroalaStyleEditor = function(widget) {
+        var self = this
+
+        this.widget = widget
+        this.jodit = null
+        this.handlers = {}
+        this.id = widget.$textarea.attr('id')
+        this.$oel = widget.$textarea
+        this.opts = $.extend({}, FE.DEFAULTS, widget.options)
+        this.o_win = window
+        this.o_doc = document
+
+        this.html = {
+            get: function () {
+                return widget.getContent()
+            },
+            set: function (html) {
+                widget.setContent(html)
+            },
+            insert: function (html) {
+                widget.insertHtml(html)
+            },
+            cleanEmptyTags: function () {}
+        }
+
+        this.events = {
+            on: function (names, handler, first) {
+                $.each(String(names).split(' '), function (index, name) {
+                    if (name === '') {
+                        return
+                    }
+
+                    self.handlers[name] = self.handlers[name] || []
+
+                    if (first) {
+                        self.handlers[name].unshift(handler)
+                    }
+                    else {
+                        self.handlers[name].push(handler)
+                    }
+                })
+            },
+            off: function (names, handler) {
+                $.each(String(names).split(' '), function (index, name) {
+                    self.handlers[name] = $.grep(self.handlers[name] || [], function (registered) {
+                        return handler && registered !== handler
+                    })
+                })
+            },
+            trigger: function (name, args) {
+                args = args || []
+
+                var handlers = (self.handlers[name] || []).slice()
+
+                for (var i = 0; i < handlers.length; i++) {
+                    if (handlers[i].apply(self, args) === false) {
+                        return false
+                    }
+                }
+
+                if (self.$oel.triggerHandler('froalaEditor.' + name, [self].concat(args)) === false) {
+                    return false
+                }
+
+                return true
+            },
+            chainTrigger: function (name, value) {
+                var handlers = (self.handlers[name] || []).slice(),
+                    result
+
+                for (var i = 0; i < handlers.length; i++) {
+                    result = handlers[i].call(self, value)
+
+                    if (typeof result !== 'undefined') {
+                        value = result
+                    }
+                }
+
+                result = self.$oel.triggerHandler('froalaEditor.' + name, [self, value])
+
+                return typeof result === 'undefined' ? value : result
+            },
+            focus: function () {
+                self.jodit.s.focus()
+            }
+        }
+
+        this.selection = {
+            save: function () {
+                widget.saveSelection()
+            },
+            restore: function () {
+                widget.restoreSelection()
+            },
+            text: function () {
+                return self.jodit.s.sel ? self.jodit.s.sel.toString() : ''
+            },
+            element: function () {
+                return self.jodit.s.current() || self.jodit.editor
+            },
+            get: function () {
+                return self.jodit.s.sel
+            },
+            ranges: function (index) {
+                return typeof index === 'undefined' ? [self.jodit.s.range] : self.jodit.s.range
+            },
+            clear: function () {
+                self.jodit.s.removeMarkers()
+                if (self.jodit.s.sel) {
+                    self.jodit.s.sel.removeAllRanges()
+                }
+            },
+            setAtStart: function (element) {
+                self.jodit.s.setCursorIn(element, true)
+            },
+            setAtEnd: function (element) {
+                self.jodit.s.setCursorIn(element, false)
+            },
+            setAfter: function (element) {
+                self.jodit.s.setCursorAfter(element)
+            }
+        }
+
+        this.undo = {
+            saveStep: function () {
+                self.jodit.synchronizeValues()
+            }
+        }
+
+        this.edit = {
+            on: function () {
+                self.jodit.setReadOnly(false)
+            },
+            off: function () {
+                self.jodit.setReadOnly(true)
+            },
+            isDisabled: function () {
+                return self.jodit.getReadOnly()
+            }
+        }
+
+        this.codeView = {
+            isActive: function () {
+                return widget.isCodeViewActive()
+            },
+            get: function () {
+                return $('.jodit-source textarea', widget.$el).val()
+            }
+        }
+
+        this.figures = {
+            insert: function ($node) {
+                widget.insertUiBlock($node)
+            },
+            insertVideo: function (url, title) {
+                widget.insertVideo(url, title)
+            },
+            insertAudio: function (url, title) {
+                widget.insertAudio(url, title)
+            }
+        }
+
+        this.language = {
+            translate: function (text) {
+                return self.jodit ? self.jodit.i18n(text) : text
+            }
+        }
+
+        this.commands = {
+            exec: function (name, args) {
+                if (FE.COMMANDS[name]) {
+                    widget.runCommand(name, FE.COMMANDS[name], args || [])
+                }
+            }
+        }
+
+        this.popups = {
+            show: function () {},
+            hide: function () {},
+            get: function () {
+                return $()
+            },
+            isVisible: function () {
+                return false
+            }
+        }
+    }
+
+    FroalaStyleEditor.prototype.attach = function(jodit) {
+        this.jodit = jodit
+        this.el = jodit.editor
+        this.$el = $(jodit.editor)
+        this.$box = $(jodit.container)
+        this.$wp = $(jodit.workplace)
+        this.$tb = $(jodit.toolbarContainer)
+    }
+
+    FroalaStyleEditor.prototype.bridgeEvents = function(names) {
+        var self = this
+
+        $.each(names, function (index, name) {
+            self.jodit.e.on(name, function (ev) {
+                return self.events.trigger(name, ev ? [$.Event(ev)] : [])
+            })
+        })
+    }
+
+    FroalaStyleEditor.prototype.startPlugins = function() {
+        var self = this
+
+        $.each(FE.PLUGINS, function (name, plugin) {
+            if (typeof plugin !== 'function') {
+                return
+            }
+
+            try {
+                self[name] = plugin(self)
+
+                if (self[name] && typeof self[name]._init === 'function') {
+                    self[name]._init()
+                }
+            }
+            catch (e) {
+                console.error('Rich editor: the "' + name + '" plugin failed to start.', e)
+            }
+        })
     }
 
     // RICHEDITOR PLUGIN DEFINITION
@@ -442,7 +1660,11 @@
             var $this   = $(this)
             var data    = $this.data('oc.richEditor')
             var options = $.extend({}, RichEditor.DEFAULTS, $this.data(), typeof option == 'object' && option)
-            if (!data) $this.data('oc.richEditor', (data = new RichEditor(this, options)))
+            if (!data) {
+                data = new RichEditor(this, options)
+                // The repeater finds widgets to dispose of by their data-control name
+                $this.data('oc.richEditor', data).data('oc.richeditor', data)
+            }
             if (typeof option == 'string') result = data[option].apply(data, args)
             if (typeof result != 'undefined') return false
         })
@@ -466,11 +1688,23 @@
         $('[data-control="richeditor"]').richEditor()
     })
 
+    window.richeditorPageLinksSelectPage = function($form) {
+        var editor = pageLinksEditor
+
+        if (!editor) {
+            return
+        }
+
+        // Focusing the editor while the popup is open makes the popup take focus back, without end
+        $(editor.jodit.editor).one('hidden.oc.popup', function () {
+            editor.setLinkFromPopup($form)
+        })
+    }
 
     // BUTTON DEFINITIONS
     // =================
 
-     if ($.wn === undefined)
+    if ($.wn === undefined)
         $.wn = {}
     if ($.oc === undefined)
         $.oc = $.wn

@@ -3,15 +3,12 @@
 namespace Backend\FormWidgets;
 
 use Backend\Classes\FormWidgetBase;
-use Backend\Facades\Backend;
 use Backend\Facades\BackendAuth;
 use Backend\Models\EditorSetting;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Request;
-use Winter\Storm\Support\Facades\Config;
 use Winter\Storm\Support\Facades\Event;
-use Winter\Storm\Support\Facades\File;
 
 /**
  * Rich Editor
@@ -142,42 +139,23 @@ class RichEditor extends FormWidgetBase
      */
     protected function loadAssets()
     {
+        $this->addCss('vendor/jodit/jodit.min.css', 'core');
         $this->addCss('css/richeditor.css', 'core');
-        $this->addJs('js/build-min.js', 'core');
-
-        if (Config::get('develop.decompileBackendAssets', false)) {
-            $scripts = Backend::decompileAsset($this->getAssetPath('js/build-plugins.js'));
-            foreach ($scripts as $script) {
-                $this->addJs($script, 'core');
-            }
-        } else {
-            $this->addJs('js/build-plugins-min.js', 'core');
-        }
-
-        $this->addJs('/modules/backend/assets/vendor/ace-codeeditor/build-min.js', 'core');
-
-        if ($lang = $this->getValidEditorLang()) {
-            $this->addJs('vendor/froala/js/languages/'.$lang.'.js', 'core');
-        }
+        $this->addJs('vendor/jodit/jodit.min.js', 'core');
+        $this->addJs('js/froala.js', 'core');
+        $this->addJs('js/richeditor.js', 'core');
     }
 
     /**
-     * Returns a valid language code for Redactor.
-     * @return string|mixed
+     * Returns the language code for the editor, or null for English. The editor includes its translations and
+     * shows English for a language it does not have.
+     * @return string|null
      */
     protected function getValidEditorLang()
     {
-        $locale = App::getLocale();
+        $locale = str_replace('-', '_', strtolower(App::getLocale()));
 
-        // English is baked in
-        if ($locale == 'en') {
-            return null;
-        }
-
-        $locale = str_replace('-', '_', strtolower($locale));
-        $path = base_path('modules/backend/formwidgets/richeditor/assets/vendor/froala/js/languages/'.$locale.'.js');
-
-        return File::exists($path) ? $locale : false;
+        return $locale === 'en' ? null : $locale;
     }
 
     /**

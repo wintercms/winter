@@ -91,7 +91,7 @@ class EditorSetting extends Model
     ];
 
     /**
-     * Editor toolbar presets for Froala.
+     * Editor toolbar presets, using the Froala button names that the rich editor maps to its own buttons.
      */
     protected $editorToolbarPresets = [
         'default' => 'paragraphFormat, paragraphStyle, quote, bold, italic, align, formatOL, formatUL, insertTable,

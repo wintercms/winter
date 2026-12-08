@@ -100,17 +100,9 @@ class ServiceProvider extends ModuleServiceProvider
             $combiner->registerBundle('~/modules/backend/formwidgets/fieldset/assets/less/fieldset.less');
             $combiner->registerBundle('~/modules/backend/formwidgets/fileupload/assets/less/fileupload.less');
             $combiner->registerBundle('~/modules/backend/formwidgets/nestedform/assets/less/nestedform.less');
-            $combiner->registerBundle('~/modules/backend/formwidgets/richeditor/assets/js/build-plugins.js');
+            $combiner->registerBundle('~/modules/backend/formwidgets/richeditor/assets/less/richeditor.less');
             $combiner->registerBundle('~/modules/backend/formwidgets/permissioneditor/assets/less/permissioneditor.less');
             $combiner->registerBundle('~/modules/backend/formwidgets/markdowneditor/assets/less/markdowneditor.less');
-
-            /*
-             * Rich Editor is protected by DRM
-             */
-            if (file_exists(base_path('modules/backend/formwidgets/richeditor/assets/vendor/froala_drm'))) {
-                $combiner->registerBundle('~/modules/backend/formwidgets/richeditor/assets/less/richeditor.less');
-                $combiner->registerBundle('~/modules/backend/formwidgets/richeditor/assets/js/build.js');
-            }
         });
 
         PackageManager::registerCallback(function ($mix) {

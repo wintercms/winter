@@ -1,0 +1,1187 @@
+import FakeDom from '../../helpers/FakeDom';
+
+jest.setTimeout(10000);
+
+describe('Rich editor form widget (Jodit)', function () {
+    function boot() {
+        return FakeDom
+            .new('', {
+                beforeParse: function (window) {
+                    window.focus = function () {};
+                    Object.defineProperty(window.HTMLElement.prototype, 'innerText', {
+                        get: function () {
+                            return this.textContent;
+                        },
+                        set: function (value) {
+                            this.textContent = value;
+                        },
+                    });
+                    window.globalEvents = [];
+                    window.Snowboard = {
+                        globalEvent: function (name, widget) {
+                            window.globalEvents.push([name, widget]);
+                        },
+                    };
+                },
+            })
+            .addScript([
+                'modules/backend/assets/js/vendor/jquery.min.js',
+                'modules/system/assets/ui/js/foundation.baseclass.js',
+                'modules/system/assets/ui/js/foundation.controlutils.js',
+                'modules/system/tests/js/fixtures/formWidget/FormWidgetStubs.js',
+                'modules/backend/formwidgets/richeditor/assets/vendor/jodit/jodit.min.js',
+                'modules/backend/formwidgets/richeditor/assets/js/froala.js',
+                'modules/backend/formwidgets/richeditor/assets/js/richeditor.js',
+            ])
+            .render();
+    }
+
+    function widgetHtml(attributes, value) {
+        return '<form><div id="editor" class="field-richeditor size-large" data-control="richeditor"'
+            + ' data-upload-handler="formRte::onUpload" data-links-handler="formRte::onLoadPageLinksForm" '
+            + (attributes || '') + '>'
+            + '<textarea name="content" id="content" placeholder="Write here">' + (value || '') + '</textarea>'
+            + '<div class="height-indicator"></div>'
+            + '</div></form>';
+    }
+
+    /*
+     * Boots a page, lets `setup` register third-party code (as plugin scripts do at load time), then adds the widget
+     * markup and starts the editor.
+     */
+    function make(attributes, value, setup) {
+        return boot().then(function (dom) {
+            var window = dom.window;
+            var $ = window.jQuery;
+
+            if (setup) {
+                setup(window, $);
+            }
+
+            $('body').append(widgetHtml(attributes, value));
+            $('#editor').richEditor();
+
+            return {
+                window: window,
+                $: $,
+                widget: $('#editor').data('oc.richEditor'),
+            };
+        });
+    }
+
+    function run(done, attributes, value, setup, assertions) {
+        make(attributes, value, setup).then(function (page) {
+            try {
+                assertions(page);
+                done();
+            } catch (e) {
+                done(e);
+            }
+        }, done);
+    }
+
+    describe('jQuery API', function () {
+        it('starts Jodit on the textarea and stores the widget under oc.richEditor', function (done) {
+            run(done, '', '<p>Hello</p>', null, function (page) {
+                expect(page.widget).toBeTruthy();
+                expect(page.widget.getElement().attr('id')).toBe('editor');
+                expect(page.widget.getTextarea().attr('name')).toBe('content');
+                expect(page.$('#editor .jodit-container').length).toBe(1);
+                expect(page.widget.getContent()).toBe('<p>Hello</p>');
+            });
+        });
+
+        it('calls methods through $.fn.richEditor and returns their values', function (done) {
+            run(done, '', '<p>Hello</p>', null, function (page) {
+                page.$('#editor').richEditor('setContent', '<p>Changed</p>');
+
+                expect(page.$('#editor').richEditor('getContent')).toBe('<p>Changed</p>');
+                expect(page.widget.isCodeViewActive()).toBe(false);
+            });
+        });
+
+        it('fires init.oc.richeditor and the Snowboard init event', function (done) {
+            var seen = [];
+
+            run(done, '', '', function (window, $) {
+                $(window.document).on('init.oc.richeditor', 'textarea', function (ev, widget) {
+                    seen.push(widget);
+                });
+            }, function (page) {
+                expect(seen).toEqual([page.widget]);
+                expect(page.window.globalEvents).toEqual([['formwidgets.richeditor.init', page.widget]]);
+            });
+        });
+
+        it('fires setContent.oc.richeditor when content is set', function (done) {
+            var seen = 0;
+
+            run(done, '', '', null, function (page) {
+                page.widget.getTextarea().on('setContent.oc.richeditor', function () {
+                    seen++;
+                });
+                page.widget.setContent('<p>x</p>');
+
+                expect(seen).toBe(1);
+            });
+        });
+
+        it('lets syncContent.oc.richeditor listeners rewrite the saved HTML', function (done) {
+            run(done, '', '<p>keep</p>', null, function (page) {
+                page.widget.getTextarea().on('syncContent.oc.richeditor', function (ev, widget, container) {
+                    container.html = container.html.replace('keep', 'rewritten');
+                });
+
+                page.widget.syncContent();
+
+                expect(page.widget.getContent()).toBe('<p>rewritten</p>');
+                expect(page.widget.getTextarea().val()).toBe('<p>rewritten</p>');
+            });
+        });
+
+        it('writes the content to the textarea before an AJAX request', function (done) {
+            run(done, '', '<p>a</p>', null, function (page) {
+                page.widget.editor.jodit.value = '<p>typed</p>';
+                page.widget.getTextarea().val('stale');
+
+                page.$('form').trigger('oc.beforeRequest');
+
+                expect(page.widget.getTextarea().val()).toBe('<p>typed</p>');
+            });
+        });
+
+        it('saves HTML typed in the source view before an AJAX request', function (done) {
+            run(done, '', '<p>a</p>', null, function (page) {
+                var jodit = page.widget.editor.jodit;
+                jodit.setMode(page.window.Jodit.constants.MODE_SOURCE);
+                page.$('#editor .jodit-source textarea').val('<p>from source</p>');
+
+                expect(page.widget.isCodeViewActive()).toBe(true);
+                page.$('form').trigger('oc.beforeRequest');
+
+                expect(page.widget.getTextarea().val()).toBe('<p>from source</p>');
+            });
+        });
+
+        it('triggers change on the textarea when the content changes', function (done) {
+            var changes = 0;
+
+            run(done, '', '', null, function (page) {
+                page.widget.getTextarea().on('change', function () {
+                    changes++;
+                });
+                page.widget.syncContent();
+
+                expect(changes).toBe(1);
+            });
+        });
+
+        it('inserts HTML at the cursor', function (done) {
+            run(done, '', '<p>a</p>', null, function (page) {
+                page.widget.insertHtml('<em>b</em>');
+
+                expect(page.widget.getContent()).toContain('<em>b</em>');
+            });
+        });
+
+        it('disposes on dispose-control and restores the textarea', function (done) {
+            run(done, '', '<p>bye</p>', null, function (page) {
+                page.$('#editor').trigger('dispose-control');
+
+                expect(page.$('#editor').data('oc.richEditor')).toBeUndefined();
+                expect(page.$('#editor .jodit-container').length).toBe(0);
+                expect(page.$('#content').val()).toBe('<p>bye</p>');
+                expect(page.$('#content').data('froala.editor')).toBeUndefined();
+            });
+        });
+    });
+
+    describe('options', function () {
+        it('maps Froala toolbar button names to Jodit buttons', function (done) {
+            run(done, 'data-toolbar-buttons="bold,italic,strikeThrough,|,formatUL,insertLink,html"', '', null,
+                function (page) {
+                    expect(page.widget.editor.jodit.o.buttons).toEqual(
+                        ['bold', 'italic', 'strikethrough', '|', 'ul', 'link', 'pageLinks', 'source']
+                    );
+                });
+        });
+
+        it('reads the default toolbar from $.oc.richEditorButtons when it is changed at load time', function (done) {
+            run(done, '', '', function (window, $) {
+                $.oc.richEditorButtons.splice(0, $.oc.richEditorButtons.length, 'bold', 'underline');
+            }, function (page) {
+                expect(page.widget.editor.jodit.o.buttons).toEqual(['bold', 'underline']);
+            });
+        });
+
+        it('adds Media Manager browse buttons when the user may use it', function (done) {
+            run(done, 'data-use-media-manager="true" data-toolbar-buttons="insertImage,insertAudio"', '', null,
+                function (page) {
+                    expect(page.widget.editor.jodit.o.buttons).toEqual(['image', 'mmImage', 'mmAudio']);
+                });
+        });
+
+        it('starts read-only when the field is read-only', function (done) {
+            run(done, 'data-read-only="true"', '<p>locked</p>', null, function (page) {
+                expect(page.widget.editor.jodit.getReadOnly()).toBe(true);
+            });
+        });
+
+        it('uses the paragraph formats from the editor settings', function (done) {
+            run(done, 'data-paragraph-format="{&quot;N&quot;:&quot;Normal&quot;,&quot;H2&quot;:&quot;Title&quot;}"', '',
+                null, function (page) {
+                    expect(page.widget.editor.jodit.o.controls.paragraph.list).toEqual({p: 'Normal', h2: 'Title'});
+                });
+        });
+
+        it('uploads to the widget upload handler with the CSRF token', function (done) {
+            run(done, '', '', function (window, $) {
+                $('head').append('<meta name="csrf-token" content="tok">');
+            }, function (page) {
+                var uploader = page.widget.editor.jodit.o.uploader;
+                var data = new page.window.FormData();
+
+                uploader.prepareData.call({}, data);
+
+                expect(uploader.headers['X-CSRF-TOKEN']).toBe('tok');
+                expect(uploader.filesVariableName(0)).toBe('file_data');
+                expect(data.get('_handler')).toBe('formRte::onUpload');
+                expect(uploader.process({links: ['/storage/a.png']}).files).toEqual(['/storage/a.png']);
+                expect(uploader.process({links: ['/storage/a.png']}).isImages).toEqual([true]);
+                expect(uploader.process({links: ['/storage/a.pdf']}).isImages).toEqual([false]);
+            });
+        });
+
+        it('uploads each dropped file in its own request and inserts them all', function (done) {
+            make('', '', null).then(function (page) {
+                var uploader = page.widget.editor.jodit.o.uploader;
+                var sent = [];
+                var data = new page.window.FormData();
+
+                data.append('_handler', 'formRte::onUpload');
+                data.append('file_data', new page.window.Blob(['a']), 'a.png');
+                data.append('file_data', new page.window.Blob(['b']), 'b.pdf');
+
+                page.$.ajax = function (options) {
+                    sent.push(options.data);
+                    var name = options.data.get('file_data').name;
+                    return page.$.Deferred().resolve({ link: '/storage/' + name }).promise();
+                };
+
+                return uploader.customUploadFunction(data, function () {}).then(function (response) {
+                    expect(sent.length).toBe(2);
+                    expect(sent[0].getAll('file_data').length).toBe(1);
+                    expect(sent[1].get('_handler')).toBe('formRte::onUpload');
+                    expect(uploader.isSuccess(response)).toBe(true);
+                    expect(uploader.process(response).files).toEqual(['/storage/a.png', '/storage/b.pdf']);
+                    expect(uploader.process(response).isImages).toEqual([true, false]);
+                });
+            }).then(function () { done(); }, done);
+        });
+
+        it('inserts the files that uploaded and shows why another was rejected', function (done) {
+            make('', '', null).then(function (page) {
+                var uploader = page.widget.editor.jodit.o.uploader,
+                    data = new page.window.FormData(),
+                    messages = [];
+
+                data.append('file_data', new page.window.Blob(['a']), 'a.png');
+                data.append('file_data', new page.window.Blob(['b']), 'b.exe');
+
+                page.widget.jodit.message.error = function (text) {
+                    messages.push(text);
+                };
+                page.$.ajax = function (options) {
+                    var name = options.data.get('file_data').name;
+
+                    return name === 'a.png'
+                        ? page.$.Deferred().resolve({ link: '/storage/a.png' }).promise()
+                        : page.$.Deferred().reject({ responseText: 'Blocked file type' }, 'error').promise();
+                };
+
+                return uploader.customUploadFunction(data, function () {}).then(function (response) {
+                    expect(uploader.process(response).files).toEqual(['/storage/a.png']);
+                    expect(messages).toEqual(['Blocked file type']);
+                });
+            }).then(function () { done(); }, done);
+        });
+
+        it('finishes the progress bar when the last file is cancelled', function (done) {
+            make('', '', function (window, $) {
+                $.FroalaEditor.PLUGINS.guard = function (editor) {
+                    editor.events.on('file.beforeUpload', function () { return false; });
+                };
+            }).then(function (page) {
+                var uploader = page.widget.editor.jodit.o.uploader,
+                    data = new page.window.FormData(),
+                    progress = [];
+
+                data.append('file_data', new page.window.File(['a'], 'a.png', { type: 'image/png' }));
+                data.append('file_data', new page.window.File(['b'], 'b.pdf', { type: 'application/pdf' }));
+
+                page.$.ajax = function () {
+                    return page.$.Deferred().resolve({ link: '/storage/a.png' }).promise();
+                };
+
+                return uploader.customUploadFunction(data, function (percent) { progress.push(percent); }).then(function () {
+                    expect(progress[progress.length - 1]).toBe(100);
+                });
+            }).then(function () { done(); }, done);
+        });
+
+        it('skips files that an image.beforeUpload or file.beforeUpload handler cancels', function (done) {
+            var seen = [];
+
+            make('', '', function (window, $) {
+                $.FroalaEditor.PLUGINS.guard = function (editor) {
+                    editor.events.on('image.beforeUpload', function (files) {
+                        seen.push('image:' + files[0].name);
+                        return false;
+                    });
+                    editor.events.on('file.beforeUpload', function (files) {
+                        seen.push('file:' + files[0].name);
+                    });
+                };
+            }).then(function (page) {
+                var uploader = page.widget.editor.jodit.o.uploader,
+                    data = new page.window.FormData(),
+                    sent = [];
+
+                data.append('file_data', new page.window.File(['a'], 'a.png', { type: 'image/png' }));
+                data.append('file_data', new page.window.File(['b'], 'b.pdf', { type: 'application/pdf' }));
+
+                page.$.ajax = function (options) {
+                    var name = options.data.get('file_data').name;
+                    sent.push(name);
+                    return page.$.Deferred().resolve({ link: '/storage/' + name }).promise();
+                };
+
+                return uploader.customUploadFunction(data, function () {}).then(function (response) {
+                    expect(seen).toEqual(['image:a.png', 'file:b.pdf']);
+                    expect(sent).toEqual(['b.pdf']);
+                    expect(uploader.process(response).files).toEqual(['/storage/b.pdf']);
+                });
+            }).then(function () { done(); }, done);
+        });
+
+        it('shows the reason the server gives for a failed upload', function (done) {
+            make('', '', null).then(function (page) {
+                var uploader = page.widget.editor.jodit.o.uploader;
+                var sent;
+
+                page.$.ajax = function (options) {
+                    sent = options;
+                    return page.$.Deferred().reject({ responseText: ' The file type used is blocked for security reasons. ', statusText: '' }).promise();
+                };
+
+                var data = new page.window.FormData();
+                data.append('file_data', new page.window.Blob(['x']), 'x.exe');
+
+                return uploader.customUploadFunction(data, function () {}).then(function (response) {
+                    expect(sent.type).toBe('POST');
+                    expect(sent.processData).toBe(false);
+                    expect(uploader.isSuccess(response)).toBe(false);
+                    expect(uploader.getMessage(response)).toBe('The file type used is blocked for security reasons.');
+                });
+            }).then(function () { done(); }, done);
+        });
+
+        it('shows no status bar or resize handle in a stretched field', function (done) {
+            boot().then(function (dom) {
+                var $ = dom.window.jQuery;
+                $('body').append(widgetHtml('', '<p>a</p>').replace('size-large', 'size-large stretch'));
+                $('#editor').richEditor();
+                var jodit = $('#editor').data('oc.richEditor').jodit;
+                try {
+                    expect(jodit.o.statusbar).toBe(false);
+                    expect(jodit.o.allowResizeY).toBe(false);
+                    expect($('#editor .jodit-status-bar').hasClass('jodit_hidden')).toBe(true);
+                    done();
+                } catch (e) {
+                    done(e);
+                }
+            }, done);
+        });
+
+        it('makes no request to a CDN for the source view or beautifier', function (done) {
+            run(done, '', '', null, function (page) {
+                expect(page.widget.editor.jodit.o.sourceEditor).toBe('area');
+                expect(page.widget.editor.jodit.o.beautifyHTML).toBe(false);
+            });
+        });
+    });
+
+    describe('HTML cleanup', function () {
+        it('removes noscript, whose content parses differently in the live editor', function (done) {
+            var html = '<noscript><p title="</noscript><img src=x onerror=alert(1)>"></p></noscript><p>a</p>';
+
+            run(done, '', html, null, function (page) {
+                expect(page.widget.getContent()).not.toMatch(/noscript|onerror/);
+                expect(page.widget.cleanHtml('<noscript><p>x</p></noscript><p>a</p>')).toBe('<p>a</p>');
+            });
+        });
+
+        it('applies the editor settings to HTML a plugin inserts', function (done) {
+            run(done, 'data-allow-attributes="class"', '<p>a</p>', null, function (page) {
+                page.widget.insertHtml('<p class="c" onclick="x()" title="t">b</p>');
+                expect(page.$(page.widget.editor.el).find('[onclick], [title]').length).toBe(0);
+            });
+        });
+
+        it('lets the repeater find the widget to dispose of it', function (done) {
+            run(done, '', '<p>a</p>', null, function (page) {
+                var $el = page.$('#editor');
+                expect($el.data('oc.' + $el.data('control'))).toBe(page.widget);
+            });
+        });
+
+        it('removes scripts and event handler attributes with the default settings', function (done) {
+            var dirty = '<p onclick="x()">a</p><img src="/a.png" onerror="alert(1)"><script>alert(2)</script><base href="//evil">';
+
+            run(done, '', dirty, null, function (page) {
+                expect(page.widget.getContent()).toBe('<p>a</p><p><img src="/a.png"></p>');
+                expect(page.widget.onPaste(dirty)).toBe('<p>a</p><img src="/a.png">');
+            });
+        });
+
+        it('cleans the HTML that plugin html.get handlers return', function (done) {
+            run(done, '', '<p>a</p>', function (window, $) {
+                $.FroalaEditor.PLUGINS.rewrite = function (editor) {
+                    editor.events.on('html.get', function (html) {
+                        return html + '<p class="x">b</p><script>x()</script>';
+                    });
+                    editor.events.on('html.get', function () {});
+                };
+            }, function (page) {
+                expect(page.widget.getContent()).toBe('<p>a</p><p class="x">b</p>');
+                page.$('form').trigger('oc.beforeRequest');
+                expect(page.$('#content').val()).toBe('<p>a</p><p class="x">b</p>');
+            });
+        });
+
+        it('saves unedited content as it was loaded', function (done) {
+            var html = '<table class="oc-table"><thead><tr><th colspan="2">h</th></tr></thead>'
+                + '<tbody><tr><td style="width: 50%;">1</td><td>2</td></tr></tbody></table>'
+                + '<iframe src="https://www.youtube.com/embed/x" allowfullscreen=""></iframe>'
+                + '<ul><li>a<ol><li>b</li></ol></li></ul>'
+                + '<p>a&nbsp;b &amp; c</p>'
+                + '<p><a href="/x" target="_blank" rel="noopener">link</a></p>'
+                + '<figure data-video="/v.mp4" data-label="V">&nbsp;</figure><p>end</p>';
+
+            // Like Froala, the editor adds noreferrer to links that open a new window
+            var saved = html.replace('rel="noopener"', 'rel="noopener noreferrer"');
+
+            run(done, '', html, null, function (page) {
+                expect(page.widget.getContent()).toBe(saved);
+                page.$('form').trigger('oc.beforeRequest');
+                expect(page.$('#content').val()).toBe(saved);
+            });
+        });
+
+        it('warns about an invalid allowed attribute pattern and keeps the valid ones', function (done) {
+            run(done, 'data-allow-attributes="class [x"', '<p class="c" title="t">a</p>', function (window) {
+                window.warnings = [];
+                window.console.warn = function (message) {
+                    window.warnings.push(message);
+                };
+            }, function (page) {
+                expect(page.widget.getContent()).toBe('<p class="c">a</p>');
+                expect(page.window.warnings.join(' ')).toContain('[x');
+            });
+        });
+
+        it('removes the tags in removeTags and keeps the rest', function (done) {
+            run(done, 'data-remove-tags="script, style"', '<p>a</p><script>alert(1)</script><style>p{}</style>', null,
+                function (page) {
+                    expect(page.widget.getContent()).toBe('<p>a</p>');
+                });
+        });
+
+        it('unwraps tags that are not allowed and drops attributes that are not allowed', function (done) {
+            run(done, 'data-allow-tags="p, b" data-allow-attributes="class, data-.*"',
+                '<p class="x" title="t" data-id="1"><b>a</b><marquee>b</marquee></p>', null, function (page) {
+                    expect(page.widget.getContent()).toBe('<p class="x" data-id="1"><b>a</b>b</p>');
+                });
+        });
+
+        it('keeps Font Awesome icons and old b and i tags', function (done) {
+            run(done, '', '<p><i class="icon-star"></i> <b>bold</b></p>', null, function (page) {
+                expect(page.widget.getContent()).toBe('<p><i class="icon-star"></i> <b>bold</b></p>');
+            });
+        });
+
+        it('sanitizes pasted HTML after paste.beforeCleanup listeners run', function (done) {
+            run(done, '', '', function (window) {
+                window.ocSanitize = function (html) {
+                    return html.replace(/ onclick="[^"]*"/, '');
+                };
+            }, function (page) {
+                page.widget.getTextarea().on('froalaEditor.paste.beforeCleanup', function (ev, editor, html) {
+                    return html.replace('b', 'B');
+                });
+
+                var result = page.widget.editor.jodit.e.fire('beforePasteInsert', '<p onclick="x()">b</p>');
+
+                expect(result).toBe('<p>B</p>');
+            });
+        });
+    });
+
+    describe('popups', function () {
+        it('keeps focus moving into the editor from reaching the focus trap of an open popup', function (done) {
+            run(done, '', '<p>a</p>', null, function (page) {
+                var $ = page.$;
+                var trapped = 0;
+
+                $('body').append('<div class="modal in" tabindex="-1"><input id="popup-field"></div>');
+                $(page.window.document).on('focusin.bs.modal', function () {
+                    trapped++;
+                });
+
+                page.widget.insertHtml('<b>x</b>');
+                $('#popup-field').get(0).focus();
+                page.widget.jodit.editor.focus();
+
+                expect(trapped).toBe(1);
+                expect(page.widget.getContent()).toContain('<b>x</b>');
+            });
+        });
+
+        it('lets focus moving into the editor reach the document when no popup is open', function (done) {
+            run(done, '', '<p>a</p>', null, function (page) {
+                var reached = 0;
+
+                page.$(page.window.document).on('focusin.test', function () {
+                    reached++;
+                });
+
+                page.widget.jodit.editor.focus();
+
+                expect(reached).toBe(1);
+            });
+        });
+    });
+
+    describe('page links', function () {
+        it('inserts the chosen page link only after the popup has closed', function (done) {
+            run(done, '', '<p>a</p>', null, function (page) {
+                var $ = page.$;
+                var $form = $('<form><select name="pagelink"><option value="/about" selected>About</option></select></form>');
+                var $editor = $(page.widget.editor.jodit.editor);
+
+                page.widget.jodit.s.setCursorIn($editor.find('p').get(0));
+                $.fn.popup = function () { return this; };
+                page.widget.openPageLinks();
+                page.window.richeditorPageLinksSelectPage($form);
+                expect(page.widget.getContent()).not.toContain('/about');
+
+                $editor.trigger('hidden.oc.popup');
+                expect(page.widget.getContent()).toContain('<a href="/about">About</a>');
+            });
+        });
+    });
+
+    describe('Media Manager', function () {
+        function browse(page, method, items) {
+            var $ = page.$;
+            var options;
+            var popup = { hidden: false, hide: function () { this.hidden = true; } };
+
+            $.wn.mediaManager = { popup: function (opts) { options = opts; } };
+            page.widget.jodit.s.setCursorIn($(page.widget.editor.jodit.editor).find('p').get(0));
+            page.widget[method]();
+            options.onInsert.call(popup, items);
+
+            return popup;
+        }
+
+        it('inserts the chosen image and closes the Media Manager', function (done) {
+            run(done, '', '<p>a</p>', null, function (page) {
+                var popup = browse(page, 'browseImages', [{ documentType: 'image', publicUrl: '/media/a.png', title: 'a.png' }]);
+
+                expect(popup.hidden).toBe(true);
+                expect(page.widget.getContent()).toContain('<img src="/media/a.png"');
+            });
+        });
+
+        it('keeps the Media Manager open and inserts nothing for a file that is not an image', function (done) {
+            run(done, '', '<p>a</p>', null, function (page) {
+                page.$.wn.alert = function () {};
+                page.$.wn.lang = { get: function (key, fallback) { return fallback; } };
+                var popup = browse(page, 'browseImages', [{ documentType: 'document', publicUrl: '/media/a.pdf', title: 'a.pdf' }]);
+
+                expect(popup.hidden).toBe(false);
+                expect(page.widget.getContent()).toBe('<p>a</p>');
+            });
+        });
+    });
+
+    describe('full page', function () {
+        it('saves the doctype of a document set later, and keeps the head of a document without an html tag', function (done) {
+            var later = '<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">'
+                + '<html><head><title>Later</title></head><body><p>b</p></body></html>';
+
+            run(done, 'data-fullpage="true"', '<!DOCTYPE html><head><meta charset="utf-8"><title>T</title></head><body><p>a</p></body>', null, function (page) {
+                expect(page.widget.getContent()).toContain('<meta charset="utf-8">');
+
+                page.widget.setContent(later);
+
+                expect(page.widget.getContent().indexOf(later.slice(0, 80))).toBe(0);
+            });
+        });
+
+        it('removes scripts and event handler attributes outside the body of a full page document', function (done) {
+            var doc = '<!DOCTYPE html><html onclick="x()"><head><script>alert(1)</script><base href="//evil">'
+                + '<style>p { color: red; }</style><title>T</title></head><body onload="x()" class="b"><p>a</p></body></html>';
+
+            run(done, 'data-fullpage="true"', doc, null, function (page) {
+                var saved = page.widget.getContent();
+
+                expect(saved).not.toMatch(/script|onload|onclick|<base/);
+                expect(saved).toContain('<style>p { color: red; }</style>');
+                expect(saved).toContain('<body class="b"><p>a</p></body>');
+            });
+        });
+
+        it('keeps the public and system identifiers of the doctype', function (done) {
+            var doctype = '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" '
+                + '"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">';
+
+            run(done, 'data-fullpage="true"', doctype + '<html><head><title>T</title></head><body><p>a</p></body></html>', null, function (page) {
+                expect(page.widget.getContent().indexOf(doctype)).toBe(0);
+            });
+        });
+
+        it('keeps the doctype, head and body of a full page document', function (done) {
+            var doc = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>T</title></head><body class="b"><p>a</p></body></html>';
+
+            run(done, 'data-fullpage="true"', doc, null, function (page) {
+                page.$('form').trigger('oc.beforeRequest');
+                var saved = page.$('#content').val();
+
+                expect(saved).toContain('<!DOCTYPE html>');
+                expect(saved).toContain('<meta charset="utf-8">');
+                expect(saved).toContain('<title>T</title>');
+                expect(saved).toContain('<body class="b"><p>a</p></body>');
+                expect(page.widget.getContent()).toBe(saved);
+            });
+        });
+    });
+
+    describe('UI blocks', function () {
+        it('inserts video and audio blocks that save without editor-only attributes', function (done) {
+            run(done, '', '<p>a</p>', null, function (page) {
+                page.widget.insertVideo('/media/v.mp4', 'Clip');
+                page.widget.insertAudio('/media/a.mp3', 'Song');
+
+                var $view = page.$(page.widget.editor.jodit.editor);
+                expect($view.find('figure[data-video]').attr('contenteditable')).toBe('false');
+                expect($view.find('figure[data-video]').attr('data-ui-block')).toBe('true');
+
+                var html = page.widget.getContent();
+                expect(html).toContain('<figure data-video="/media/v.mp4" data-label="Clip">');
+                expect(html).toContain('<figure data-audio="/media/a.mp3" data-label="Song">');
+                expect(html).not.toContain('contenteditable');
+                expect(html).not.toContain('data-ui-block');
+                expect(html).not.toContain('fr-draggable');
+            });
+        });
+
+        it('saves blocks without the line break the editor adds to fill them', function (done) {
+            run(done, '', '<figure data-audio="/a.mp3" data-label="A">&nbsp;</figure><p>a<br>b</p>', null, function (page) {
+                page.$(page.widget.editor.jodit.editor).find('figure').append('<br>');
+
+                expect(page.widget.getContent()).toBe('<figure data-audio="/a.mp3" data-label="A">&nbsp;</figure><p>a<br>b</p>');
+            });
+        });
+
+        it('makes stored video blocks non-editable when loaded', function (done) {
+            run(done, '', '<figure data-video="/v.mp4" data-label="V"></figure><p>a</p>', null, function (page) {
+                var figure = page.$(page.widget.editor.jodit.editor).find('figure')[0];
+
+                expect(figure.getAttribute('contenteditable')).toBe('false');
+                expect(figure.classList.contains('fr-draggable')).toBe(true);
+            });
+        });
+
+        it('inserts a UI block outside the paragraph it was inserted into', function (done) {
+            run(done, '', '<p>a</p>', null, function (page) {
+                page.widget.insertUiBlock(page.$('<figure data-snippet="s" contenteditable="false">&nbsp;</figure>'));
+
+                var $view = page.$(page.widget.editor.jodit.editor);
+                expect($view.find('p > figure').length).toBe(0);
+                expect($view.find('figure[data-snippet]').length).toBe(1);
+            });
+        });
+
+        it('fires figureKeydown.oc.richeditor for keys pressed on a figure', function (done) {
+            var keys = [];
+
+            run(done, '', '<figure data-snippet="s"></figure>', null, function (page) {
+                page.widget.getTextarea().on('figureKeydown.oc.richeditor', function (ev, keyEv, widget) {
+                    keys.push([keyEv.key, widget === page.widget]);
+                });
+                var figure = page.$(page.widget.editor.jodit.editor).find('figure')[0];
+                figure.dispatchEvent(new page.window.KeyboardEvent('keydown', {key: ' ', bubbles: true}));
+
+                expect(keys).toEqual([[' ', true]]);
+            });
+        });
+
+        it('adds a paragraph after a focused block on Enter, and leaves the text where the cursor was', function (done) {
+            var keys = [];
+
+            run(done, '', '<p>ab</p><figure data-video="/v.mp4">&nbsp;</figure><p>end</p>', null, function (page) {
+                var jodit = page.widget.jodit,
+                    figure = jodit.editor.querySelector('figure');
+
+                page.widget.getTextarea().on('figureKeydown.oc.richeditor', function (ev, keyEv) {
+                    keys.push(keyEv.key);
+                });
+                jodit.s.setCursorIn(jodit.editor.querySelector('p'));
+                figure.focus();
+                figure.dispatchEvent(new page.window.KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true }));
+
+                expect(keys).toEqual(['Enter']);
+                expect(page.widget.getContent()).toBe('<p>ab</p><figure data-video="/v.mp4">&nbsp;</figure><p><br></p><p>end</p>');
+            });
+        });
+
+        it('removes a focused block with Delete and keeps the paragraphs around it', function (done) {
+            run(done, '', '<p>a</p><figure data-video="/v.mp4">&nbsp;</figure><p>b</p>', null, function (page) {
+                var jodit = page.widget.jodit,
+                    figure = jodit.editor.querySelector('figure');
+
+                jodit.s.setCursorIn(jodit.editor.querySelector('p'));
+                figure.focus();
+                figure.dispatchEvent(new page.window.KeyboardEvent('keydown', { key: 'Delete', keyCode: 46, which: 46, bubbles: true, cancelable: true }));
+
+                expect(page.widget.getContent()).toBe('<p>a</p><p>b</p>');
+            });
+        });
+    });
+
+    describe('Froala compatibility', function () {
+        it('does not fire a delayed change event on the textarea after setContent', function (done) {
+            var changes = 0;
+
+            make('', '<p>a</p>', null).then(function (page) {
+                page.$('#content').on('change', function () { changes++; });
+                page.widget.setContent('<p>b</p>');
+
+                return new Promise(function (resolve) { page.window.setTimeout(resolve, 600); });
+            }).then(function () {
+                expect(changes).toBe(0);
+            }).then(function () { done(); }, done);
+        });
+
+        it('runs the command named by the clicked dropdown item with all its parameters', function (done) {
+            var calls = [];
+
+            run(done, 'data-toolbar-buttons="parent"', '<p>a</p>', function (window, $) {
+                $.FroalaEditor.RegisterCommand('parent', {
+                    type: 'dropdown',
+                    html: function () {
+                        return '<a href="#" class="fr-command" data-cmd="child" data-param1="one" data-param2="two">Run</a>';
+                    },
+                    callback: function () { calls.push(['parent'].concat([].slice.call(arguments))); },
+                });
+                $.FroalaEditor.RegisterCommand('child', {
+                    callback: function () { calls.push(['child'].concat([].slice.call(arguments))); },
+                });
+            }, function (page) {
+                var control = page.widget.jodit.o.controls.parent;
+
+                page.$(control.popup(page.widget.jodit, null, function () {}, null)).find('[data-cmd="child"]').trigger('click');
+
+                expect(calls).toEqual([['child', 'child', 'one', 'two']]);
+            });
+        });
+
+        it('lets a keydown.oc.richeditor listener cancel Enter inside a figure caption', function (done) {
+            run(done, '', '<figure><img src="/a.png"><figcaption>cap</figcaption></figure>', function (window, $) {
+                $(window.document).on('keydown.oc.richeditor', function (ev, keyEv) {
+                    keyEv.preventDefault();
+                });
+            }, function (page) {
+                var jodit = page.widget.jodit,
+                    caption = jodit.editor.querySelector('figcaption'),
+                    ev = new page.window.KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true });
+
+                jodit.s.setCursorIn(caption);
+                caption.dispatchEvent(ev);
+
+                expect(ev.defaultPrevented).toBe(true);
+                expect(jodit.editor.querySelectorAll('figcaption').length).toBe(1);
+                expect(jodit.editor.querySelectorAll('p').length).toBe(0);
+            });
+        });
+
+        it('provides the figures, language and commands modules that plugins call', function (done) {
+            var picked = [];
+
+            run(done, '', '<p>a</p>', function (window, $) {
+                $.FroalaEditor.DEFAULTS.htmlAllowedTags.push('custom');
+                window.markers = $.FE.MARKERS;
+                $.FroalaEditor.RegisterCommand('pick', {
+                    callback: function (cmd, value) {
+                        picked.push([cmd, value]);
+                    },
+                });
+            }, function (page) {
+                var editor = page.$('#content').data('froala.editor');
+
+                page.$('#content').froalaEditor('figures.insertVideo', '/v.mp4', 'V');
+                editor.commands.exec('pick', ['x']);
+
+                expect(page.window.markers).toBe('');
+                expect(editor.language.translate('Bold')).toBe('Bold');
+                expect(page.widget.getContent()).toContain('<figure data-video="/v.mp4" data-label="V">');
+                expect(picked).toEqual([['pick', 'x']]);
+            });
+        });
+
+        it('sets content without firing change events, like Froala', function (done) {
+            var events = [];
+
+            run(done, '', '<p>a</p>', function (window, $) {
+                $.FroalaEditor.PLUGINS.watch = function (editor) {
+                    editor.events.on('contentChanged', function () { events.push('contentChanged'); });
+                };
+            }, function (page) {
+                page.$('#content').on('change', function () { events.push('change'); });
+                page.$('#content').on('setContent.oc.richeditor', function () { events.push('setContent'); });
+
+                page.$('#editor').richEditor('setContent', '<p>b</p>');
+
+                expect(events).toEqual(['setContent']);
+                expect(page.widget.getContent()).toBe('<p>b</p>');
+            });
+        });
+
+        it('lets a plugin keydown handler cancel the editor handling of Enter', function (done) {
+            run(done, '', '<p>ab</p>', function (window, $) {
+                $.FroalaEditor.PLUGINS.noEnter = function (editor) {
+                    editor.events.on('keydown', function (ev) {
+                        if (ev.which === 13) {
+                            return false;
+                        }
+                    });
+                };
+            }, function (page) {
+                var jodit = page.widget.jodit;
+                jodit.s.setCursorIn(jodit.editor.querySelector('p'));
+                jodit.e.fire('keydown', new page.window.KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true }));
+
+                expect(jodit.editor.querySelectorAll('p').length).toBe(1);
+            });
+        });
+
+        it('lets a keydown.oc.richeditor listener cancel the editor handling of Enter', function (done) {
+            run(done, '', '<p>ab</p>', function (window, $) {
+                $(window.document).on('keydown.oc.richeditor', function (ev, keyEv) {
+                    keyEv.preventDefault();
+                });
+            }, function (page) {
+                var jodit = page.widget.jodit;
+                jodit.s.setCursorIn(jodit.editor.querySelector('p'));
+                jodit.e.fire('keydown', new page.window.KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true }));
+
+                expect(jodit.editor.querySelectorAll('p').length).toBe(1);
+            });
+        });
+
+        it('splits the paragraph on Enter when nothing cancels it', function (done) {
+            run(done, '', '<p>ab</p>', null, function (page) {
+                var jodit = page.widget.jodit;
+                jodit.s.setCursorIn(jodit.editor.querySelector('p'));
+                jodit.e.fire('keydown', new page.window.KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true }));
+
+                expect(jodit.editor.querySelectorAll('p').length).toBe(2);
+            });
+        });
+
+        it('defines the Froala globals that plugin scripts set while loading', function (done) {
+            run(done, '', '<p>a</p>', function (window, $) {
+                $.FroalaEditor.POPUP_TEMPLATES['custom.popup'] = '[_BUTTONS_]';
+                $.extend($.FroalaEditor.POPUP_BUTTONS, { custom: [] });
+                window.enterKey = $.FE.KEYCODE.ENTER;
+            }, function (page) {
+                expect(page.window.enterKey).toBe(13);
+            });
+        });
+
+        it('does not let change events from inside the editor reach the field', function (done) {
+            run(done, '', '<p>a</p>', null, function (page) {
+                var changes = 0;
+                page.$('#editor').on('change', function () { changes++; });
+                page.$(page.widget.jodit.container).find('.jodit-toolbar__box').trigger('change');
+                expect(changes).toBe(0);
+            });
+        });
+
+        it('starts the other plugins and finishes starting when one plugin throws', function (done) {
+            run(done, '', '<p>a</p>', function (window, $) {
+                window.errors = [];
+                window.console.error = function (message) {
+                    window.errors.push(message);
+                };
+                $.FroalaEditor.PLUGINS.broken = function () {
+                    throw new Error('broken plugin');
+                };
+                $.FroalaEditor.PLUGINS.working = function () {
+                    return { _init: function () { window.workingStarted = true; } };
+                };
+                $(window.document).on('init.oc.richeditor', function () {
+                    window.initFired = true;
+                });
+            }, function (page) {
+                expect(page.window.workingStarted).toBe(true);
+                expect(page.window.initFired).toBe(true);
+                expect(page.window.errors.join(' ')).toContain('broken');
+            });
+        });
+
+        it('exposes $.FroalaEditor and $.FE before any editor starts', function (done) {
+            boot().then(function (dom) {
+                var $ = dom.window.jQuery;
+                try {
+                    expect($.FE).toBe($.FroalaEditor);
+                    expect(typeof $.FroalaEditor.RegisterCommand).toBe('function');
+                    expect(typeof $.FroalaEditor.DefineIcon).toBe('function');
+                    expect($.FroalaEditor.DEFAULTS).toEqual(expect.any(Object));
+                    expect($.FroalaEditor.PLUGINS).toEqual(expect.any(Object));
+                    expect($.oc.richEditorButtons).toBe($.wn.richEditorButtons);
+                    done();
+                } catch (e) {
+                    done(e);
+                }
+            }, done);
+        });
+
+        it('turns a registered command into a toolbar button whose callback can insert HTML', function (done) {
+            var calls = [];
+
+            run(done, 'data-toolbar-buttons="bold,snippets"', '<p>a</p>', function (window, $) {
+                $.FroalaEditor.DefineIcon('snippets', {NAME: 'newspaper-o'});
+                $.FroalaEditor.RegisterCommand('snippets', {
+                    title: 'Snippets',
+                    undo: true,
+                    focus: true,
+                    callback: function (cmd) {
+                        calls.push([cmd, this.$el.closest('[data-control="richeditor"]').attr('id')]);
+                        this.html.insert('<span class="snip">s</span>');
+                    },
+                });
+            }, function (page) {
+                var $button = page.$('#editor .jodit-toolbar-button_snippets button');
+                expect($button.length).toBe(1);
+                expect($button.find('i.icon-newspaper-o').length).toBe(1);
+
+                $button[0].dispatchEvent(new page.window.MouseEvent('mousedown', {bubbles: true}));
+                $button[0].dispatchEvent(new page.window.MouseEvent('click', {bubbles: true}));
+
+                expect(calls).toEqual([['snippets', 'editor']]);
+                expect(page.widget.getContent()).toContain('<span class="snip">s</span>');
+            });
+        });
+
+        /*
+         * Opens the dropdown of a registered command and returns its jQuery element and whether it closed.
+         */
+        function openDropdown(page, name) {
+            var state = { closed: false },
+                control = page.widget.jodit.o.controls[name],
+                popup = control.popup(page.widget.jodit, null, function () { state.closed = true; }, null);
+
+            state.$popup = page.$(popup);
+
+            return state;
+        }
+
+        it('shows the html() markup of a dropdown command and calls back with the chosen value', function (done) {
+            var picked = [];
+
+            run(done, 'data-toolbar-buttons="album"', '<p>a</p>', function (window, $) {
+                $.FroalaEditor.RegisterCommand('album', {
+                    title: 'Album',
+                    type: 'dropdown',
+                    html: function () {
+                        return '<ul class="fr-dropdown-list">'
+                            + '<li><a class="fr-command" data-cmd="album" data-param1="7">Holiday</a></li>'
+                            + '<li><a class="fr-command" data-cmd="album" data-param1="video">Video</a></li>'
+                            + '</ul>';
+                    },
+                    callback: function (cmd, value) {
+                        picked.push([cmd, value]);
+                    },
+                });
+            }, function (page) {
+                var dropdown = openDropdown(page, 'album');
+
+                expect(dropdown.$popup.find('.fr-command').map(function () { return this.textContent; }).get()).toEqual(['Holiday', 'Video']);
+
+                dropdown.$popup.find('[data-param1="video"]').trigger('click');
+
+                expect(picked).toEqual([['album', 'video']]);
+                expect(dropdown.closed).toBe(true);
+            });
+        });
+
+        it('builds a dropdown from the options of a registered command', function (done) {
+            var picked = [];
+
+            run(done, 'data-toolbar-buttons="sizes"', '', function (window, $) {
+                $.FroalaEditor.RegisterCommand('sizes', {
+                    title: 'Sizes',
+                    type: 'dropdown',
+                    options: {s: 'Small', l: 'Large'},
+                    callback: function (cmd, value) {
+                        picked.push(value);
+                    },
+                });
+            }, function (page) {
+                var dropdown = openDropdown(page, 'sizes');
+
+                expect(dropdown.$popup.find('.fr-command').map(function () { return this.textContent; }).get()).toEqual(['Small', 'Large']);
+
+                dropdown.$popup.find('[data-param1="l"]').trigger('click');
+
+                expect(picked).toEqual(['l']);
+            });
+        });
+
+        it('calls refreshOnShow each time a dropdown opens', function (done) {
+            var calls = [];
+
+            run(done, 'data-toolbar-buttons="album"', '', function (window, $) {
+                $.FroalaEditor.RegisterCommand('album', {
+                    type: 'dropdown',
+                    refreshOnShow: function ($btn, $dropdown) {
+                        calls.push(this === page_editor());
+                        $dropdown.find('ul.fr-dropdown-list').html('<li><a class="fr-command" data-cmd="album" data-param1="1">One</a></li>');
+                    },
+                    callback: function () {},
+                });
+
+                function page_editor() {
+                    return $('#content').data('froala.editor');
+                }
+            }, function (page) {
+                expect(openDropdown(page, 'album').$popup.find('.fr-command').text()).toBe('One');
+                openDropdown(page, 'album');
+
+                expect(calls).toEqual([true, true]);
+            });
+        });
+
+        it('opens a dropdown command from its button without calling back', function (done) {
+            run(done, 'data-toolbar-buttons="album"', '', function (window, $) {
+                $.FroalaEditor.RegisterCommand('album', {
+                    type: 'dropdown',
+                    options: {1: 'One'},
+                    callback: function () {
+                        throw new Error('called without a value');
+                    },
+                });
+            }, function (page) {
+                expect(page.widget.jodit.o.controls.album.exec).toBeUndefined();
+            });
+        });
+
+        it('keeps a command named like an editor control apart from that control', function (done) {
+            var picked = [];
+
+            run(done, 'data-toolbar-buttons="paste"', '', function (window, $) {
+                $.FroalaEditor.RegisterCommand('paste', {
+                    type: 'dropdown',
+                    options: {a: 'Saved text'},
+                    callback: function (cmd, value) {
+                        picked.push(value);
+                    },
+                });
+            }, function (page) {
+                var control = page.widget.jodit.o.controls.paste;
+
+                expect(control.isChildDisabled).toBeUndefined();
+                expect(control.list).toBeUndefined();
+
+                openDropdown(page, 'paste').$popup.find('[data-param1="a"]').trigger('click');
+
+                expect(picked).toEqual(['a']);
+            });
+        });
+
+        it('starts registered plugins with an editor that has events, opts and html', function (done) {
+            var log = [];
+
+            run(done, '', '<p>a</p>', function (window, $) {
+                $.FroalaEditor.DEFAULTS = $.extend($.FroalaEditor.DEFAULTS, {counterMax: 5});
+                $.FroalaEditor.PLUGINS.counter = function (editor) {
+                    return {
+                        _init: function () {
+                            log.push(['init', editor.opts.counterMax, editor.$el.hasClass('fr-view')]);
+                            editor.events.on('keyup contentChanged', function () {
+                                log.push(['changed', editor.html.get()]);
+                            });
+                            editor.events.on('destroy', function () {
+                                log.push(['destroy']);
+                            }, true);
+                        },
+                    };
+                };
+            }, function (page) {
+                page.widget.syncContent();
+                page.$('#editor').trigger('dispose-control');
+
+                expect(log).toEqual([['init', 5, true], ['changed', '<p>a</p>'], ['destroy']]);
+            });
+        });
+
+        it('passes the Froala-style editor to code that reads data(froala.editor)', function (done) {
+            var focused = 0;
+
+            run(done, '', '', null, function (page) {
+                var editor = page.$('#content').data('froala.editor');
+                expect(editor).toBe(page.widget.getEditor());
+
+                editor.events.on('focus', function () {
+                    focused++;
+                });
+                page.widget.editor.jodit.e.fire('focus');
+
+                expect(focused).toBe(1);
+            });
+        });
+
+        it('fires froalaEditor.contentChanged on the textarea', function (done) {
+            var changed = 0;
+
+            run(done, '', '', null, function (page) {
+                page.$('#content').on('froalaEditor.contentChanged', function (ev, editor) {
+                    changed += editor === page.widget.getEditor() ? 1 : 0;
+                });
+                page.widget.syncContent();
+
+                expect(changed).toBe(1);
+            });
+        });
+
+        it('adds the Froala class names that plugins select on', function (done) {
+            run(done, '', '', null, function (page) {
+                expect(page.$('#editor .fr-box.control-richeditor').length).toBe(1);
+                expect(page.$('#editor .fr-toolbar').length).toBe(1);
+                expect(page.$('#editor .fr-wrapper').length).toBe(1);
+                expect(page.$('#editor .fr-view.fr-element').length).toBe(1);
+            });
+        });
+
+        it('dispatches $.fn.froalaEditor method calls to the editor', function (done) {
+            run(done, '', '<p>a</p>', null, function (page) {
+                page.$('#content').froalaEditor('html.set', '<p>b</p>');
+
+                expect(page.$('#content').froalaEditor('html.get')).toBe('<p>b</p>');
+            });
+        });
+    });
+});
