@@ -7,6 +7,7 @@ use Backend\Classes\FormField;
 use Backend\FormWidgets\RichEditor;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Config;
+use System\Models\Parameter;
 use System\Tests\Bootstrap\PluginTestCase;
 use System\Tests\Concerns\MigratesDatabaseOnce;
 
@@ -95,6 +96,31 @@ class RichEditorTest extends PluginTestCase
         $this->assertStringContainsString('richeditor/assets/js/froala.js', $assets['js']);
         $this->assertStringContainsString('richeditor/assets/js/richeditor.js', $assets['js']);
         $this->assertStringNotContainsString('build-plugins-min.js', $assets['js']);
+    }
+
+    public function testSourceViewGetsTheCodeEditorAssetsAndTheUsersCodeEditorPreferences(): void
+    {
+        Config::set('editor.theme', 'twilight');
+        Config::set('editor.show_minimap', false);
+        Config::set('editor.auto_closing', false);
+
+        $config = (function () {
+            return $this->getCodeEditorConfig();
+        })->call($this->makeWidget());
+
+        $this->assertStringEndsWith(
+            'modules/backend/formwidgets/codeeditor/assets/js/build/codeeditor.bundle.js?v' . Parameter::get('system::core.build', 1),
+            $config['js']
+        );
+        $this->assertStringContainsString('modules/backend/formwidgets/codeeditor/assets/css/codeeditor.css?v', $config['css']);
+        $this->assertSame('twilight', $config['options']['theme']);
+        $this->assertFalse($config['options']['showMinimap']);
+        // By the code editor's data attribute name
+        $this->assertFalse($config['options']['autoCloseTags']);
+        $this->assertArrayNotHasKey('autoClosing', $config['options']);
+
+        // The code editor's assets are only loaded when the source view is first opened
+        $this->assertStringNotContainsString('codeeditor', $this->assetsOf($this->makeWidget())['js']);
     }
 
     protected function assetsOf(RichEditor $widget): array

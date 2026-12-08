@@ -176,6 +176,7 @@
         paragraphFormat: null,
         tableStyles: null,
         tableCellStyles: null,
+        codeEditor: null,
         readOnly: false
     }
 
@@ -259,7 +260,7 @@
                 readonly: readOnly,
                 placeholder: placeholder,
                 showPlaceholder: placeholder !== '',
-                sourceEditor: 'area',
+                sourceEditor: this.options.codeEditor && window.Snowboard ? this.proxy(this.makeSourceEditor) : 'area',
                 beautifyHTML: false,
                 askBeforePasteHTML: false,
                 askBeforePasteFromWord: false,
@@ -1521,6 +1522,175 @@
         this.$el.off('dispose-control', this.proxy(this.dispose))
     }
 
+    /*
+     * Returns a source editor for Jodit that shows the source in Winter's code editor. Jodit uses its own textarea
+     * until the code editor is ready, and the code editor's assets are only loaded when the source view is first
+     * opened, as they are large.
+     */
+    RichEditor.prototype.makeSourceEditor = function(jodit) {
+        var self = this,
+            config = this.options.codeEditor,
+            $el = $('<div class="field-codeeditor richeditor-source" data-language="html"></div>'),
+            bag = $('<input type="hidden" data-value-bag>').get(0),
+            widget = null,
+            loading = false,
+            ready = false,
+            readyCallbacks = [],
+            readOnly = false,
+            // Set while the code editor is given Jodit's value, so it is not sent back to Jodit
+            receiving = false,
+            // Set while Jodit is given the code editor's value, so Jodit's copy of it is not sent back
+            sending = false
+
+        $.each(config.options, function (name, value) {
+            $el.attr('data-' + name.replace(/([A-Z])/g, '-$1').toLowerCase(), String(value))
+        })
+
+        $el.append('<div class="editor-container"></div>', bag)
+
+        function editor() {
+            return widget && widget.getEditor()
+        }
+
+        function offset(position) {
+            return editor() ? widget.getModel().getOffsetAt(position) : 0
+        }
+
+        function load() {
+            if (loading || jodit.getRealMode() !== MODE_SOURCE) {
+                return
+            }
+
+            loading = true
+            $el.appendTo(jodit.workplace.querySelector('.jodit-source'))
+
+            // A code editor field on the page may have loaded them already
+            var assets = Snowboard.hasPlugin('backend.formwidgets.codeeditor') ? {} : { js: [config.js], css: [config.css] }
+
+            Snowboard.assetLoader().load(assets).then(function () {
+                widget = Snowboard['backend.formwidgets.codeeditor']($el.get(0))
+
+                // The code editor is created when it is in view, and again each time it comes back into view
+                widget.events.on('create', function () {
+                    if (widget.getModel().getValue() !== bag.value) {
+                        receiving = true
+                        widget.setValue(bag.value)
+                        receiving = false
+                    }
+
+                    editor().updateOptions({ readOnly: readOnly })
+
+                    if (!ready) {
+                        ready = true
+                        $.each(readyCallbacks.splice(0), function (index, callback) {
+                            callback()
+                        })
+                    }
+                })
+
+                widget.events.on('input', function (value) {
+                    if (receiving) {
+                        return
+                    }
+
+                    sending = true
+                    jodit.value = value
+                    sending = false
+                })
+            })
+        }
+
+        return this.sourceEditor = {
+            get isReady() {
+                return ready
+            },
+            get isFocused() {
+                return !!editor() && editor().hasTextFocus()
+            },
+            init: function () {
+                jodit.e.on('afterSetMode', load)
+                load()
+            },
+            onReadyAlways: function (callback) {
+                ready ? callback() : readyCallbacks.push(callback)
+            },
+            getValue: function () {
+                return editor() ? widget.getValue() : bag.value
+            },
+            setValue: function (value) {
+                if (sending) {
+                    return
+                }
+
+                bag.value = value
+
+                if (editor() && widget.getValue() !== value) {
+                    receiving = true
+                    widget.setValue(value)
+                    receiving = false
+                }
+            },
+            insertRaw: function (html) {
+                editor() && widget.insert(html)
+            },
+            getSelectionStart: function () {
+                return editor() ? offset(widget.getSelection().getStartPosition()) : 0
+            },
+            getSelectionEnd: function () {
+                return editor() ? offset(widget.getSelection().getEndPosition()) : 0
+            },
+            setSelectionRange: function (start, end) {
+                if (!editor()) {
+                    return
+                }
+
+                var model = widget.getModel(),
+                    from = model.getPositionAt(start),
+                    to = model.getPositionAt(end)
+
+                editor().setSelection({
+                    startLineNumber: from.lineNumber,
+                    startColumn: from.column,
+                    endLineNumber: to.lineNumber,
+                    endColumn: to.column
+                })
+            },
+            selectAll: function () {
+                editor() && editor().setSelection(widget.getModel().getFullModelRange())
+            },
+            focus: function () {
+                editor() && widget.focus()
+            },
+            blur: function () {
+                if (this.isFocused) {
+                    document.activeElement.blur()
+                }
+            },
+            setReadOnly: function (value) {
+                readOnly = value
+                editor() && editor().updateOptions({ readOnly: value })
+            },
+            setPlaceHolder: function () {},
+            destruct: function () {
+                jodit.e.off('afterSetMode', load)
+                widget && widget.destruct()
+                $el.remove()
+                self.sourceEditor = null
+            }
+        }
+    }
+
+    /*
+     * Returns the code in the source view.
+     */
+    RichEditor.prototype.getSourceCode = function() {
+        if (this.sourceEditor && this.sourceEditor.isReady) {
+            return this.sourceEditor.getValue()
+        }
+
+        return $('.jodit-source textarea', this.$el).val()
+    }
+
     RichEditor.prototype.isCodeViewActive = function() {
         return !!this.jodit && this.jodit.getRealMode() === MODE_SOURCE
     }
@@ -1767,12 +1937,10 @@
             return
         }
 
-        if (this.isCodeViewActive()) {
-            var $source = $('.jodit-source textarea', this.$el)
+        var source = this.isCodeViewActive() ? this.getSourceCode() : null
 
-            if ($source.length) {
-                this.jodit.value = $source.val()
-            }
+        if (typeof source === 'string') {
+            this.jodit.value = source
         }
 
         this.$textarea.val(this.getContent())
@@ -1932,7 +2100,7 @@
                 return widget.isCodeViewActive()
             },
             get: function () {
-                return $('.jodit-source textarea', widget.$el).val()
+                return widget.getSourceCode()
             }
         }
 

@@ -1048,6 +1048,118 @@ describe('Rich editor form widget (Jodit)', function () {
         });
     });
 
+    describe('source view', function () {
+        var codeEditorAttribute = 'data-code-editor=\'{"js":"/codeeditor.js","css":"/codeeditor.css","options":{"theme":"twilight","showMinimap":false}}\'';
+
+        // Stands in for the code editor widget, as jsdom cannot run Monaco
+        function fakeCodeEditor(window, loads, editors) {
+            window.Snowboard.hasPlugin = function () {
+                return false;
+            };
+            window.Snowboard.assetLoader = function () {
+                return {
+                    load: function (assets) {
+                        loads.push(assets);
+                        return Promise.resolve();
+                    },
+                };
+            };
+            window.Snowboard['backend.formwidgets.codeeditor'] = function (element) {
+                var bag = element.querySelector('[data-value-bag]'),
+                    value = bag.value,
+                    handlers = {create: [], input: []},
+                    created = false,
+                    model = {
+                        getValue: function () { return value; },
+                        // Like the code editor, it reports its own changes as input
+                        setValue: function (newValue) { editor.type(newValue); },
+                        getOffsetAt: function () { return 0; },
+                        getPositionAt: function () { return {lineNumber: 1, column: 1}; },
+                    },
+                    monaco = {
+                        updateOptions: function () {},
+                        hasTextFocus: function () { return false; },
+                        setSelection: function () {},
+                    },
+                    editor = {
+                        element: element,
+                        events: {
+                            on: function (name, handler) { handlers[name].push(handler); },
+                        },
+                        getEditor: function () { return created ? monaco : null; },
+                        getModel: function () { return created ? model : null; },
+                        getValue: function () { return value; },
+                        setValue: function (newValue) { model.setValue(newValue); },
+                        destruct: function () {},
+                        type: function (newValue) {
+                            value = bag.value = newValue;
+                            handlers.input.forEach(function (handler) { handler(newValue); });
+                        },
+                    };
+
+                window.setTimeout(function () {
+                    created = true;
+                    handlers.create.forEach(function (handler) { handler(); });
+                }, 0);
+
+                editors.push(editor);
+                return editor;
+            };
+        }
+
+        function openSource(page) {
+            page.widget.editor.jodit.setMode(2);
+
+            return new Promise(function (resolve) { page.window.setTimeout(function () { resolve(page); }, 50); });
+        }
+
+        it('loads the code editor when the source view is first opened, with the user\'s code editor preferences', function (done) {
+            var loads = [], editors = [], page;
+
+            make(codeEditorAttribute, '<p>a</p>', function (window) {
+                fakeCodeEditor(window, loads, editors);
+            }).then(function (made) {
+                page = made;
+                expect(loads).toEqual([]);
+
+                return openSource(page);
+            }).then(function () {
+                var element = page.$(editors[0].element);
+
+                expect(loads).toEqual([{js: ['/codeeditor.js'], css: ['/codeeditor.css']}]);
+                expect(editors.length).toBe(1);
+                expect(element.attr('data-theme')).toBe('twilight');
+                expect(element.attr('data-show-minimap')).toBe('false');
+                expect(element.attr('data-language')).toBe('html');
+                expect(page.widget.editor.jodit.__plugins.source.sourceEditor).toBe(page.widget.sourceEditor);
+                expect(editors[0].getValue()).toBe('<p>a</p>');
+            }).then(function () { done(); }, done);
+        });
+
+        it('sends code typed in the code editor to the content, and does not send it back while it is typed', function (done) {
+            var loads = [], editors = [], page;
+
+            make(codeEditorAttribute, '<p>a</p>', function (window) {
+                fakeCodeEditor(window, loads, editors);
+            }).then(function (made) {
+                page = made;
+
+                return openSource(page);
+            }).then(function () {
+                editors[0].type('<p>a</p><p>b <em');
+
+                // Jodit's copy of unfinished code is not the code, so it must not replace what is being typed
+                expect(editors[0].getValue()).toBe('<p>a</p><p>b <em');
+                expect(page.widget.getContent()).toBe('<p>a</p><p>b </p>');
+
+                editors[0].type('<p>a</p><p>b <em>c</em></p>');
+                expect(page.widget.getContent()).toBe('<p>a</p><p>b <em>c</em></p>');
+                expect(page.widget.editor.codeView.get()).toBe('<p>a</p><p>b <em>c</em></p>');
+            }).then(function () { done(); }, done);
+        });
+
+    });
+
     describe('Froala compatibility', function () {
         it('does not fire a delayed change event on the textarea after setContent', function (done) {
             var changes = 0;

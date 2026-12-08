@@ -166,6 +166,24 @@
 }
 
 //
+// Source view in the code editor, which covers Jodit's textarea until it takes over
+//
+
+.control-richeditor .jodit-source {
+    position: relative;
+
+    > .richeditor-source {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        border: none;
+        border-radius: 0;
+    }
+}
+
+//
 // Emoticons popup
 //
 

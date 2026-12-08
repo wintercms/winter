@@ -361,6 +361,18 @@
 .jodit-dialog__box {
   z-index: 9995;
 }
+.control-richeditor .jodit-source {
+  position: relative;
+}
+.control-richeditor .jodit-source > .richeditor-source {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border: none;
+  border-radius: 0;
+}
 .richeditor-emoticons {
   display: grid;
   grid-template-columns: repeat(8, 32px);

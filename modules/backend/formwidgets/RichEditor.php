@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Request;
+use System\Models\Parameter;
 use Winter\Storm\Support\Facades\Event;
 
 /**
@@ -111,6 +112,26 @@ class RichEditor extends FormWidgetBase
         $this->vars['paragraphFormats'] = EditorSetting::getConfiguredFormats('html_paragraph_formats');
         $this->vars['tableStyles'] = EditorSetting::getConfiguredStyles('html_style_table');
         $this->vars['tableCellStyles'] = EditorSetting::getConfiguredStyles('html_style_table_cell');
+
+        $this->vars['codeEditor'] = $this->getCodeEditorConfig();
+    }
+
+    /**
+     * Returns what the source view needs to show the code editor: its assets, which are only loaded when the source
+     * view is first opened, and the user's code editor preferences, by the code editor's data attribute names.
+     */
+    protected function getCodeEditorConfig(): array
+    {
+        $build = '?v' . Parameter::get('system::core.build', 1);
+        $options = CodeEditor::getEditorPreferences();
+        $options['autoCloseTags'] = $options['autoClosing'];
+        unset($options['autoClosing']);
+
+        return [
+            'js' => $this->getAssetPath('/modules/backend/formwidgets/codeeditor/assets/js/build/codeeditor.bundle.js') . $build,
+            'css' => $this->getAssetPath('/modules/backend/formwidgets/codeeditor/assets/css/codeeditor.css') . $build,
+            'options' => $options,
+        ];
     }
 
     /**

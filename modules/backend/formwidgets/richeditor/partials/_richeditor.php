@@ -58,6 +58,7 @@
         <?php if (isset($tableCellStyles)): ?>
             data-table-cell-styles="<?= e(json_encode($tableCellStyles)) ?>"
         <?php endif ?>
+        data-code-editor="<?= e(json_encode($codeEditor)) ?>"
         data-links-handler="<?= $this->getEventHandler('onLoadPageLinksForm') ?>"
         data-upload-handler="<?= $this->getEventHandler('onUpload') ?>"
         data-control="richeditor"

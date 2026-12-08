@@ -62,7 +62,7 @@ Base.call(this)
 this.init()}
 RichEditor.prototype=Object.create(BaseProto)
 RichEditor.prototype.constructor=RichEditor
-RichEditor.DEFAULTS={linksHandler:null,uploadHandler:null,stylesheet:null,fullpage:false,editorLang:'en',useMediaManager:false,toolbarButtons:null,allowEmptyTags:null,allowTags:null,allowAttributes:null,noWrapTags:null,removeTags:null,lineBreakerTags:null,imageStyles:null,linkStyles:null,paragraphStyles:null,paragraphFormat:null,tableStyles:null,tableCellStyles:null,readOnly:false}
+RichEditor.DEFAULTS={linksHandler:null,uploadHandler:null,stylesheet:null,fullpage:false,editorLang:'en',useMediaManager:false,toolbarButtons:null,allowEmptyTags:null,allowTags:null,allowAttributes:null,noWrapTags:null,removeTags:null,lineBreakerTags:null,imageStyles:null,linkStyles:null,paragraphStyles:null,paragraphFormat:null,tableStyles:null,tableCellStyles:null,codeEditor:null,readOnly:false}
 RichEditor.prototype.init=function(){this.$el.one('dispose-control',this.proxy(this.dispose))
 if(!this.$textarea.attr('id')){this.$textarea.attr('id','element-'+Math.random().toString(36).substring(7))}this.initJodit()}
 RichEditor.prototype.initJodit=function(){this.cleanRules=this.makeCleanRules()
@@ -86,8 +86,8 @@ this.editor.startPlugins()
 this.editor.events.trigger('initialized')
 this.$textarea.trigger('init.oc.richeditor',[this])
 if(window.Snowboard){Snowboard.globalEvent("formwidgets.richeditor.init",this)}}
-RichEditor.prototype.makeJoditOptions=function(){var readOnly=!!this.options.readOnly,placeholder=this.$textarea.attr('placeholder')||'',controls=this.makeControls(),options={language:this.options.editorLang||'en',buttons:Jodit.atom(this.makeButtons(controls)),controls:controls,toolbarAdaptive:false,triggerChangeEvent:false,toolbarSticky:false,statusbar:false,allowResizeX:false,allowResizeY:false,readonly:readOnly,placeholder:placeholder,showPlaceholder:placeholder!=='',sourceEditor:'area',beautifyHTML:false,askBeforePasteHTML:false,askBeforePasteFromWord:false,defaultActionOnPaste:'insert_as_html',cleanHTML:{removeEmptyElements:false,replaceOldTags:false,denyTags:false,sandboxIframesInContent:false},addNewLineTagsTriggers:Jodit.atom(this.splitList(this.options.lineBreakerTags,DEFAULT_LINE_BREAKER_TAGS)),wrapNodes:{exclude:new Set(['br','hr'].concat(this.splitList(this.options.noWrapTags,DEFAULT_NO_WRAP_TAGS)))},popup:{cells:Jodit.atom(Jodit.defaultOptions.popup.cells.concat([this.tableStyleControl('tableStyle',trans('table_style','Table Style'),'icon-paint-brush',
-this.options.tableStyles||DEFAULT_TABLE_STYLES,this.proxy(this.selectedTables)),this.tableStyleControl('tableCellStyle',trans('cell_style','Cell Style'),'icon-magic',this.options.tableCellStyles||DEFAULT_TABLE_CELL_STYLES,this.proxy(this.selectedCells))]))},enableDragAndDropFileToEditor:!readOnly,uploader:this.makeUploaderOptions(),image:{availableClasses:Jodit.atom(this.styleList(this.options.imageStyles,{'oc-img-rounded':'Rounded','oc-img-bordered':'Bordered'}))},link:{modeClassName:'select',selectMultipleClassName:false,selectOptionsClassName:Jodit.atom($.map(this.options.linkStyles||{'oc-link-green':'Green','oc-link-strong':'Thick'},function(text,value){return{value:value,text:text}}))}}
+RichEditor.prototype.makeJoditOptions=function(){var readOnly=!!this.options.readOnly,placeholder=this.$textarea.attr('placeholder')||'',controls=this.makeControls(),options={language:this.options.editorLang||'en',buttons:Jodit.atom(this.makeButtons(controls)),controls:controls,toolbarAdaptive:false,triggerChangeEvent:false,toolbarSticky:false,statusbar:false,allowResizeX:false,allowResizeY:false,readonly:readOnly,placeholder:placeholder,showPlaceholder:placeholder!=='',sourceEditor:this.options.codeEditor&&window.Snowboard?this.proxy(this.makeSourceEditor):'area',beautifyHTML:false,askBeforePasteHTML:false,askBeforePasteFromWord:false,defaultActionOnPaste:'insert_as_html',cleanHTML:{removeEmptyElements:false,replaceOldTags:false,denyTags:false,sandboxIframesInContent:false},addNewLineTagsTriggers:Jodit.atom(this.splitList(this.options.lineBreakerTags,DEFAULT_LINE_BREAKER_TAGS)),wrapNodes:{exclude:new Set(['br','hr'].concat(this.splitList(this.options.noWrapTags,DEFAULT_NO_WRAP_TAGS)))
+},popup:{cells:Jodit.atom(Jodit.defaultOptions.popup.cells.concat([this.tableStyleControl('tableStyle',trans('table_style','Table Style'),'icon-paint-brush',this.options.tableStyles||DEFAULT_TABLE_STYLES,this.proxy(this.selectedTables)),this.tableStyleControl('tableCellStyle',trans('cell_style','Cell Style'),'icon-magic',this.options.tableCellStyles||DEFAULT_TABLE_CELL_STYLES,this.proxy(this.selectedCells))]))},enableDragAndDropFileToEditor:!readOnly,uploader:this.makeUploaderOptions(),image:{availableClasses:Jodit.atom(this.styleList(this.options.imageStyles,{'oc-img-rounded':'Rounded','oc-img-bordered':'Bordered'}))},link:{modeClassName:'select',selectMultipleClassName:false,selectOptionsClassName:Jodit.atom($.map(this.options.linkStyles||{'oc-link-green':'Green','oc-link-strong':'Thick'},function(text,value){return{value:value,text:text}}))}}
 options.height=this.$el.hasClass('stretch')?'100%':$('.height-indicator',this.$el).height()||200
 if(this.$el.css('direction')==='rtl'){options.direction='rtl'}if(this.options.fullpage){options.iframe=true
 options.editHTMLDocumentMode=true
@@ -310,6 +310,31 @@ RichEditor.prototype.unregisterHandlers=function(){this.$el.off('focusin',this.p
 $(this.jodit.container).off('change',this.proxy(this.onEditorChange))
 this.$form.off('oc.beforeRequest',this.proxy(this.onFormBeforeRequest))
 this.$el.off('dispose-control',this.proxy(this.dispose))}
+RichEditor.prototype.makeSourceEditor=function(jodit){var self=this,config=this.options.codeEditor,$el=$('<div class="field-codeeditor richeditor-source" data-language="html"></div>'),bag=$('<input type="hidden" data-value-bag>').get(0),widget=null,loading=false,ready=false,readyCallbacks=[],readOnly=false,receiving=false,sending=false
+$.each(config.options,function(name,value){$el.attr('data-'+name.replace(/([A-Z])/g,'-$1').toLowerCase(),String(value))})
+$el.append('<div class="editor-container"></div>',bag)
+function editor(){return widget&&widget.getEditor()}function offset(position){return editor()?widget.getModel().getOffsetAt(position):0}function load(){if(loading||jodit.getRealMode()!==MODE_SOURCE){return}loading=true
+$el.appendTo(jodit.workplace.querySelector('.jodit-source'))
+var assets=Snowboard.hasPlugin('backend.formwidgets.codeeditor')?{}:{js:[config.js],css:[config.css]}
+Snowboard.assetLoader().load(assets).then(function(){widget=Snowboard['backend.formwidgets.codeeditor']($el.get(0))
+widget.events.on('create',function(){if(widget.getModel().getValue()!==bag.value){receiving=true
+widget.setValue(bag.value)
+receiving=false}editor().updateOptions({readOnly:readOnly})
+if(!ready){ready=true
+$.each(readyCallbacks.splice(0),function(index,callback){callback()})}})
+widget.events.on('input',function(value){if(receiving){return}sending=true
+jodit.value=value
+sending=false})})}return this.sourceEditor={get isReady(){return ready},get isFocused(){return!!editor()&&editor().hasTextFocus()},init:function(){jodit.e.on('afterSetMode',load)
+load()},onReadyAlways:function(callback){ready?callback():readyCallbacks.push(callback)},getValue:function(){return editor()?widget.getValue():bag.value},setValue:function(value){if(sending){return}bag.value=value
+if(editor()&&widget.getValue()!==value){receiving=true
+widget.setValue(value)
+receiving=false}},insertRaw:function(html){editor()&&widget.insert(html)},getSelectionStart:function(){return editor()?offset(widget.getSelection().getStartPosition()):0},getSelectionEnd:function(){return editor()?offset(widget.getSelection().getEndPosition()):0},setSelectionRange:function(start,end){if(!editor()){return}var model=widget.getModel(),from=model.getPositionAt(start),to=model.getPositionAt(end)
+editor().setSelection({startLineNumber:from.lineNumber,startColumn:from.column,endLineNumber:to.lineNumber,endColumn:to.column})},selectAll:function(){editor()&&editor().setSelection(widget.getModel().getFullModelRange())},focus:function(){editor()&&widget.focus()},blur:function(){if(this.isFocused){document.activeElement.blur()}},setReadOnly:function(value){readOnly=value
+editor()&&editor().updateOptions({readOnly:value})},setPlaceHolder:function(){},destruct:function(){jodit.e.off('afterSetMode',load)
+widget&&widget.destruct()
+$el.remove()
+self.sourceEditor=null}}}
+RichEditor.prototype.getSourceCode=function(){if(this.sourceEditor&&this.sourceEditor.isReady){return this.sourceEditor.getValue()}return $('.jodit-source textarea',this.$el).val()}
 RichEditor.prototype.isCodeViewActive=function(){return!!this.jodit&&this.jodit.getRealMode()===MODE_SOURCE}
 RichEditor.prototype.getElement=function(){return this.$el}
 RichEditor.prototype.getEditor=function(){return this.editor}
@@ -369,8 +394,8 @@ RichEditor.prototype.onFigureKeydown=function(keyEv){this.$textarea.trigger('fig
 if(!keyEv.isDefaultPrevented()&&$(keyEv.target).attr('data-ui-block')!==undefined){this.onUiBlockKeydown(keyEv,keyEv.target)}}
 RichEditor.prototype.onFocusIn=function(ev){var $modal=$('.modal.in').last()
 if($modal.length&&!$modal.has(this.$el).length){ev.stopPropagation()}}
-RichEditor.prototype.onFormBeforeRequest=function(ev){if(!this.jodit){return}if(this.isCodeViewActive()){var $source=$('.jodit-source textarea',this.$el)
-if($source.length){this.jodit.value=$source.val()}}this.$textarea.val(this.getContent())}
+RichEditor.prototype.onFormBeforeRequest=function(ev){if(!this.jodit){return}var source=this.isCodeViewActive()?this.getSourceCode():null
+if(typeof source==='string'){this.jodit.value=source}this.$textarea.val(this.getContent())}
 var FroalaStyleEditor=function(widget){var self=this
 this.widget=widget
 this.jodit=null
@@ -392,7 +417,7 @@ this.selection={save:function(){widget.saveSelection()},restore:function(){widge
 if(self.jodit.s.sel){self.jodit.s.sel.removeAllRanges()}},setAtStart:function(element){self.jodit.s.setCursorIn(element,true)},setAtEnd:function(element){self.jodit.s.setCursorIn(element,false)},setAfter:function(element){self.jodit.s.setCursorAfter(element)}}
 this.undo={saveStep:function(){self.jodit.synchronizeValues()}}
 this.edit={on:function(){self.jodit.setReadOnly(false)},off:function(){self.jodit.setReadOnly(true)},isDisabled:function(){return self.jodit.getReadOnly()}}
-this.codeView={isActive:function(){return widget.isCodeViewActive()},get:function(){return $('.jodit-source textarea',widget.$el).val()}}
+this.codeView={isActive:function(){return widget.isCodeViewActive()},get:function(){return widget.getSourceCode()}}
 this.figures={insert:function($node){widget.insertUiBlock($node)},insertVideo:function(url,title){widget.insertVideo(url,title)},insertAudio:function(url,title){widget.insertAudio(url,title)}}
 this.language={translate:function(text){return self.jodit?self.jodit.i18n(text):text}}
 this.commands={exec:function(name,args){if(FE.COMMANDS[name]){widget.runCommand(name,FE.COMMANDS[name],args||[])}}}
