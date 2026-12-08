@@ -611,9 +611,9 @@ describe('Rich editor form widget (Jodit)', function () {
         });
 
         it('unwraps tags that are not allowed and drops attributes that are not allowed', function (done) {
-            run(done, 'data-allow-tags="p, b" data-allow-attributes="class, data-.*"',
-                '<p class="x" title="t" data-id="1"><b>a</b><marquee>b</marquee></p>', null, function (page) {
-                    expect(page.widget.getContent()).toBe('<p class="x" data-id="1"><b>a</b>b</p>');
+            run(done, 'data-allow-tags="p, u" data-allow-attributes="class, data-.*"',
+                '<p class="x" title="t" data-id="1"><u>a</u><marquee>b</marquee></p>', null, function (page) {
+                    expect(page.widget.getContent()).toBe('<p class="x" data-id="1"><u>a</u>b</p>');
                 });
         });
 
@@ -651,10 +651,13 @@ describe('Rich editor form widget (Jodit)', function () {
             });
         });
 
-        it('keeps Font Awesome icons and old b and i tags', function (done) {
-            run(done, '', '<p><i class="icon-star"></i> <b>bold</b></p>', null, function (page) {
-                expect(page.widget.getContent()).toBe('<p><i class="icon-star"></i> <b>bold</b></p>');
-            });
+        it('replaces b and i tags without attributes with strong and em, and keeps icons, as Froala did', function (done) {
+            run(done, '', '<p><i class="icon-star"></i> <i>plain</i> <i class="x">classed</i> <b>bold</b> <b class="y">cb</b></p>',
+                null, function (page) {
+                    expect(page.widget.getContent()).toBe(
+                        '<p><i class="icon-star"></i> <em>plain</em> <i class="x">classed</i> <strong>bold</strong> <b class="y">cb</b></p>'
+                    );
+                });
         });
 
         it('sanitizes pasted HTML after paste.beforeCleanup listeners run', function (done) {
@@ -765,12 +768,12 @@ describe('Rich editor form widget (Jodit)', function () {
                     trapped++;
                 });
 
-                page.widget.insertHtml('<b>x</b>');
+                page.widget.insertHtml('<u>x</u>');
                 $('#popup-field').get(0).focus();
                 page.widget.jodit.editor.focus();
 
                 expect(trapped).toBe(1);
-                expect(page.widget.getContent()).toContain('<b>x</b>');
+                expect(page.widget.getContent()).toContain('<u>x</u>');
             });
         });
 

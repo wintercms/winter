@@ -906,9 +906,30 @@
             self.cleanAttributes(element)
         })
 
+        this.replaceOldTags(template.content)
         this.removeEmptyElements(template.content)
 
         return template.innerHTML
+    }
+
+    /*
+     * Replaces b and i tags that have no attributes with strong and em, as Froala did. Tags with attributes, such
+     * as icons, are kept.
+     */
+    RichEditor.prototype.replaceOldTags = function(root) {
+        $.each($.makeArray(root.querySelectorAll('b, i')), function (index, element) {
+            if (element.attributes.length) {
+                return
+            }
+
+            var replacement = document.createElement(element.tagName.toLowerCase() === 'b' ? 'strong' : 'em')
+
+            while (element.firstChild) {
+                replacement.appendChild(element.firstChild)
+            }
+
+            element.parentNode.replaceChild(replacement, element)
+        })
     }
 
     /*
