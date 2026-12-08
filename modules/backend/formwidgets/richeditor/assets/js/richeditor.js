@@ -269,8 +269,11 @@
                     removeEmptyElements: false,
                     replaceOldTags: false,
                     denyTags: false,
+                    convertUnsafeEmbeds: false,
                     // Jodit's sandbox attribute blanks embedded videos and maps on the site, which Froala did not
-                    sandboxIframesInContent: false
+                    sandboxIframesInContent: false,
+                    fillEmptyParagraph: false,
+                    collapseEmptyValueToEmptyString: true
                 },
                 addNewLineTagsTriggers: Jodit.atom(this.splitList(this.options.lineBreakerTags, DEFAULT_LINE_BREAKER_TAGS)),
                 wrapNodes: {

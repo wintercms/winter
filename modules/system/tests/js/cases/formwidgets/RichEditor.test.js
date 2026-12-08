@@ -668,6 +668,35 @@ describe('Rich editor form widget (Jodit)', function () {
             });
         });
 
+        it('saves embeds, objects and iframes from any site unchanged', function (done) {
+            var html = '<p>x<embed src="https://example.com/a.swf" type="application/x-shockwave-flash" width="300"></p>'
+                + '<p><object data="https://example.com/b.pdf" type="application/pdf" width="400">'
+                + '<param name="foo" value="bar"></object></p>'
+                + '<p><iframe src="/t/sales/views/Sales/Overview?:embed=y" width="400" height="300"></iframe></p>';
+
+            make('', html, null).then(function (page) {
+                return new Promise(function (resolve) { page.window.setTimeout(resolve, 600); }).then(function () {
+                    return page;
+                });
+            }).then(function (page) {
+                expect(page.widget.getContent()).toBe(html);
+                page.$('form').trigger('oc.beforeRequest');
+                expect(page.$('#content').val()).toBe(html);
+            }).then(function () { done(); }, done);
+        });
+
+        it('saves an empty editor as an empty string', function (done) {
+            make('', '', null).then(function (page) {
+                return new Promise(function (resolve) { page.window.setTimeout(resolve, 600); }).then(function () {
+                    return page;
+                });
+            }).then(function (page) {
+                expect(page.widget.getContent()).toBe('');
+                page.$('form').trigger('oc.beforeRequest');
+                expect(page.$('#content').val()).toBe('');
+            }).then(function () { done(); }, done);
+        });
+
         it('replaces b and i tags without attributes with strong and em, and keeps icons, as Froala did', function (done) {
             run(done, '', '<p><i class="icon-star"></i> <i>plain</i> <i class="x">classed</i> <b>bold</b> <b class="y">cb</b></p>',
                 null, function (page) {
