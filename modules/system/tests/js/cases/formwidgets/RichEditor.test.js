@@ -32,7 +32,7 @@ describe('Rich editor form widget (Jodit)', function () {
                 'modules/backend/assets/js/winter.lang.js',
                 'modules/system/assets/js/lang/lang.en.js',
                 'modules/system/assets/js/lang/lang.de.js',
-                'modules/backend/formwidgets/richeditor/assets/vendor/jodit/jodit.min.js',
+                'modules/backend/formwidgets/richeditor/assets/js/build-min.js',
                 'modules/backend/formwidgets/richeditor/assets/js/froala.js',
                 'modules/backend/formwidgets/richeditor/assets/js/richeditor.js',
             ])

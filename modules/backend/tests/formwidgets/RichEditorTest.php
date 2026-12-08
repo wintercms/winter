@@ -6,6 +6,7 @@ use Backend\Classes\Controller;
 use Backend\Classes\FormField;
 use Backend\FormWidgets\RichEditor;
 use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Config;
 use System\Tests\Bootstrap\PluginTestCase;
 use System\Tests\Concerns\MigratesDatabaseOnce;
 
@@ -15,16 +16,26 @@ class RichEditorTest extends PluginTestCase
 
     public function testEditorAssetsExist(): void
     {
+        $assets = base_path('modules/backend/formwidgets/richeditor/assets/');
+
         foreach ([
-            'vendor/jodit/jodit.min.js',
-            'vendor/jodit/jodit.min.css',
-            'vendor/jodit/LICENSE.txt',
+            'js/build-min.js',
+            'js/build-plugins-min.js',
             'js/froala.js',
             'js/richeditor.js',
+            'vendor/jodit/jodit.min.css',
+            'vendor/jodit/LICENSE.txt',
             'css/richeditor.css',
         ] as $path) {
-            $this->assertFileExists(base_path('modules/backend/formwidgets/richeditor/assets/' . $path));
+            $this->assertFileExists($assets . $path);
         }
+
+        // Plugins written for Froala load these files by path, so they hold the editor and its styles
+        $this->assertStringContainsString('Version: v4.21.2', file_get_contents($assets . 'js/build-min.js'));
+        $this->assertStringContainsString(
+            trim(file_get_contents($assets . 'vendor/jodit/jodit.min.css')),
+            file_get_contents($assets . 'css/richeditor.css')
+        );
     }
 
     public function testEditorLanguageFollowsTheBackendLocale(): void
@@ -62,17 +73,28 @@ class RichEditorTest extends PluginTestCase
         App::setLocale('en');
     }
 
-    public function testLoadsTheJoditEditorAssets(): void
+    public function testLoadsTheEditorFromThePathsFroalaUsed(): void
     {
         $assets = $this->assetsOf($this->makeWidget());
 
-        $this->assertStringContainsString('richeditor/assets/vendor/jodit/jodit.min.js', $assets['js']);
+        $this->assertStringContainsString('richeditor/assets/js/build-min.js', $assets['js']);
+        $this->assertStringContainsString('richeditor/assets/js/build-plugins-min.js', $assets['js']);
+        $this->assertStringNotContainsString('richeditor/assets/js/richeditor.js', $assets['js']);
+        $this->assertStringContainsString('richeditor/assets/css/richeditor.css', $assets['css']);
+        $this->assertStringNotContainsString('vendor/jodit', $assets['css']);
+        $this->assertStringNotContainsString('vendor/froala', $assets['js']);
+    }
+
+    public function testLoadsTheWidgetScriptsSeparatelyWhenBackendAssetsAreDecompiled(): void
+    {
+        Config::set('develop.decompileBackendAssets', true);
+
+        $assets = $this->assetsOf($this->makeWidget());
+
+        $this->assertStringContainsString('richeditor/assets/js/build-min.js', $assets['js']);
         $this->assertStringContainsString('richeditor/assets/js/froala.js', $assets['js']);
         $this->assertStringContainsString('richeditor/assets/js/richeditor.js', $assets['js']);
-        $this->assertStringContainsString('richeditor/assets/vendor/jodit/jodit.min.css', $assets['css']);
-        $this->assertStringContainsString('richeditor/assets/css/richeditor.css', $assets['css']);
-        $this->assertStringNotContainsString('build-min.js', $assets['js']);
-        $this->assertStringNotContainsString('vendor/froala', $assets['js']);
+        $this->assertStringNotContainsString('build-plugins-min.js', $assets['js']);
     }
 
     protected function assetsOf(RichEditor $widget): array

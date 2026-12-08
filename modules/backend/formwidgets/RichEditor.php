@@ -3,9 +3,11 @@
 namespace Backend\FormWidgets;
 
 use Backend\Classes\FormWidgetBase;
+use Backend\Facades\Backend;
 use Backend\Facades\BackendAuth;
 use Backend\Models\EditorSetting;
 use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Request;
 use Winter\Storm\Support\Facades\Event;
@@ -139,11 +141,17 @@ class RichEditor extends FormWidgetBase
      */
     protected function loadAssets()
     {
-        $this->addCss('vendor/jodit/jodit.min.css', 'core');
+        // As with Froala, build-min.js is the editor and build-plugins-min.js is Winter's code for it
         $this->addCss('css/richeditor.css', 'core');
-        $this->addJs('vendor/jodit/jodit.min.js', 'core');
-        $this->addJs('js/froala.js', 'core');
-        $this->addJs('js/richeditor.js', 'core');
+        $this->addJs('js/build-min.js', 'core');
+
+        if (Config::get('develop.decompileBackendAssets', false)) {
+            foreach (Backend::decompileAsset($this->getAssetPath('js/build-plugins.js')) as $script) {
+                $this->addJs($script, 'core');
+            }
+        } else {
+            $this->addJs('js/build-plugins-min.js', 'core');
+        }
     }
 
     /**
