@@ -314,11 +314,60 @@ describe('Rich editor form widget (Jodit)', function () {
             });
         });
 
-        it('adds Media Manager browse buttons when the user may use it', function (done) {
-            run(done, 'data-use-media-manager="true" data-toolbar-buttons="insertImage,insertAudio"', '', null,
+        it('adds a Browse tab to the image, file and video popups when the user may use the Media Manager', function (done) {
+            run(done, 'data-use-media-manager="true" data-toolbar-buttons="insertImage,insertFile,insertVideo,insertAudio"', '', null,
                 function (page) {
-                    expect(page.widget.editor.jodit.o.buttons).toEqual(['image', 'mmImage', 'mmAudio']);
+                    var jodit = page.widget.editor.jodit,
+                        tabs = function (name) {
+                            return page.$(jodit.o.controls[name].popup(jodit, null, function () {}))
+                                .find('.jodit-tabs__buttons > *').map(function () {
+                                    return page.$(this).text().trim();
+                                }).get();
+                        };
+
+                    // As in Froala, Browse is a tab of these popups rather than a toolbar button of its own
+                    expect(jodit.o.buttons).toEqual(['image', 'file', 'video', 'mmAudio']);
+                    expect(tabs('image')).toEqual(['Upload', 'URL', 'Browse']);
+                    expect(tabs('file')).toEqual(['Upload', 'URL', 'Browse']);
+                    expect(tabs('video')).toEqual(['Link', 'Code', 'Browse']);
                 });
+        });
+
+        it('has no Browse tab when the user may not use the Media Manager', function (done) {
+            run(done, 'data-toolbar-buttons="insertImage"', '', null, function (page) {
+                var jodit = page.widget.editor.jodit,
+                    $popup = page.$(jodit.o.controls.image.popup(jodit, null, function () {}));
+
+                expect($popup.find('.jodit-tabs__buttons > *').map(function () {
+                    return page.$(this).text().trim();
+                }).get()).toEqual(['Upload', 'URL']);
+            });
+        });
+
+        it('closes the popup and inserts the image chosen in the Media Manager from the Browse tab', function (done) {
+            run(done, 'data-use-media-manager="true"', '<p>ab</p>', null, function (page) {
+                var jodit = page.widget.editor.jodit,
+                    closed = false,
+                    mediaManager = null;
+
+                page.$.wn.mediaManager = {
+                    popup: function (options) {
+                        mediaManager = options;
+                    }
+                };
+                jodit.s.setCursorIn(jodit.editor.querySelector('p'), false);
+                jodit.s.sel.collapse(jodit.editor.querySelector('p').firstChild, 1);
+
+                page.$(jodit.o.controls.image.popup(jodit, null, function () {
+                    closed = true;
+                })).find('.jodit-tabs__buttons > *').last().trigger('click');
+
+                expect(closed).toBe(true);
+                mediaManager.onInsert.call({ hide: function () {} }, [
+                    { documentType: 'image', publicUrl: '/storage/app/media/a.png', title: 'a.png' }
+                ]);
+                expect(page.widget.getContent()).toBe('<p>a<img src="/storage/app/media/a.png">b</p>');
+            });
         });
 
         it('starts read-only when the field is read-only', function (done) {
@@ -1008,10 +1057,9 @@ describe('Rich editor form widget (Jodit)', function () {
             run(done, '', '<p>a</p>', null, function (page) {
                 var jodit = page.widget.editor.jodit;
                 jodit.s.setCursorIn(jodit.editor.querySelector('p'), false);
-                jodit.prompt = function (label, title, callback) {
-                    callback('https://www.youtube.com/watch?v=x');
-                };
-                jodit.o.controls.video.exec(jodit);
+                var $popup = page.$(jodit.o.controls.video.popup(jodit, null, function () {}));
+                $popup.find('input[name=url]').val('https://www.youtube.com/watch?v=x');
+                $popup.find('.jodit-ui-button_variant_primary')[0].click();
 
                 expect(page.widget.getContent()).toBe(
                     '<p>a</p><figure data-video="https://www.youtube.com/watch?v=x" data-label="watch?v=x">&nbsp;</figure>'

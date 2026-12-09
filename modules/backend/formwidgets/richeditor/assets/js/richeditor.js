@@ -243,7 +243,8 @@
     }
 
     RichEditor.prototype.makeJoditOptions = function() {
-        var readOnly = !!this.options.readOnly,
+        var self = this,
+            readOnly = !!this.options.readOnly,
             placeholder = this.$textarea.attr('placeholder') || '',
             controls = this.makeControls(),
             options = {
@@ -289,6 +290,13 @@
                 },
                 enableDragAndDropFileToEditor: !readOnly,
                 uploader: this.makeUploaderOptions(),
+                video: {
+                    // Like Froala, a video URL becomes a video block, rather than Jodit's YouTube and Vimeo frames
+                    parseUrlToVideoEmbed: function (url) {
+                        self.insertVideo(url, url.substring(url.lastIndexOf('/') + 1))
+                        return ''
+                    }
+                },
                 image: {
                     availableClasses: Jodit.atom(this.styleList(this.options.imageStyles, {
                         'oc-img-rounded': 'Rounded',
@@ -372,21 +380,6 @@
             if (name === 'insertLink') {
                 buttons.push('pageLinks')
             }
-
-            if (useMediaManager) {
-                if (name === 'insertImage') {
-                    buttons.push('mmImage')
-                }
-                else if (name === 'insertFile') {
-                    buttons.push('mmFile')
-                }
-                else if (name === 'insertVideo') {
-                    buttons.push('mmVideo')
-                }
-                else {
-                    // No Media Manager button for this one
-                }
-            }
         })
 
         return buttons
@@ -468,16 +461,15 @@
                         self.openPageLinks()
                     }
                 },
-                mmImage: this.mediaControl('mmImage', 'icon-folder', trans('browse', 'Browse'), this.browseImages),
-                mmFile: this.mediaControl('mmFile', 'icon-folder', trans('browse', 'Browse'), this.browseFiles),
-                mmVideo: this.mediaControl('mmVideo', 'icon-folder', trans('browse', 'Browse'), this.browseVideos),
+                image: this.browsePopupControl('image', this.browseImages),
+                file: this.browsePopupControl('file', this.browseFiles),
+                // Without Jodit's Upload tab, which Froala's video popup did not have
+                video: $.extend(this.browsePopupControl('video', this.browseVideos, true), {
+                    icon: this.defineIcon('video', 'icon-video-camera'),
+                    tooltip: trans('insert_video', 'Insert Video')
+                }),
                 mmAudio: this.mediaControl('mmAudio', 'icon-volume-up', trans('insert_audio', 'Insert Audio'), this.browseAudio),
-                audio: this.mediaControl('audio', 'icon-volume-up', trans('insert_audio', 'Insert Audio'), this.promptAudio),
-                // Like Froala, a video URL becomes a video block, rather than Jodit's YouTube and Vimeo frames, and the
-                // atom replaces Jodit's video popup rather than merging with it
-                video: Jodit.atom(
-                    this.mediaControl('video', 'icon-video-camera', trans('insert_video', 'Insert Video'), this.promptVideo)
-                )
+                audio: this.mediaControl('audio', 'icon-volume-up', trans('insert_audio', 'Insert Audio'), this.promptAudio)
             }
 
         $.each(FE.COMMANDS, function (name, command) {
@@ -488,6 +480,59 @@
         })
 
         return controls
+    }
+
+    /*
+     * Returns Jodit's popup for the image, file or video button with a Browse tab added for the Media Manager, as
+     * Froala's popups had, when the user may use it.
+     */
+    RichEditor.prototype.browsePopupControl = function(name, browse, withoutUpload) {
+        var self = this,
+            popup = Jodit.defaultOptions.controls[name].popup
+
+        return {
+            popup: function (jodit, current, close) {
+                var uploader = jodit.o.uploader,
+                    showUploadTab = uploader.showTabInFileSelector
+
+                if (withoutUpload) {
+                    uploader.showTabInFileSelector = false
+                }
+
+                try {
+                    var box = popup.apply(this, arguments)
+                }
+                finally {
+                    uploader.showTabInFileSelector = showUploadTab
+                }
+
+                if (self.options.useMediaManager) {
+                    self.addBrowseTab(jodit, box, function () {
+                        close()
+                        browse.call(self)
+                    })
+                }
+
+                return box
+            }
+        }
+    }
+
+    RichEditor.prototype.addBrowseTab = function(jodit, box, onClick) {
+        var $buttons = $(box).find('.jodit-tabs__buttons').first(),
+            button = new Jodit.modules.UIButton(jodit, {
+                icon: { name: 'folder' },
+                text: trans('browse', 'Browse')
+            }),
+            count = $buttons.children().length + 1
+
+        button.state.role = 'tab'
+        button.onAction(onClick)
+
+        $buttons.append(button.container).children().each(function () {
+            this.className = this.className.replace(/jodit-tabs__button_columns_\d+/, '')
+            this.classList.add('jodit-tabs__button', 'jodit-tabs__button_columns_' + count)
+        })
     }
 
     RichEditor.prototype.mediaControl = function(name, iconClass, tooltip, handler) {
@@ -1429,18 +1474,6 @@
         this.jodit.prompt('URL', trans('insert_audio', 'Insert Audio'), function (url) {
             if (url) {
                 self.insertAudio(url, url.substring(url.lastIndexOf('/') + 1))
-            }
-        })
-    }
-
-    RichEditor.prototype.promptVideo = function() {
-        var self = this
-
-        this.saveSelection()
-
-        this.jodit.prompt('URL', trans('insert_video', 'Insert Video'), function (url) {
-            if (url) {
-                self.insertVideo(url, url.substring(url.lastIndexOf('/') + 1))
             }
         })
     }
