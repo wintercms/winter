@@ -735,7 +735,12 @@ class Controller
                  * Execute the handler
                  */
                 if (!$result = $this->runAjaxHandler($handler)) {
-                    throw new SystemException(Lang::get('cms::lang.ajax_handler.not_found', ['name'=>$handler]));
+                    throw new SystemException(
+                        Config::get('app.debug', false)
+                            ? Lang::get('cms::lang.ajax_handler.not_found', ['name' => $handler])
+                            : ' ',
+                        404
+                    );
                 }
 
                 /*
