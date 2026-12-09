@@ -248,10 +248,10 @@ describe('Rich editor form widget (Jodit)', function () {
             });
         });
 
-        it('accepts the names of Jodit\'s own buttons, and warns about names neither editor has', function (done) {
+        it('accepts the names of Jodit\'s own buttons, skips empty names and warns about names neither editor has', function (done) {
             var warnings = [];
 
-            run(done, 'data-toolbar-buttons="find,copyformat,lineHeight,bold,nonsense"', '', function (window) {
+            run(done, 'data-toolbar-buttons="find,copyformat,,lineHeight,bold,nonsense"', '', function (window) {
                 window.console.warn = function (message) {
                     warnings.push(message);
                 };

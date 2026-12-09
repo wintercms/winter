@@ -96,7 +96,7 @@ var doctype=new DOMParser().parseFromString(this.$textarea.val(),'text/html').do
 if(doctype){options.iframeDoctype=this.doctypeHtml(doctype)}}return options}
 RichEditor.prototype.makeButtons=function(controls){var names=this.options.toolbarButtons?String(this.options.toolbarButtons).split(','):$.wn.richEditorButtons,useMediaManager=!!this.options.useMediaManager,buttons=[],seen=[]
 $.each(names,function(index,name){name=$.trim(name)
-if(name!=='|'&&name!=='-'&&seen.indexOf(name)!==-1){return}seen.push(name)
+if(name===''){return}if(name!=='|'&&name!=='-'&&seen.indexOf(name)!==-1){return}seen.push(name)
 if(name==='insertAudio'){buttons.push(useMediaManager?'mmAudio':'audio')
 return}if(FE.COMMANDS[name]&&controls[name]){buttons.push(name)
 return}if(!BUTTONS.hasOwnProperty(name)&&(controls[name]||Jodit.defaultOptions.controls[name])){buttons.push(name)

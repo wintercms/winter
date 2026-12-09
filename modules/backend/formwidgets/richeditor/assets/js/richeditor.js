@@ -358,6 +358,11 @@
         $.each(names, function (index, name) {
             name = $.trim(name)
 
+            // Froala skipped an empty name, such as one left by a doubled comma
+            if (name === '') {
+                return
+            }
+
             // Like Froala, show a button once when the list names it again, as the full preset does
             if (name !== '|' && name !== '-' && seen.indexOf(name) !== -1) {
                 return
