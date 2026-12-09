@@ -281,7 +281,8 @@
                     exclude: new Set(['br', 'hr'].concat(this.splitList(this.options.noWrapTags, DEFAULT_NO_WRAP_TAGS)))
                 },
                 popup: {
-                    cells: Jodit.atom(Jodit.defaultOptions.popup.cells.concat([
+                    img: Jodit.atom(this.listControls(Jodit.defaultOptions.popup.img)),
+                    cells: Jodit.atom(this.listControls(Jodit.defaultOptions.popup.cells).concat([
                         this.tableStyleControl('tableStyle', trans('table_style', 'Table Style'), 'icon-paint-brush',
                             this.options.tableStyles || DEFAULT_TABLE_STYLES, this.proxy(this.selectedTables)),
                         this.tableStyleControl('tableCellStyle', trans('cell_style', 'Cell Style'), 'icon-magic',
@@ -387,6 +388,7 @@
 
     RichEditor.prototype.makeControls = function() {
         var self = this,
+            defaults = Jodit.defaultOptions.controls,
             controls = {
                 paragraph: {
                     list: Jodit.atom(this.paragraphFormats())
@@ -400,15 +402,11 @@
                         'oc-text-spaced': 'Spaced',
                         'oc-text-uppercase': 'Uppercase'
                     }),
-                    exec: function (jodit, current, options) {
-                        var args = options && options.control && options.control.args
-
-                        if (args && args.length) {
-                            self.toggleBlockClass(args[0])
-                        }
-                    }
+                    exec: this.listExec(function (jodit, current, options) {
+                        self.toggleBlockClass(options.control.args[0])
+                    })
                 },
-                // Like Froala, the button nests the block in a quote, and its list can also take a level away
+                // Like Froala, the list nests the block in a quote or takes a level away
                 quote: {
                     icon: this.defineIcon('quote', 'icon-quote-left'),
                     tooltip: trans('quote', 'Quote'),
@@ -416,14 +414,19 @@
                         increase: trans('quote_increase', 'Increase'),
                         decrease: trans('quote_decrease', 'Decrease')
                     }),
-                    exec: function (jodit, current, options) {
-                        var args = options && options.control && options.control.args
-
-                        self.changeQuoteLevel(args && args.length ? args[0] : 'increase')
-                    }
+                    exec: this.listExec(function (jodit, current, options) {
+                        self.changeQuoteLevel(options.control.args[0])
+                    })
                 },
                 classSpan: {
-                    list: Jodit.atom(FE.DEFAULTS.inlineClasses || DEFAULT_INLINE_CLASSES)
+                    list: Jodit.atom(FE.DEFAULTS.inlineClasses || DEFAULT_INLINE_CLASSES),
+                    exec: this.listExec(defaults.classSpan.exec)
+                },
+                // Like Froala's, the colour button opens its popup rather than repeat the last colour
+                brush: {
+                    exec: function () {
+                        return false
+                    }
                 },
                 inlineStyle: {
                     icon: this.defineIcon('inlineStyle', 'icon-paint-brush'),
@@ -437,15 +440,15 @@
 
                         return $('<div />').append($('<span />').attr('style', styles[label]).text(label)).html()
                     },
-                    exec: function (jodit, current, options) {
-                        var args = options && options.control && options.control.args,
+                    exec: this.listExec(function (jodit, current, options) {
+                        var args = options.control.args,
                             styles = FE.DEFAULTS.inlineStyles || DEFAULT_INLINE_STYLES
 
-                        if (args && args.length && styles[args[0]]) {
+                        if (styles[args[0]]) {
                             jodit.s.commitStyle({ attributes: { style: self.parseCss(styles[args[0]]) } })
                             jodit.synchronizeValues()
                         }
-                    }
+                    })
                 },
                 emoticons: {
                     icon: this.defineIcon('emoticons', 'icon-smile-o'),
@@ -1241,11 +1244,11 @@
 
                 return !!(args && hasClass(getTargets(editor), args[0]))
             },
-            exec: function (editor, current, options) {
-                var args = options && options.control && options.control.args,
+            exec: this.listExec(function (editor, current, options) {
+                var args = options.control.args,
                     targets = getTargets(editor)
 
-                if (!args || !args.length || !targets.length) {
+                if (!targets.length) {
                     return
                 }
 
@@ -1260,8 +1263,37 @@
                 })
 
                 editor.synchronizeValues()
-            }
+            })
         }
+    }
+
+    /*
+     * Returns the exec of a dropdown control, which runs for an item of its list. For the button itself it
+     * returns false, so that Jodit opens the list from the whole button, as Froala's dropdowns did.
+     */
+    RichEditor.prototype.listExec = function(exec) {
+        return function (jodit, current, options) {
+            var args = options && options.control && options.control.args
+
+            if (!args || !args.length) {
+                return false
+            }
+
+            return exec.apply(this, arguments)
+        }
+    }
+
+    /*
+     * Returns the controls of a Jodit popup with the dropdowns among them opening their list from the whole button.
+     */
+    RichEditor.prototype.listControls = function(controls) {
+        var self = this
+
+        return controls.map(function (control) {
+            return control.list && typeof control.exec === 'function'
+                ? $.extend({}, control, { exec: self.listExec(control.exec) })
+                : control
+        })
     }
 
     RichEditor.prototype.selectedCells = function(editor) {

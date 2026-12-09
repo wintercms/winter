@@ -275,16 +275,44 @@ describe('Rich editor form widget (Jodit)', function () {
                 var jodit = page.widget.editor.jodit,
                     quote = function (change) {
                         jodit.s.setCursorIn(jodit.editor.querySelector('p'));
-                        jodit.o.controls.quote.exec(jodit, null, change ? {control: {args: [change]}} : {});
+                        jodit.o.controls.quote.exec(jodit, null, {control: {args: [change]}});
                     };
 
-                // The button itself adds a level
-                quote();
+                quote('increase');
                 expect(page.widget.getContent()).toBe('<blockquote><p>a</p></blockquote>');
                 quote('increase');
                 expect(page.widget.getContent()).toBe('<blockquote><blockquote><p>a</p></blockquote></blockquote>');
                 quote('decrease');
                 quote('decrease');
+                expect(page.widget.getContent()).toBe('<p>a</p>');
+            });
+        });
+
+        it('opens the list of a dropdown from the whole button, as Froala did, rather than run it', function (done) {
+            run(done, '', '<p>a</p>', null, function (page) {
+                var jodit = page.widget.editor.jodit,
+                    controls = jodit.o.controls,
+                    lists = jodit.o.popup.cells.concat(jodit.o.popup.img).filter(function (control) {
+                        return control.list && control.exec;
+                    });
+
+                jodit.s.setCursorIn(jodit.editor.querySelector('p'));
+
+                // Jodit opens the list of a button when its exec returns false
+                ['paragraphStyle', 'quote', 'classSpan', 'inlineStyle', 'brush'].forEach(function (name) {
+                    expect(controls[name].exec(jodit, null, {control: controls[name]})).toBe(false);
+                });
+                expect(lists.map(function (control) {
+                    return control.name;
+                })).toEqual(['valign', 'addcolumn', 'addrow', 'deleteTable', 'tableStyle', 'tableCellStyle', 'valign', 'left']);
+                lists.forEach(function (control) {
+                    expect(control.exec(jodit, null, {control: control})).toBe(false);
+                });
+
+                ['paragraph', 'fontsize', 'font', 'align'].forEach(function (name) {
+                    expect(controls[name].exec).toBeUndefined();
+                });
+
                 expect(page.widget.getContent()).toBe('<p>a</p>');
             });
         });
