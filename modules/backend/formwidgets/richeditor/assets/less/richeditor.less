@@ -23,17 +23,100 @@
     }
 }
 
+@richeditor-toolbar-btn-size: 38px;
+@richeditor-split-hover: var(--richeditor-split-hover, rgba(0, 0, 0, .08));
+
 .richeditor-set-height(@size) {
     .height-indicator {
         height: @size;
         display: none;
     }
+
+    // As with Froala, the size is that of the content, and the toolbar adds to it. Jodit sets its heights inline.
+    &:not(.stretch) .jodit-container:not(.jodit_fullsize) {
+        height: auto !important;
+        min-height: 0 !important;
+
+        .jodit-jodit__workplace-slot_center_true,
+        .jodit-workplace {
+            height: @size !important;
+            min-height: 0 !important;
+            max-height: none !important;
+        }
+
+        .jodit-wysiwyg {
+            min-height: 100% !important;
+        }
+    }
 }
 
+// A dropdown is one button with a caret, as in Froala, where Jodit draws a button and a trigger
+.richeditor-dropdown-buttons(@padding) {
+    .jodit-toolbar-button_with-trigger_true {
+        border: none;
+
+        &:hover:not([disabled]),
+        &:has(:focus-visible) {
+            background-color: var(--jd-color-button-background-hover);
+        }
+
+        &.jodit-toolbar-button_activated_true,
+        &:has(> [aria-pressed=true]) {
+            background-color: var(--jd-color-button-background-hover-opacity40);
+
+            &:hover {
+                background-color: var(--jd-color-button-background-hover-opacity60);
+            }
+        }
+
+        .jodit-toolbar-button__button,
+        .jodit-toolbar-button__trigger {
+            &, &:hover, &:focus, &:active, &[aria-pressed=true] {
+                background-color: transparent;
+            }
+        }
+
+        .jodit-toolbar-button__button {
+            min-width: 0;
+            padding: 0 3px 0 @padding;
+        }
+    }
+
+    // The list buttons apply a list from the icon and offer its styles from the caret, as in Froala
+    .jodit-toolbar-button_ol,
+    .jodit-toolbar-button_ul {
+        .jodit-toolbar-button__button:hover,
+        .jodit-toolbar-button__trigger:hover {
+            background-color: @richeditor-split-hover;
+        }
+    }
+
+    .jodit-toolbar-button__trigger {
+        width: @padding + 6px;
+        justify-content: flex-start;
+        opacity: 1;
+        .border-radius(0);
+
+        svg {
+            display: none;
+        }
+
+        &:after {
+            content: '';
+            margin-left: 2px;
+            border-top: 4px solid;
+            border-right: 4px solid transparent;
+            border-left: 4px solid transparent;
+        }
+    }
+}
+
+// The frame of the Markdown editor
+@richeditor-border-radius: 5px;
+
 .field-richeditor {
-    border: 1px solid @input-border;
-    .box-shadow(@input-box-shadow);
-    .border-radius(@input-border-radius);
+    border: 1px solid @color-form-field-border;
+    .border-radius(@richeditor-border-radius);
     .transition(@input-transition);
 
     // Prevents an ugly flash during the time the editor loads
@@ -53,7 +136,8 @@
 
     .jodit-container:not(.jodit_inline) {
         border: none;
-        .border-radius(@input-border-radius);
+        overflow: hidden;
+        .border-radius(@richeditor-border-radius - 1);
 
         // The content padding of Froala
         .jodit-wysiwyg {
@@ -61,9 +145,65 @@
         }
     }
 
+    //
+    // Toolbar, which looks like Froala's and the Markdown editor's
+    //
+
     .jodit-toolbar__box:not(:empty) {
-        border-bottom: 1px solid @input-border;
-        .border-radius(@input-border-radius @input-border-radius 0 0);
+        background: @color-toolbar-editor-bg;
+        border-bottom: 2px solid @color-toolbar-editor-border;
+        .border-radius((@richeditor-border-radius - 1) (@richeditor-border-radius - 1) 0 0);
+
+        // Jodit rules the rows with a gradient that assumes its own button size
+        .jodit-toolbar-editor-collection_mode_horizontal {
+            background-image: none;
+
+            &:after {
+                display: none;
+            }
+        }
+
+        .jodit-ui-group_line_true + .jodit-ui-group_line_true {
+            border-top: 1px solid @color-toolbar-editor-border;
+        }
+
+        .jodit-ui-group_separated_true:not(:last-child):not(.jodit-ui-group_before-spacer_true):after,
+        .jodit-ui-separator {
+            margin: 0;
+            border-right-color: @color-toolbar-editor-border;
+        }
+
+        .jodit-toolbar-button {
+            height: @richeditor-toolbar-btn-size;
+            min-width: @richeditor-toolbar-btn-size;
+            margin: 0;
+            border: none;
+            .border-radius(0);
+        }
+
+        .jodit-toolbar-button__button {
+            height: @richeditor-toolbar-btn-size;
+            min-width: @richeditor-toolbar-btn-size;
+            .border-radius(0);
+        }
+
+        .jodit-toolbar-button .jodit-icon {
+            width: 15px;
+            height: 15px;
+            font-size: 15px;
+        }
+
+        .richeditor-dropdown-buttons(11px);
+
+        // As with Froala, the full screen button sits at the end of the toolbar
+        .jodit-ui-group_line_true > .jodit-ui-group:last-child {
+            flex: 1 1 auto;
+
+            > .jodit-toolbar-button_fullsize {
+                order: 1;
+                margin-left: auto;
+            }
+        }
     }
 
     .jodit-wysiwyg {
@@ -75,6 +215,10 @@
 
         .jodit-container:not(.jodit_fullsize) {
             height: 100% !important;
+            .border-radius(0);
+        }
+
+        .jodit-toolbar__box {
             .border-radius(0);
         }
 
@@ -166,10 +310,114 @@
 }
 
 //
-// Forms in popups, such as the link form, styled like Froala's
+// Popups, which have the frame of Froala's
 //
 
-.jodit-popup .jodit-ui-form {
+.jodit-popup {
+    .border-radius(@input-border-radius);
+}
+
+.jodit-popup__content {
+    border: 1px solid var(--jd-color-border);
+    .border-radius(@input-border-radius);
+}
+
+// Lists, such as the paragraph formats
+.jodit-popup__content:has(> .jodit-toolbar-editor-collection_mode_vertical),
+.jodit-popup__content:has(> .jodit-toolbar-collection_mode_vertical) {
+    padding: 5px 0;
+
+    .jodit-toolbar-button {
+        min-height: 30px;
+        margin: 0;
+        border: none;
+        .border-radius(0);
+    }
+
+    .jodit-toolbar-button__button {
+        min-height: 30px;
+        .border-radius(0);
+    }
+
+    .jodit-toolbar-button_text-icons_true .jodit-toolbar-button__button {
+        padding: 0 20px;
+    }
+
+    .jodit-toolbar-button__text:not(:empty) {
+        font-size: @font-size-base;
+        white-space: nowrap;
+
+        // The paragraph formats are shown in their own tags, which the backend styles
+        h1, h2, h3, h4, h5, h6 {
+            font: inherit;
+            color: inherit;
+        }
+    }
+}
+
+// Toolbars, such as the one of a selected image
+.jodit-popup__content:has(> .jodit-toolbar-editor-collection_mode_horizontal),
+.jodit-popup__content:has(> .jodit-toolbar-collection_mode_horizontal) {
+    padding: 2px;
+
+    .richeditor-dropdown-buttons(9px);
+}
+
+// Tabs, such as those of the image popup
+.jodit-popup .jodit-tabs {
+    .jodit-tabs__buttons {
+        display: flex;
+        margin: calc(var(--jd-padding-default) * -1);
+        margin-bottom: var(--jd-padding-default);
+        padding: 0;
+        border-bottom: 1px solid var(--jd-color-border);
+        .border-radius(0);
+
+        > * {
+            flex: 1 0 auto;
+            width: auto;
+            max-width: none;
+            height: 36px;
+            margin: 0 0 -1px;
+            padding: 0 12px;
+            .border-radius(0);
+        }
+
+        .jodit-ui-button:not([disabled]) {
+            &:active,
+            &[aria-pressed=true] {
+                box-shadow: none;
+            }
+        }
+
+        .jodit-ui-button__text {
+            flex: 0 1 auto;
+        }
+    }
+}
+
+// The grid that sizes a new table
+.jodit-form__inserter {
+    --jd-width-element-default: 14px;
+    --jd-height-element-default: 14px;
+    --jd-color-table-cell-background-hover: var(--jd-color-background-selection);
+
+    .jodit-form__table-creator-box .jodit-form__container {
+        min-width: 0;
+    }
+
+    label {
+        padding: 4px 0 0;
+        font-size: 13px;
+    }
+}
+
+//
+// Forms in popups and dialogs, such as the link form, styled like Froala's
+//
+
+.jodit-popup .jodit-ui-form,
+.jodit-dialog .jodit-ui-form {
     .jodit-ui-input__label,
     .jodit-ui-select__label {
         margin-bottom: 2px;
@@ -179,7 +427,19 @@
 
     .jodit-ui-input__wrapper,
     .jodit-ui-select__wrapper {
+        background-color: @input-bg;
         border-radius: 3px;
+    }
+
+    // The wrapper is the field, so a skin's own input styles do not draw a second one inside it
+    .jodit-ui-input__input,
+    .jodit-ui-select__input {
+        &, &:focus {
+            background-color: transparent;
+            border-radius: 0;
+            box-shadow: none;
+            outline: none;
+        }
     }
 
     // A list box, which has no dropdown arrow
@@ -200,20 +460,73 @@
         font-size: 13px;
     }
 
-    .jodit-ui-block_align_full {
+    // The row of buttons that ends a form
+    > .jodit-ui-block:last-child {
         justify-content: flex-end;
         margin-top: 4px;
         margin-bottom: 0;
     }
 
     .jodit-ui-button_variant_primary {
-        background: #666;
-        color: #fff;
-        border-radius: 3px;
+        .richeditor-form-button();
+    }
+}
 
-        &:hover:not([disabled]) {
-            background: #555;
-        }
+.richeditor-form-button() {
+    background: @btn-default-bg;
+    color: #fff;
+    border-radius: 3px;
+
+    svg {
+        fill: currentColor;
+        stroke: currentColor;
+    }
+
+    &:hover:not([disabled]) {
+        background: darken(@btn-default-bg, 8%);
+    }
+}
+
+//
+// Dialogs, such as the one that sets the first number of a list, framed like the popups
+//
+
+.jodit-dialog__panel {
+    background-color: var(--jd-color-background-default);
+    border: 1px solid var(--jd-color-border);
+    .border-radius(@input-border-radius);
+}
+
+.jodit-dialog__header {
+    min-height: 40px;
+}
+
+.jodit-dialog__header-title,
+.jodit-dialog__header-toolbar {
+    font-size: @font-size-base;
+    font-weight: 600;
+    line-height: 38px;
+}
+
+.jodit-dialog__header-title {
+    padding: 0 12px;
+    color: var(--jd-color-text);
+}
+
+.jodit-dialog__content {
+    min-height: 0;
+
+    .jodit-ui-form {
+        padding: 12px;
+    }
+}
+
+.jodit-dialog__footer {
+    justify-content: flex-end;
+    padding: 0 12px 12px;
+
+    .jodit-ui-button_variant_primary {
+        .richeditor-form-button();
     }
 }
 

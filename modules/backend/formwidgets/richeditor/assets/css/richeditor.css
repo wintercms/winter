@@ -216,11 +216,9 @@
 }
 .field-richeditor {
   border: 1px solid #d1d6d9;
-  -webkit-box-shadow: inset 0 1px 0 rgba(209, 214, 217, 0.25), 0 1px 0 rgba(255,255,255,.5);
-  box-shadow: inset 0 1px 0 rgba(209, 214, 217, 0.25), 0 1px 0 rgba(255,255,255,.5);
-  -webkit-border-radius: 3px;
-  -moz-border-radius: 3px;
-  border-radius: 3px;
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
   -webkit-transition: border-color ease-in-out 0.15s, box-shadow ease-in-out 0.15s;
   transition: border-color ease-in-out 0.15s, box-shadow ease-in-out 0.15s;
 }
@@ -234,36 +232,200 @@
   height: 50px;
   display: none;
 }
+.field-richeditor.size-tiny:not(.stretch) .jodit-container:not(.jodit_fullsize) {
+  height: auto !important;
+  min-height: 0 !important;
+}
+.field-richeditor.size-tiny:not(.stretch) .jodit-container:not(.jodit_fullsize) .jodit-jodit__workplace-slot_center_true,
+.field-richeditor.size-tiny:not(.stretch) .jodit-container:not(.jodit_fullsize) .jodit-workplace {
+  height: 50px !important;
+  min-height: 0 !important;
+  max-height: none !important;
+}
+.field-richeditor.size-tiny:not(.stretch) .jodit-container:not(.jodit_fullsize) .jodit-wysiwyg {
+  min-height: 100% !important;
+}
 .field-richeditor.size-small .height-indicator {
   height: 100px;
   display: none;
+}
+.field-richeditor.size-small:not(.stretch) .jodit-container:not(.jodit_fullsize) {
+  height: auto !important;
+  min-height: 0 !important;
+}
+.field-richeditor.size-small:not(.stretch) .jodit-container:not(.jodit_fullsize) .jodit-jodit__workplace-slot_center_true,
+.field-richeditor.size-small:not(.stretch) .jodit-container:not(.jodit_fullsize) .jodit-workplace {
+  height: 100px !important;
+  min-height: 0 !important;
+  max-height: none !important;
+}
+.field-richeditor.size-small:not(.stretch) .jodit-container:not(.jodit_fullsize) .jodit-wysiwyg {
+  min-height: 100% !important;
 }
 .field-richeditor.size-large .height-indicator {
   height: 200px;
   display: none;
 }
+.field-richeditor.size-large:not(.stretch) .jodit-container:not(.jodit_fullsize) {
+  height: auto !important;
+  min-height: 0 !important;
+}
+.field-richeditor.size-large:not(.stretch) .jodit-container:not(.jodit_fullsize) .jodit-jodit__workplace-slot_center_true,
+.field-richeditor.size-large:not(.stretch) .jodit-container:not(.jodit_fullsize) .jodit-workplace {
+  height: 200px !important;
+  min-height: 0 !important;
+  max-height: none !important;
+}
+.field-richeditor.size-large:not(.stretch) .jodit-container:not(.jodit_fullsize) .jodit-wysiwyg {
+  min-height: 100% !important;
+}
 .field-richeditor.size-huge .height-indicator {
   height: 250px;
   display: none;
+}
+.field-richeditor.size-huge:not(.stretch) .jodit-container:not(.jodit_fullsize) {
+  height: auto !important;
+  min-height: 0 !important;
+}
+.field-richeditor.size-huge:not(.stretch) .jodit-container:not(.jodit_fullsize) .jodit-jodit__workplace-slot_center_true,
+.field-richeditor.size-huge:not(.stretch) .jodit-container:not(.jodit_fullsize) .jodit-workplace {
+  height: 250px !important;
+  min-height: 0 !important;
+  max-height: none !important;
+}
+.field-richeditor.size-huge:not(.stretch) .jodit-container:not(.jodit_fullsize) .jodit-wysiwyg {
+  min-height: 100% !important;
 }
 .field-richeditor.size-giant .height-indicator {
   height: 350px;
   display: none;
 }
+.field-richeditor.size-giant:not(.stretch) .jodit-container:not(.jodit_fullsize) {
+  height: auto !important;
+  min-height: 0 !important;
+}
+.field-richeditor.size-giant:not(.stretch) .jodit-container:not(.jodit_fullsize) .jodit-jodit__workplace-slot_center_true,
+.field-richeditor.size-giant:not(.stretch) .jodit-container:not(.jodit_fullsize) .jodit-workplace {
+  height: 350px !important;
+  min-height: 0 !important;
+  max-height: none !important;
+}
+.field-richeditor.size-giant:not(.stretch) .jodit-container:not(.jodit_fullsize) .jodit-wysiwyg {
+  min-height: 100% !important;
+}
 .field-richeditor .jodit-container:not(.jodit_inline) {
   border: none;
-  -webkit-border-radius: 3px;
-  -moz-border-radius: 3px;
-  border-radius: 3px;
+  overflow: hidden;
+  -webkit-border-radius: 4px;
+  -moz-border-radius: 4px;
+  border-radius: 4px;
 }
 .field-richeditor .jodit-container:not(.jodit_inline) .jodit-wysiwyg {
   padding: 20px;
 }
 .field-richeditor .jodit-toolbar__box:not(:empty) {
-  border-bottom: 1px solid #d1d6d9;
-  -webkit-border-radius: 3px 3px 0 0;
-  -moz-border-radius: 3px 3px 0 0;
-  border-radius: 3px 3px 0 0;
+  background: var(--wn-surface-hover, #f2f2f2);
+  border-bottom: 2px solid var(--wn-border, #d4d8da);
+  -webkit-border-radius: 4px 4px 0 0;
+  -moz-border-radius: 4px 4px 0 0;
+  border-radius: 4px 4px 0 0;
+}
+.field-richeditor .jodit-toolbar__box:not(:empty) .jodit-toolbar-editor-collection_mode_horizontal {
+  background-image: none;
+}
+.field-richeditor .jodit-toolbar__box:not(:empty) .jodit-toolbar-editor-collection_mode_horizontal:after {
+  display: none;
+}
+.field-richeditor .jodit-toolbar__box:not(:empty) .jodit-ui-group_line_true + .jodit-ui-group_line_true {
+  border-top: 1px solid var(--wn-border, #d4d8da);
+}
+.field-richeditor .jodit-toolbar__box:not(:empty) .jodit-ui-group_separated_true:not(:last-child):not(.jodit-ui-group_before-spacer_true):after,
+.field-richeditor .jodit-toolbar__box:not(:empty) .jodit-ui-separator {
+  margin: 0;
+  border-right-color: var(--wn-border, #d4d8da);
+}
+.field-richeditor .jodit-toolbar__box:not(:empty) .jodit-toolbar-button {
+  height: 38px;
+  min-width: 38px;
+  margin: 0;
+  border: none;
+  -webkit-border-radius: 0;
+  -moz-border-radius: 0;
+  border-radius: 0;
+}
+.field-richeditor .jodit-toolbar__box:not(:empty) .jodit-toolbar-button__button {
+  height: 38px;
+  min-width: 38px;
+  -webkit-border-radius: 0;
+  -moz-border-radius: 0;
+  border-radius: 0;
+}
+.field-richeditor .jodit-toolbar__box:not(:empty) .jodit-toolbar-button .jodit-icon {
+  width: 15px;
+  height: 15px;
+  font-size: 15px;
+}
+.field-richeditor .jodit-toolbar__box:not(:empty) .jodit-toolbar-button_with-trigger_true {
+  border: none;
+}
+.field-richeditor .jodit-toolbar__box:not(:empty) .jodit-toolbar-button_with-trigger_true:hover:not([disabled]),
+.field-richeditor .jodit-toolbar__box:not(:empty) .jodit-toolbar-button_with-trigger_true:has(:focus-visible) {
+  background-color: var(--jd-color-button-background-hover);
+}
+.field-richeditor .jodit-toolbar__box:not(:empty) .jodit-toolbar-button_with-trigger_true.jodit-toolbar-button_activated_true,
+.field-richeditor .jodit-toolbar__box:not(:empty) .jodit-toolbar-button_with-trigger_true:has(> [aria-pressed=true]) {
+  background-color: var(--jd-color-button-background-hover-opacity40);
+}
+.field-richeditor .jodit-toolbar__box:not(:empty) .jodit-toolbar-button_with-trigger_true.jodit-toolbar-button_activated_true:hover,
+.field-richeditor .jodit-toolbar__box:not(:empty) .jodit-toolbar-button_with-trigger_true:has(> [aria-pressed=true]):hover {
+  background-color: var(--jd-color-button-background-hover-opacity60);
+}
+.field-richeditor .jodit-toolbar__box:not(:empty) .jodit-toolbar-button_with-trigger_true .jodit-toolbar-button__button,
+.field-richeditor .jodit-toolbar__box:not(:empty) .jodit-toolbar-button_with-trigger_true .jodit-toolbar-button__trigger,
+.field-richeditor .jodit-toolbar__box:not(:empty) .jodit-toolbar-button_with-trigger_true .jodit-toolbar-button__button:hover,
+.field-richeditor .jodit-toolbar__box:not(:empty) .jodit-toolbar-button_with-trigger_true .jodit-toolbar-button__trigger:hover,
+.field-richeditor .jodit-toolbar__box:not(:empty) .jodit-toolbar-button_with-trigger_true .jodit-toolbar-button__button:focus,
+.field-richeditor .jodit-toolbar__box:not(:empty) .jodit-toolbar-button_with-trigger_true .jodit-toolbar-button__trigger:focus,
+.field-richeditor .jodit-toolbar__box:not(:empty) .jodit-toolbar-button_with-trigger_true .jodit-toolbar-button__button:active,
+.field-richeditor .jodit-toolbar__box:not(:empty) .jodit-toolbar-button_with-trigger_true .jodit-toolbar-button__trigger:active,
+.field-richeditor .jodit-toolbar__box:not(:empty) .jodit-toolbar-button_with-trigger_true .jodit-toolbar-button__button[aria-pressed=true],
+.field-richeditor .jodit-toolbar__box:not(:empty) .jodit-toolbar-button_with-trigger_true .jodit-toolbar-button__trigger[aria-pressed=true] {
+  background-color: transparent;
+}
+.field-richeditor .jodit-toolbar__box:not(:empty) .jodit-toolbar-button_with-trigger_true .jodit-toolbar-button__button {
+  min-width: 0;
+  padding: 0 3px 0 11px;
+}
+.field-richeditor .jodit-toolbar__box:not(:empty) .jodit-toolbar-button_ol .jodit-toolbar-button__button:hover,
+.field-richeditor .jodit-toolbar__box:not(:empty) .jodit-toolbar-button_ul .jodit-toolbar-button__button:hover,
+.field-richeditor .jodit-toolbar__box:not(:empty) .jodit-toolbar-button_ol .jodit-toolbar-button__trigger:hover,
+.field-richeditor .jodit-toolbar__box:not(:empty) .jodit-toolbar-button_ul .jodit-toolbar-button__trigger:hover {
+  background-color: var(--richeditor-split-hover, rgba(0, 0, 0, 0.08));
+}
+.field-richeditor .jodit-toolbar__box:not(:empty) .jodit-toolbar-button__trigger {
+  width: 17px;
+  justify-content: flex-start;
+  opacity: 1;
+  -webkit-border-radius: 0;
+  -moz-border-radius: 0;
+  border-radius: 0;
+}
+.field-richeditor .jodit-toolbar__box:not(:empty) .jodit-toolbar-button__trigger svg {
+  display: none;
+}
+.field-richeditor .jodit-toolbar__box:not(:empty) .jodit-toolbar-button__trigger:after {
+  content: '';
+  margin-left: 2px;
+  border-top: 4px solid;
+  border-right: 4px solid transparent;
+  border-left: 4px solid transparent;
+}
+.field-richeditor .jodit-toolbar__box:not(:empty) .jodit-ui-group_line_true > .jodit-ui-group:last-child {
+  flex: 1 1 auto;
+}
+.field-richeditor .jodit-toolbar__box:not(:empty) .jodit-ui-group_line_true > .jodit-ui-group:last-child > .jodit-toolbar-button_fullsize {
+  order: 1;
+  margin-left: auto;
 }
 .field-richeditor .jodit-wysiwyg {
   color: #333333;
@@ -275,6 +437,11 @@
 }
 .field-richeditor.stretch .jodit-container:not(.jodit_fullsize) {
   height: 100% !important;
+  -webkit-border-radius: 0;
+  -moz-border-radius: 0;
+  border-radius: 0;
+}
+.field-richeditor.stretch .jodit-toolbar__box {
   -webkit-border-radius: 0;
   -moz-border-radius: 0;
   border-radius: 0;
@@ -361,42 +528,292 @@
 .jodit-dialog__box {
   z-index: 9995;
 }
+.jodit-popup {
+  -webkit-border-radius: 3px;
+  -moz-border-radius: 3px;
+  border-radius: 3px;
+}
+.jodit-popup__content {
+  border: 1px solid var(--jd-color-border);
+  -webkit-border-radius: 3px;
+  -moz-border-radius: 3px;
+  border-radius: 3px;
+}
+.jodit-popup__content:has(> .jodit-toolbar-editor-collection_mode_vertical),
+.jodit-popup__content:has(> .jodit-toolbar-collection_mode_vertical) {
+  padding: 5px 0;
+}
+.jodit-popup__content:has(> .jodit-toolbar-editor-collection_mode_vertical) .jodit-toolbar-button,
+.jodit-popup__content:has(> .jodit-toolbar-collection_mode_vertical) .jodit-toolbar-button {
+  min-height: 30px;
+  margin: 0;
+  border: none;
+  -webkit-border-radius: 0;
+  -moz-border-radius: 0;
+  border-radius: 0;
+}
+.jodit-popup__content:has(> .jodit-toolbar-editor-collection_mode_vertical) .jodit-toolbar-button__button,
+.jodit-popup__content:has(> .jodit-toolbar-collection_mode_vertical) .jodit-toolbar-button__button {
+  min-height: 30px;
+  -webkit-border-radius: 0;
+  -moz-border-radius: 0;
+  border-radius: 0;
+}
+.jodit-popup__content:has(> .jodit-toolbar-editor-collection_mode_vertical) .jodit-toolbar-button_text-icons_true .jodit-toolbar-button__button,
+.jodit-popup__content:has(> .jodit-toolbar-collection_mode_vertical) .jodit-toolbar-button_text-icons_true .jodit-toolbar-button__button {
+  padding: 0 20px;
+}
+.jodit-popup__content:has(> .jodit-toolbar-editor-collection_mode_vertical) .jodit-toolbar-button__text:not(:empty),
+.jodit-popup__content:has(> .jodit-toolbar-collection_mode_vertical) .jodit-toolbar-button__text:not(:empty) {
+  font-size: 14px;
+  white-space: nowrap;
+}
+.jodit-popup__content:has(> .jodit-toolbar-editor-collection_mode_vertical) .jodit-toolbar-button__text:not(:empty) h1,
+.jodit-popup__content:has(> .jodit-toolbar-collection_mode_vertical) .jodit-toolbar-button__text:not(:empty) h1,
+.jodit-popup__content:has(> .jodit-toolbar-editor-collection_mode_vertical) .jodit-toolbar-button__text:not(:empty) h2,
+.jodit-popup__content:has(> .jodit-toolbar-collection_mode_vertical) .jodit-toolbar-button__text:not(:empty) h2,
+.jodit-popup__content:has(> .jodit-toolbar-editor-collection_mode_vertical) .jodit-toolbar-button__text:not(:empty) h3,
+.jodit-popup__content:has(> .jodit-toolbar-collection_mode_vertical) .jodit-toolbar-button__text:not(:empty) h3,
+.jodit-popup__content:has(> .jodit-toolbar-editor-collection_mode_vertical) .jodit-toolbar-button__text:not(:empty) h4,
+.jodit-popup__content:has(> .jodit-toolbar-collection_mode_vertical) .jodit-toolbar-button__text:not(:empty) h4,
+.jodit-popup__content:has(> .jodit-toolbar-editor-collection_mode_vertical) .jodit-toolbar-button__text:not(:empty) h5,
+.jodit-popup__content:has(> .jodit-toolbar-collection_mode_vertical) .jodit-toolbar-button__text:not(:empty) h5,
+.jodit-popup__content:has(> .jodit-toolbar-editor-collection_mode_vertical) .jodit-toolbar-button__text:not(:empty) h6,
+.jodit-popup__content:has(> .jodit-toolbar-collection_mode_vertical) .jodit-toolbar-button__text:not(:empty) h6 {
+  font: inherit;
+  color: inherit;
+}
+.jodit-popup__content:has(> .jodit-toolbar-editor-collection_mode_horizontal),
+.jodit-popup__content:has(> .jodit-toolbar-collection_mode_horizontal) {
+  padding: 2px;
+}
+.jodit-popup__content:has(> .jodit-toolbar-editor-collection_mode_horizontal) .jodit-toolbar-button_with-trigger_true,
+.jodit-popup__content:has(> .jodit-toolbar-collection_mode_horizontal) .jodit-toolbar-button_with-trigger_true {
+  border: none;
+}
+.jodit-popup__content:has(> .jodit-toolbar-editor-collection_mode_horizontal) .jodit-toolbar-button_with-trigger_true:hover:not([disabled]),
+.jodit-popup__content:has(> .jodit-toolbar-collection_mode_horizontal) .jodit-toolbar-button_with-trigger_true:hover:not([disabled]),
+.jodit-popup__content:has(> .jodit-toolbar-editor-collection_mode_horizontal) .jodit-toolbar-button_with-trigger_true:has(:focus-visible),
+.jodit-popup__content:has(> .jodit-toolbar-collection_mode_horizontal) .jodit-toolbar-button_with-trigger_true:has(:focus-visible) {
+  background-color: var(--jd-color-button-background-hover);
+}
+.jodit-popup__content:has(> .jodit-toolbar-editor-collection_mode_horizontal) .jodit-toolbar-button_with-trigger_true.jodit-toolbar-button_activated_true,
+.jodit-popup__content:has(> .jodit-toolbar-collection_mode_horizontal) .jodit-toolbar-button_with-trigger_true.jodit-toolbar-button_activated_true,
+.jodit-popup__content:has(> .jodit-toolbar-editor-collection_mode_horizontal) .jodit-toolbar-button_with-trigger_true:has(> [aria-pressed=true]),
+.jodit-popup__content:has(> .jodit-toolbar-collection_mode_horizontal) .jodit-toolbar-button_with-trigger_true:has(> [aria-pressed=true]) {
+  background-color: var(--jd-color-button-background-hover-opacity40);
+}
+.jodit-popup__content:has(> .jodit-toolbar-editor-collection_mode_horizontal) .jodit-toolbar-button_with-trigger_true.jodit-toolbar-button_activated_true:hover,
+.jodit-popup__content:has(> .jodit-toolbar-collection_mode_horizontal) .jodit-toolbar-button_with-trigger_true.jodit-toolbar-button_activated_true:hover,
+.jodit-popup__content:has(> .jodit-toolbar-editor-collection_mode_horizontal) .jodit-toolbar-button_with-trigger_true:has(> [aria-pressed=true]):hover,
+.jodit-popup__content:has(> .jodit-toolbar-collection_mode_horizontal) .jodit-toolbar-button_with-trigger_true:has(> [aria-pressed=true]):hover {
+  background-color: var(--jd-color-button-background-hover-opacity60);
+}
+.jodit-popup__content:has(> .jodit-toolbar-editor-collection_mode_horizontal) .jodit-toolbar-button_with-trigger_true .jodit-toolbar-button__button,
+.jodit-popup__content:has(> .jodit-toolbar-collection_mode_horizontal) .jodit-toolbar-button_with-trigger_true .jodit-toolbar-button__button,
+.jodit-popup__content:has(> .jodit-toolbar-editor-collection_mode_horizontal) .jodit-toolbar-button_with-trigger_true .jodit-toolbar-button__trigger,
+.jodit-popup__content:has(> .jodit-toolbar-collection_mode_horizontal) .jodit-toolbar-button_with-trigger_true .jodit-toolbar-button__trigger,
+.jodit-popup__content:has(> .jodit-toolbar-editor-collection_mode_horizontal) .jodit-toolbar-button_with-trigger_true .jodit-toolbar-button__button:hover,
+.jodit-popup__content:has(> .jodit-toolbar-collection_mode_horizontal) .jodit-toolbar-button_with-trigger_true .jodit-toolbar-button__button:hover,
+.jodit-popup__content:has(> .jodit-toolbar-editor-collection_mode_horizontal) .jodit-toolbar-button_with-trigger_true .jodit-toolbar-button__trigger:hover,
+.jodit-popup__content:has(> .jodit-toolbar-collection_mode_horizontal) .jodit-toolbar-button_with-trigger_true .jodit-toolbar-button__trigger:hover,
+.jodit-popup__content:has(> .jodit-toolbar-editor-collection_mode_horizontal) .jodit-toolbar-button_with-trigger_true .jodit-toolbar-button__button:focus,
+.jodit-popup__content:has(> .jodit-toolbar-collection_mode_horizontal) .jodit-toolbar-button_with-trigger_true .jodit-toolbar-button__button:focus,
+.jodit-popup__content:has(> .jodit-toolbar-editor-collection_mode_horizontal) .jodit-toolbar-button_with-trigger_true .jodit-toolbar-button__trigger:focus,
+.jodit-popup__content:has(> .jodit-toolbar-collection_mode_horizontal) .jodit-toolbar-button_with-trigger_true .jodit-toolbar-button__trigger:focus,
+.jodit-popup__content:has(> .jodit-toolbar-editor-collection_mode_horizontal) .jodit-toolbar-button_with-trigger_true .jodit-toolbar-button__button:active,
+.jodit-popup__content:has(> .jodit-toolbar-collection_mode_horizontal) .jodit-toolbar-button_with-trigger_true .jodit-toolbar-button__button:active,
+.jodit-popup__content:has(> .jodit-toolbar-editor-collection_mode_horizontal) .jodit-toolbar-button_with-trigger_true .jodit-toolbar-button__trigger:active,
+.jodit-popup__content:has(> .jodit-toolbar-collection_mode_horizontal) .jodit-toolbar-button_with-trigger_true .jodit-toolbar-button__trigger:active,
+.jodit-popup__content:has(> .jodit-toolbar-editor-collection_mode_horizontal) .jodit-toolbar-button_with-trigger_true .jodit-toolbar-button__button[aria-pressed=true],
+.jodit-popup__content:has(> .jodit-toolbar-collection_mode_horizontal) .jodit-toolbar-button_with-trigger_true .jodit-toolbar-button__button[aria-pressed=true],
+.jodit-popup__content:has(> .jodit-toolbar-editor-collection_mode_horizontal) .jodit-toolbar-button_with-trigger_true .jodit-toolbar-button__trigger[aria-pressed=true],
+.jodit-popup__content:has(> .jodit-toolbar-collection_mode_horizontal) .jodit-toolbar-button_with-trigger_true .jodit-toolbar-button__trigger[aria-pressed=true] {
+  background-color: transparent;
+}
+.jodit-popup__content:has(> .jodit-toolbar-editor-collection_mode_horizontal) .jodit-toolbar-button_with-trigger_true .jodit-toolbar-button__button,
+.jodit-popup__content:has(> .jodit-toolbar-collection_mode_horizontal) .jodit-toolbar-button_with-trigger_true .jodit-toolbar-button__button {
+  min-width: 0;
+  padding: 0 3px 0 9px;
+}
+.jodit-popup__content:has(> .jodit-toolbar-editor-collection_mode_horizontal) .jodit-toolbar-button_ol .jodit-toolbar-button__button:hover,
+.jodit-popup__content:has(> .jodit-toolbar-collection_mode_horizontal) .jodit-toolbar-button_ol .jodit-toolbar-button__button:hover,
+.jodit-popup__content:has(> .jodit-toolbar-editor-collection_mode_horizontal) .jodit-toolbar-button_ul .jodit-toolbar-button__button:hover,
+.jodit-popup__content:has(> .jodit-toolbar-collection_mode_horizontal) .jodit-toolbar-button_ul .jodit-toolbar-button__button:hover,
+.jodit-popup__content:has(> .jodit-toolbar-editor-collection_mode_horizontal) .jodit-toolbar-button_ol .jodit-toolbar-button__trigger:hover,
+.jodit-popup__content:has(> .jodit-toolbar-collection_mode_horizontal) .jodit-toolbar-button_ol .jodit-toolbar-button__trigger:hover,
+.jodit-popup__content:has(> .jodit-toolbar-editor-collection_mode_horizontal) .jodit-toolbar-button_ul .jodit-toolbar-button__trigger:hover,
+.jodit-popup__content:has(> .jodit-toolbar-collection_mode_horizontal) .jodit-toolbar-button_ul .jodit-toolbar-button__trigger:hover {
+  background-color: var(--richeditor-split-hover, rgba(0, 0, 0, 0.08));
+}
+.jodit-popup__content:has(> .jodit-toolbar-editor-collection_mode_horizontal) .jodit-toolbar-button__trigger,
+.jodit-popup__content:has(> .jodit-toolbar-collection_mode_horizontal) .jodit-toolbar-button__trigger {
+  width: 15px;
+  justify-content: flex-start;
+  opacity: 1;
+  -webkit-border-radius: 0;
+  -moz-border-radius: 0;
+  border-radius: 0;
+}
+.jodit-popup__content:has(> .jodit-toolbar-editor-collection_mode_horizontal) .jodit-toolbar-button__trigger svg,
+.jodit-popup__content:has(> .jodit-toolbar-collection_mode_horizontal) .jodit-toolbar-button__trigger svg {
+  display: none;
+}
+.jodit-popup__content:has(> .jodit-toolbar-editor-collection_mode_horizontal) .jodit-toolbar-button__trigger:after,
+.jodit-popup__content:has(> .jodit-toolbar-collection_mode_horizontal) .jodit-toolbar-button__trigger:after {
+  content: '';
+  margin-left: 2px;
+  border-top: 4px solid;
+  border-right: 4px solid transparent;
+  border-left: 4px solid transparent;
+}
+.jodit-popup .jodit-tabs .jodit-tabs__buttons {
+  display: flex;
+  margin: calc(var(--jd-padding-default) * -1);
+  margin-bottom: var(--jd-padding-default);
+  padding: 0;
+  border-bottom: 1px solid var(--jd-color-border);
+  -webkit-border-radius: 0;
+  -moz-border-radius: 0;
+  border-radius: 0;
+}
+.jodit-popup .jodit-tabs .jodit-tabs__buttons > * {
+  flex: 1 0 auto;
+  width: auto;
+  max-width: none;
+  height: 36px;
+  margin: 0 0 -1px;
+  padding: 0 12px;
+  -webkit-border-radius: 0;
+  -moz-border-radius: 0;
+  border-radius: 0;
+}
+.jodit-popup .jodit-tabs .jodit-tabs__buttons .jodit-ui-button:not([disabled]):active,
+.jodit-popup .jodit-tabs .jodit-tabs__buttons .jodit-ui-button:not([disabled])[aria-pressed=true] {
+  box-shadow: none;
+}
+.jodit-popup .jodit-tabs .jodit-tabs__buttons .jodit-ui-button__text {
+  flex: 0 1 auto;
+}
+.jodit-form__inserter {
+  --jd-width-element-default: 14px;
+  --jd-height-element-default: 14px;
+  --jd-color-table-cell-background-hover: var(--jd-color-background-selection);
+}
+.jodit-form__inserter .jodit-form__table-creator-box .jodit-form__container {
+  min-width: 0;
+}
+.jodit-form__inserter label {
+  padding: 4px 0 0;
+  font-size: 13px;
+}
 .jodit-popup .jodit-ui-form .jodit-ui-input__label,
-.jodit-popup .jodit-ui-form .jodit-ui-select__label {
+.jodit-dialog .jodit-ui-form .jodit-ui-input__label,
+.jodit-popup .jodit-ui-form .jodit-ui-select__label,
+.jodit-dialog .jodit-ui-form .jodit-ui-select__label {
   margin-bottom: 2px;
   color: #555;
   font-size: 12px;
 }
 .jodit-popup .jodit-ui-form .jodit-ui-input__wrapper,
-.jodit-popup .jodit-ui-form .jodit-ui-select__wrapper {
+.jodit-dialog .jodit-ui-form .jodit-ui-input__wrapper,
+.jodit-popup .jodit-ui-form .jodit-ui-select__wrapper,
+.jodit-dialog .jodit-ui-form .jodit-ui-select__wrapper {
+  background-color: var(--wn-surface-input, #fff);
   border-radius: 3px;
 }
-.jodit-popup .jodit-ui-form .jodit-ui-select__input[size] {
+.jodit-popup .jodit-ui-form .jodit-ui-input__input,
+.jodit-dialog .jodit-ui-form .jodit-ui-input__input,
+.jodit-popup .jodit-ui-form .jodit-ui-select__input,
+.jodit-dialog .jodit-ui-form .jodit-ui-select__input,
+.jodit-popup .jodit-ui-form .jodit-ui-input__input:focus,
+.jodit-dialog .jodit-ui-form .jodit-ui-input__input:focus,
+.jodit-popup .jodit-ui-form .jodit-ui-select__input:focus,
+.jodit-dialog .jodit-ui-form .jodit-ui-select__input:focus {
+  background-color: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  outline: none;
+}
+.jodit-popup .jodit-ui-form .jodit-ui-select__input[size],
+.jodit-dialog .jodit-ui-form .jodit-ui-select__input[size] {
   height: auto;
   padding: 4px 6px;
   background-image: none;
 }
-.jodit-popup .jodit-ui-form .jodit-ui-checkbox {
+.jodit-popup .jodit-ui-form .jodit-ui-checkbox,
+.jodit-dialog .jodit-ui-form .jodit-ui-checkbox {
   gap: 8px;
   margin-bottom: 4px;
   cursor: pointer;
 }
-.jodit-popup .jodit-ui-form .jodit-ui-checkbox__label {
+.jodit-popup .jodit-ui-form .jodit-ui-checkbox__label,
+.jodit-dialog .jodit-ui-form .jodit-ui-checkbox__label {
   color: #333;
   font-size: 13px;
 }
-.jodit-popup .jodit-ui-form .jodit-ui-block_align_full {
+.jodit-popup .jodit-ui-form > .jodit-ui-block:last-child,
+.jodit-dialog .jodit-ui-form > .jodit-ui-block:last-child {
   justify-content: flex-end;
   margin-top: 4px;
   margin-bottom: 0;
 }
-.jodit-popup .jodit-ui-form .jodit-ui-button_variant_primary {
-  background: #666;
+.jodit-popup .jodit-ui-form .jodit-ui-button_variant_primary,
+.jodit-dialog .jodit-ui-form .jodit-ui-button_variant_primary {
+  background: #656d79;
   color: #fff;
   border-radius: 3px;
 }
-.jodit-popup .jodit-ui-form .jodit-ui-button_variant_primary:hover:not([disabled]) {
-  background: #555;
+.jodit-popup .jodit-ui-form .jodit-ui-button_variant_primary svg,
+.jodit-dialog .jodit-ui-form .jodit-ui-button_variant_primary svg {
+  fill: currentColor;
+  stroke: currentColor;
+}
+.jodit-popup .jodit-ui-form .jodit-ui-button_variant_primary:hover:not([disabled]),
+.jodit-dialog .jodit-ui-form .jodit-ui-button_variant_primary:hover:not([disabled]) {
+  background: #525963;
+}
+.jodit-dialog__panel {
+  background-color: var(--jd-color-background-default);
+  border: 1px solid var(--jd-color-border);
+  -webkit-border-radius: 3px;
+  -moz-border-radius: 3px;
+  border-radius: 3px;
+}
+.jodit-dialog__header {
+  min-height: 40px;
+}
+.jodit-dialog__header-title,
+.jodit-dialog__header-toolbar {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 38px;
+}
+.jodit-dialog__header-title {
+  padding: 0 12px;
+  color: var(--jd-color-text);
+}
+.jodit-dialog__content {
+  min-height: 0;
+}
+.jodit-dialog__content .jodit-ui-form {
+  padding: 12px;
+}
+.jodit-dialog__footer {
+  justify-content: flex-end;
+  padding: 0 12px 12px;
+}
+.jodit-dialog__footer .jodit-ui-button_variant_primary {
+  background: #656d79;
+  color: #fff;
+  border-radius: 3px;
+}
+.jodit-dialog__footer .jodit-ui-button_variant_primary svg {
+  fill: currentColor;
+  stroke: currentColor;
+}
+.jodit-dialog__footer .jodit-ui-button_variant_primary:hover:not([disabled]) {
+  background: #525963;
 }
 .control-richeditor .jodit-source {
   position: relative;
