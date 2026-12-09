@@ -29,6 +29,10 @@
      */
     var BUTTONS = {
         align: 'align',
+        alignCenter: 'center',
+        alignJustify: 'justify',
+        alignLeft: 'left',
+        alignRight: 'right',
         bold: 'bold',
         clearFormatting: 'eraser',
         color: 'brush',
@@ -367,6 +371,12 @@
             }
 
             if (FE.COMMANDS[name] && controls[name]) {
+                buttons.push(name)
+                return
+            }
+
+            // Jodit's own buttons, such as find or copyformat, by their Jodit names
+            if (!BUTTONS.hasOwnProperty(name) && (controls[name] || Jodit.defaultOptions.controls[name])) {
                 buttons.push(name)
                 return
             }

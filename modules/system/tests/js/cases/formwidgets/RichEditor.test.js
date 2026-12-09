@@ -242,6 +242,26 @@ describe('Rich editor form widget (Jodit)', function () {
                 });
         });
 
+        it('maps the single alignment buttons of Froala', function (done) {
+            run(done, 'data-toolbar-buttons="alignLeft,alignCenter,alignRight,alignJustify"', '', null, function (page) {
+                expect(page.widget.editor.jodit.o.buttons).toEqual(['left', 'center', 'right', 'justify']);
+            });
+        });
+
+        it('accepts the names of Jodit\'s own buttons, and warns about names neither editor has', function (done) {
+            var warnings = [];
+
+            run(done, 'data-toolbar-buttons="find,copyformat,lineHeight,bold,nonsense"', '', function (window) {
+                window.console.warn = function (message) {
+                    warnings.push(message);
+                };
+            }, function (page) {
+                expect(page.widget.editor.jodit.o.buttons).toEqual(['find', 'copyformat', 'lineHeight', 'bold']);
+                expect(warnings.length).toBe(1);
+                expect(warnings[0]).toContain('"nonsense"');
+            });
+        });
+
         it('shows a button once when the toolbar list names it again, as Froala did', function (done) {
             run(done, 'data-toolbar-buttons="selectAll,|,bold,|,selectAll,html"', '', null, function (page) {
                 expect(page.widget.editor.jodit.o.buttons).toEqual(['selectall', '|', 'bold', '|', 'source']);
