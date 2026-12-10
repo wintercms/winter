@@ -149,14 +149,13 @@ RichEditor.prototype.splitList=function(value,defaults){if(!value){return defaul
 RichEditor.prototype.makeUploaderOptions=function(){var self=this
 var headers={'X-CSRF-TOKEN':$('meta[name="csrf-token"]').attr('content'),'X-Requested-With':'XMLHttpRequest'}
 return{url:window.location.href,headers:headers,filesVariableName:function(){return'file_data'},prepareData:function(formData){if(self.$form.length){$.each(self.$form.serializeArray(),function(index,field){formData.append(field.name,field.value)})}formData.append('_handler',self.options.uploadHandler)
-return formData},isSuccess:function(response){return!!(response&&response.links&&response.links.length)},getMessage:function(response){return response&&response.error||''},customUploadFunction:function(data,showProgress){var files=data.getAll('file_data'),fields=[],response={links:[],error:null}
+return formData},beforeUpload:function(files){return files.filter(function(file){return self.editor.events.trigger(/^image\//.test(file.type)?'image.beforeUpload':'file.beforeUpload',[[file]])!==false})},isSuccess:function(response){return response.links.length>0},getMessage:function(response){return response.error||''},customUploadFunction:function(data,showProgress){var files=data.getAll('file_data'),fields=[],response={links:[],error:null}
 data.forEach(function(value,name){if(name!=='file_data'){fields.push([name,value])}})
-return files.reduce(function(previous,file,index){return previous.then(function(){var single=new FormData(),event=/^image\//.test(file.type)?'image.beforeUpload':'file.beforeUpload'
-if(self.editor.events.trigger(event,[[file]])===false){return}$.each(fields,function(i,field){single.append(field[0],field[1])})
+return files.reduce(function(previous,file,index){return previous.then(function(){var single=new FormData()
+$.each(fields,function(i,field){single.append(field[0],field[1])})
 single.append('file_data',file,file.name)
 return self.sendUpload(single,headers,function(percent){showProgress((index+percent/100)/files.length*100)}).then(function(result){if(result.link){response.links.push(result.link)}else{response.error=response.error||result.error}})})},Promise.resolve()).then(function(){showProgress(100)
-if(response.error&&response.links.length){self.jodit.message.error(response.error)}return response})},process:function(response){var links=response&&response.links||[]
-return{files:links,isImages:$.map(links,function(link){return IMAGE_EXTENSIONS.test(link)}),baseurl:'',error:response&&response.error}}}}
+if(response.error&&response.links.length){self.jodit.message.error(response.error)}return response})},process:function(response){return{files:response.links,isImages:$.map(response.links,function(link){return IMAGE_EXTENSIONS.test(link)}),baseurl:'',error:response.error}}}}
 RichEditor.prototype.sendUpload=function(data,headers,onProgress){return new Promise(function(resolve){$.ajax({url:window.location.href,type:'POST',data:data,dataType:'json',processData:false,contentType:false,headers:headers,xhr:function(){var xhr=$.ajaxSettings.xhr()
 if(xhr.upload){xhr.upload.addEventListener('progress',function(ev){if(ev.lengthComputable){onProgress(ev.loaded/ev.total*100)}})}return xhr}}).then(function(result){resolve(result&&result.link?result:{error:result&&result.error||trans('upload_failed','Something went wrong. Please try again.')})},function(xhr,textStatus){var text=$.trim(xhr.responseText||'')
 if(textStatus==='parsererror'||text.charAt(0)==='<'){text=''}resolve({error:text||trans('upload_failed','Something went wrong. Please try again.')})})})}

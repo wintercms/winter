@@ -742,11 +742,17 @@
 
                 return formData
             },
+            // A handler can cancel the upload of a file
+            beforeUpload: function (files) {
+                return files.filter(function (file) {
+                    return self.editor.events.trigger(/^image\//.test(file.type) ? 'image.beforeUpload' : 'file.beforeUpload', [[file]]) !== false
+                })
+            },
             isSuccess: function (response) {
-                return !!(response && response.links && response.links.length)
+                return response.links.length > 0
             },
             getMessage: function (response) {
-                return response && response.error || ''
+                return response.error || ''
             },
             /*
              * Sends each file in its own request, as the upload handler takes one file, and with jQuery, as the
@@ -765,13 +771,7 @@
 
                 return files.reduce(function (previous, file, index) {
                     return previous.then(function () {
-                        var single = new FormData(),
-                            event = /^image\//.test(file.type) ? 'image.beforeUpload' : 'file.beforeUpload'
-
-                        // A handler can cancel the upload of a file
-                        if (self.editor.events.trigger(event, [[file]]) === false) {
-                            return
-                        }
+                        var single = new FormData()
 
                         $.each(fields, function (i, field) {
                             single.append(field[0], field[1])
@@ -801,15 +801,13 @@
                 })
             },
             process: function (response) {
-                var links = response && response.links || []
-
                 return {
-                    files: links,
-                    isImages: $.map(links, function (link) {
+                    files: response.links,
+                    isImages: $.map(response.links, function (link) {
                         return IMAGE_EXTENSIONS.test(link)
                     }),
                     baseurl: '',
-                    error: response && response.error
+                    error: response.error
                 }
             }
         }

@@ -542,29 +542,6 @@ describe('Rich editor form widget (Jodit)', function () {
             }).then(function () { done(); }, done);
         });
 
-        it('finishes the progress bar when the last file is cancelled', function (done) {
-            make('', '', function (window, $) {
-                $.FroalaEditor.PLUGINS.guard = function (editor) {
-                    editor.events.on('file.beforeUpload', function () { return false; });
-                };
-            }).then(function (page) {
-                var uploader = page.widget.editor.jodit.o.uploader,
-                    data = new page.window.FormData(),
-                    progress = [];
-
-                data.append('file_data', new page.window.File(['a'], 'a.png', { type: 'image/png' }));
-                data.append('file_data', new page.window.File(['b'], 'b.pdf', { type: 'application/pdf' }));
-
-                page.$.ajax = function () {
-                    return page.$.Deferred().resolve({ link: '/storage/a.png' }).promise();
-                };
-
-                return uploader.customUploadFunction(data, function (percent) { progress.push(percent); }).then(function () {
-                    expect(progress[progress.length - 1]).toBe(100);
-                });
-            }).then(function () { done(); }, done);
-        });
-
         it('skips files that an image.beforeUpload or file.beforeUpload handler cancels', function (done) {
             var seen = [];
 
@@ -579,12 +556,8 @@ describe('Rich editor form widget (Jodit)', function () {
                     });
                 };
             }).then(function (page) {
-                var uploader = page.widget.editor.jodit.o.uploader,
-                    data = new page.window.FormData(),
+                var jodit = page.widget.jodit,
                     sent = [];
-
-                data.append('file_data', new page.window.File(['a'], 'a.png', { type: 'image/png' }));
-                data.append('file_data', new page.window.File(['b'], 'b.pdf', { type: 'application/pdf' }));
 
                 page.$.ajax = function (options) {
                     var name = options.data.get('file_data').name;
@@ -592,10 +565,36 @@ describe('Rich editor form widget (Jodit)', function () {
                     return page.$.Deferred().resolve({ link: '/storage/' + name }).promise();
                 };
 
-                return uploader.customUploadFunction(data, function () {}).then(function (response) {
+                return jodit.uploader.upload([
+                    new page.window.File(['a'], 'a.png', { type: 'image/png' }),
+                    new page.window.File(['b'], 'b.pdf', { type: 'application/pdf' })
+                ]).then(function (uploaded) {
                     expect(seen).toEqual(['image:a.png', 'file:b.pdf']);
                     expect(sent).toEqual(['b.pdf']);
-                    expect(uploader.process(response).files).toEqual(['/storage/b.pdf']);
+                    expect(uploaded.files).toEqual(['/storage/b.pdf']);
+                });
+            }).then(function () { done(); }, done);
+        });
+
+        it('uploads nothing and shows no error when a handler cancels every file', function (done) {
+            make('', '', function (window, $) {
+                $.FroalaEditor.PLUGINS.guard = function (editor) {
+                    editor.events.on('file.beforeUpload', function () { return false; });
+                };
+            }).then(function (page) {
+                var jodit = page.widget.jodit,
+                    errors = [],
+                    sent = 0;
+
+                jodit.message.error = function (message) { errors.push(message); };
+                page.$.ajax = function () {
+                    sent++;
+                    return page.$.Deferred().resolve({ link: '/storage/b.pdf' }).promise();
+                };
+
+                return jodit.uploader.upload([new page.window.File(['b'], 'b.pdf', { type: 'application/pdf' })]).then(function () {
+                    expect(sent).toBe(0);
+                    expect(errors).toEqual([]);
                 });
             }).then(function () { done(); }, done);
         });
