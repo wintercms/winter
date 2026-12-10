@@ -1367,6 +1367,25 @@ describe('Rich editor form widget (Jodit)', function () {
             }).then(function () { done(); }, done);
         });
 
+        it('lets a registered command replace a Jodit button of the same name, but not one of Winter\'s', function (done) {
+            var calls = [];
+
+            run(done, 'data-toolbar-buttons="bold,quote"', '<p>a</p>', function (window, $) {
+                $.each(['bold', 'quote'], function (index, name) {
+                    $.FroalaEditor.RegisterCommand(name, {
+                        callback: function () { calls.push(name); },
+                    });
+                });
+            }, function (page) {
+                var controls = page.widget.jodit.o.controls;
+
+                controls.bold.exec(page.widget.jodit, null, { control: controls.bold });
+
+                expect(calls).toEqual(['bold']);
+                expect(controls.quote.list).toBeTruthy();
+            });
+        });
+
         it('runs the command named by the clicked dropdown item with all its parameters', function (done) {
             var calls = [];
 

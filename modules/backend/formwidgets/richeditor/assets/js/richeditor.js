@@ -23,8 +23,7 @@
         MODE_SOURCE = 2
 
     /*
-     * Froala toolbar button names, which plugins and older toolbar settings use, and the Jodit buttons for them. A name that a plugin registered as a command uses that command, even when it is
-     * listed here. Other names not listed here are left off the toolbar, with a console warning.
+     * Froala toolbar button names, which plugins and older toolbar settings use, and the Jodit buttons for them. Jodit's own button names work as they are. A command a plugin registers with $.FroalaEditor.RegisterCommand() takes the place of the Jodit button of the same name, but not of the buttons Winter defines in makeControls(). Any other name is left off the toolbar, with a console warning.
      */
     var BUTTONS = {
         align: 'align',
@@ -496,7 +495,7 @@
 
         $.each(FE.COMMANDS, function (name, command) {
             if (!controls[name]) {
-                // A command named like an editor control replaces that control rather than merging with it
+                // A command named like a Jodit control replaces it, while Winter's own controls are kept
                 controls[name] = Jodit.atom(self.commandControl(name, command))
             }
         })
