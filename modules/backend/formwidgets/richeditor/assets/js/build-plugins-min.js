@@ -461,4 +461,4 @@ window.richeditorPageLinksSelectPage=function($form){var editor=pageLinksEditor
 if(!editor){return}$(editor.jodit.editor).one('hidden.oc.popup',function(){editor.setLinkFromPopup($form)})}
 if($.wn===undefined)$.wn={}
 if($.oc===undefined)$.oc=$.wn
-$.wn.richEditorButtons=['paragraphFormat','paragraphStyle','quote','bold','italic','align','formatOL','formatUL','insertTable','insertLink','insertImage','insertVideo','insertAudio','insertFile','insertHR','fullscreen','html']}(window.jQuery);
+$.wn.richEditorButtons=['paragraph','paragraphStyle','quote','bold','italic','align','ol','ul','table','link','image','video','audio','file','hr','fullsize','source']}(window.jQuery);

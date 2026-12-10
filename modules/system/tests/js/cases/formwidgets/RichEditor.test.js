@@ -385,6 +385,14 @@ describe('Rich editor form widget (Jodit)', function () {
             });
         });
 
+        it('shows the default toolbar when the field names no buttons', function (done) {
+            run(done, '', '', null, function (page) {
+                expect(page.widget.editor.jodit.o.buttons).toEqual(['paragraph', 'paragraphStyle', 'quote', 'bold',
+                    'italic', 'align', 'ol', 'ul', 'table', 'link', 'pageLinks', 'image', 'video', 'audio', 'file', 'hr',
+                    'fullsize', 'source']);
+            });
+        });
+
         it('reads the default toolbar from $.oc.richEditorButtons when it is changed at load time', function (done) {
             run(done, '', '', function (window, $) {
                 $.oc.richEditorButtons.splice(0, $.oc.richEditorButtons.length, 'bold', 'underline');

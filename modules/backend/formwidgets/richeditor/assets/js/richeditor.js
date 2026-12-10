@@ -2331,23 +2331,23 @@
         $.oc = $.wn
 
     $.wn.richEditorButtons = [
-        'paragraphFormat',
+        'paragraph',
         'paragraphStyle',
         'quote',
         'bold',
         'italic',
         'align',
-        'formatOL',
-        'formatUL',
-        'insertTable',
-        'insertLink',
-        'insertImage',
-        'insertVideo',
-        'insertAudio',
-        'insertFile',
-        'insertHR',
-        'fullscreen',
-        'html'
+        'ol',
+        'ul',
+        'table',
+        'link',
+        'image',
+        'video',
+        'audio',
+        'file',
+        'hr',
+        'fullsize',
+        'source'
     ]
 
 }(window.jQuery);
