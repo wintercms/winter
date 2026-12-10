@@ -279,7 +279,7 @@ describe('Rich editor form widget (Jodit)', function () {
                 expected = ['undo', 'redo', 'bold', 'italic', 'underline', 'strikethrough', 'subscript', 'superscript',
                     'eraser', 'selectall', 'paragraph', 'paragraphStyle', 'inlineStyle', 'classSpan', 'font', 'fontsize',
                     'brush', 'emoticons', '\n', 'align', 'left', 'center', 'right', 'justify', 'ol', 'ul', 'outdent',
-                    'indent', 'quote', 'hr', '|', 'link', 'pageLinks', 'image', 'video', 'mmAudio', 'file', 'table',
+                    'indent', 'quote', 'hr', '|', 'link', 'pageLinks', 'image', 'video', 'audio', 'file', 'table',
                     'symbols', 'print', 'source', 'fullsize'];
 
             run(function (error) {
@@ -416,7 +416,7 @@ describe('Rich editor form widget (Jodit)', function () {
                         };
 
                     // As in Froala, Browse is a tab of these popups rather than a toolbar button of its own
-                    expect(jodit.o.buttons).toEqual(['image', 'file', 'video', 'mmAudio']);
+                    expect(jodit.o.buttons).toEqual(['image', 'file', 'video', 'audio']);
                     expect(tabs('image')).toEqual(['Upload', 'URL', 'Browse']);
                     expect(tabs('file')).toEqual(['Upload', 'URL', 'Browse']);
                     expect(tabs('video')).toEqual(['Link', 'Code', 'Browse']);
@@ -1024,6 +1024,22 @@ describe('Rich editor form widget (Jodit)', function () {
 
             return popup;
         }
+
+        it('inserts audio from the Media Manager when it is on, or from a URL when it is off', function (done) {
+            var used = [];
+
+            make('data-use-media-manager="true" data-toolbar-buttons="insertAudio"', '<p>a</p>', null).then(function (page) {
+                page.widget.browseAudio = function () { used.push('browse'); };
+                page.widget.jodit.o.controls.audio.exec();
+
+                return make('data-toolbar-buttons="insertAudio"', '<p>a</p>', null);
+            }).then(function (page) {
+                page.widget.promptAudio = function () { used.push('prompt'); };
+                page.widget.jodit.o.controls.audio.exec();
+
+                expect(used).toEqual(['browse', 'prompt']);
+            }).then(function () { done(); }, done);
+        });
 
         it('inserts the chosen image and closes the Media Manager', function (done) {
             run(done, '', '<p>a</p>', null, function (page) {

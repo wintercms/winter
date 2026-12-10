@@ -23,47 +23,33 @@
         MODE_SOURCE = 2
 
     /*
-     * Froala toolbar button names, which plugins and older toolbar settings use, and the Jodit buttons for them. Jodit's own button names work as they are. A command a plugin registers with $.FroalaEditor.RegisterCommand() takes the place of the Jodit button of the same name, but not of the buttons Winter defines in makeControls(). Any other name is left off the toolbar, with a console warning.
+     * Froala toolbar button names that differ from Jodit's, which plugins and older toolbar settings use, and the Jodit buttons for them. Jodit's own button names work as they are. A command a plugin registers with $.FroalaEditor.RegisterCommand() takes the place of the Jodit button of the same name, but not of the buttons Winter defines in makeControls(). Any other name is left off the toolbar, with a console warning.
      */
     var BUTTONS = {
-        align: 'align',
         alignCenter: 'center',
         alignJustify: 'justify',
         alignLeft: 'left',
         alignRight: 'right',
-        bold: 'bold',
         clearFormatting: 'eraser',
         color: 'brush',
-        emoticons: 'emoticons',
         fontFamily: 'font',
         fontSize: 'fontsize',
         formatOL: 'ol',
         formatUL: 'ul',
         fullscreen: 'fullsize',
         html: 'source',
-        indent: 'indent',
         inlineClass: 'classSpan',
-        inlineStyle: 'inlineStyle',
+        insertAudio: 'audio',
         insertFile: 'file',
         insertHR: 'hr',
         insertImage: 'image',
         insertLink: 'link',
         insertTable: 'table',
         insertVideo: 'video',
-        italic: 'italic',
-        outdent: 'outdent',
         paragraphFormat: 'paragraph',
-        paragraphStyle: 'paragraphStyle',
-        print: 'print',
-        quote: 'quote',
-        redo: 'redo',
         selectAll: 'selectall',
         specialCharacters: 'symbols',
         strikeThrough: 'strikethrough',
-        subscript: 'subscript',
-        superscript: 'superscript',
-        underline: 'underline',
-        undo: 'undo',
         '|': '|',
         '-': '\n'
     }
@@ -345,7 +331,6 @@
         var names = this.options.toolbarButtons
                 ? String(this.options.toolbarButtons).split(',')
                 : $.wn.richEditorButtons,
-            useMediaManager = !!this.options.useMediaManager,
             buttons = [],
             seen = []
 
@@ -364,35 +349,17 @@
 
             seen.push(name)
 
-            if (name === 'insertAudio' || name === 'audio') {
-                buttons.push(useMediaManager ? 'mmAudio' : 'audio')
-                return
-            }
+            // A command that a plugin registered keeps its name
+            var button = !FE.COMMANDS[name] && BUTTONS.hasOwnProperty(name) ? BUTTONS[name] : name
 
-            if (FE.COMMANDS[name] && controls[name]) {
-                buttons.push(name)
-                return
-            }
-
-            // Jodit's own buttons, such as find or copyformat, by their Jodit names
-            if (!BUTTONS.hasOwnProperty(name) && (controls[name] || Jodit.defaultOptions.controls[name])) {
-                buttons.push(name)
-
-                if (name === 'link') {
-                    buttons.push('pageLinks')
-                }
-
-                return
-            }
-
-            if (!BUTTONS.hasOwnProperty(name)) {
+            if (button !== '|' && button !== '\n' && !controls[button] && !Jodit.defaultOptions.controls[button]) {
                 warn('The toolbar button "' + name + '" is not available in the Jodit editor.')
                 return
             }
 
-            buttons.push(BUTTONS[name])
+            buttons.push(button)
 
-            if (name === 'insertLink') {
+            if (button === 'link') {
                 buttons.push('pageLinks')
             }
         })
@@ -486,8 +453,18 @@
                     icon: this.defineIcon('video', 'icon-video-camera'),
                     tooltip: trans('insert_video')
                 }),
-                mmAudio: this.mediaControl('mmAudio', 'icon-volume-up', trans('insert_audio'), this.browseAudio),
-                audio: this.mediaControl('audio', 'icon-volume-up', trans('insert_audio'), this.promptAudio)
+                audio: {
+                    icon: this.defineIcon('audio', 'icon-volume-up'),
+                    tooltip: trans('insert_audio'),
+                    exec: function () {
+                        if (self.options.useMediaManager) {
+                            self.browseAudio()
+                        }
+                        else {
+                            self.promptAudio()
+                        }
+                    }
+                }
             }
 
         $.each(FE.COMMANDS, function (name, command) {
@@ -551,18 +528,6 @@
             this.className = this.className.replace(/jodit-tabs__button_columns_\d+/, '')
             this.classList.add('jodit-tabs__button', 'jodit-tabs__button_columns_' + count)
         })
-    }
-
-    RichEditor.prototype.mediaControl = function(name, iconClass, tooltip, handler) {
-        var self = this
-
-        return {
-            icon: this.defineIcon(name, iconClass),
-            tooltip: tooltip,
-            exec: function () {
-                handler.call(self)
-            }
-        }
     }
 
     /*
