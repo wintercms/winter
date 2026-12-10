@@ -1,6 +1,6 @@
 @import "../../../../assets/less/core/boot.less";
 
-// Jodit's own styles, so that pages which load only this file, as plugins written for Froala do, show the editor
+// Jodit's own styles, so that pages which load only this file show the editor
 @import (inline) "../vendor/jodit/jodit.min.css";
 
 //
@@ -32,7 +32,7 @@
         display: none;
     }
 
-    // As with Froala, the size is that of the content, and the toolbar adds to it. Jodit sets its heights inline.
+    // The size is that of the content, and the toolbar adds to it. Jodit sets its heights inline.
     &:not(.stretch) .jodit-container:not(.jodit_fullsize) {
         height: auto !important;
         min-height: 0 !important;
@@ -50,7 +50,7 @@
     }
 }
 
-// A dropdown is one button with a caret, as in Froala, where Jodit draws a button and a trigger
+// A dropdown is one button with a caret, where Jodit draws a button and a trigger
 .richeditor-dropdown-buttons(@padding) {
     .jodit-toolbar-button_with-trigger_true {
         border: none;
@@ -82,7 +82,7 @@
         }
     }
 
-    // The list buttons apply a list from the icon and offer its styles from the caret, as in Froala
+    // The list buttons apply a list from the icon and offer its styles from the caret
     .jodit-toolbar-button_ol,
     .jodit-toolbar-button_ul {
         .jodit-toolbar-button__button:hover,
@@ -139,14 +139,14 @@
         overflow: hidden;
         .border-radius(@richeditor-border-radius - 1);
 
-        // The content padding of Froala
+        // Content padding
         .jodit-wysiwyg {
             padding: 20px;
         }
     }
 
     //
-    // Toolbar, which looks like Froala's and the Markdown editor's
+    // Toolbar, which matches the Markdown editor's
     //
 
     .jodit-toolbar__box:not(:empty) {
@@ -195,7 +195,7 @@
 
         .richeditor-dropdown-buttons(11px);
 
-        // As with Froala, the full screen button sits at the end of the toolbar
+        // The full screen button sits at the end of the toolbar
         .jodit-ui-group_line_true > .jodit-ui-group:last-child {
             flex: 1 1 auto;
 
@@ -229,7 +229,7 @@
         &.size-giant { min-height: @size-giant; }
     }
 
-    // As with Froala, a read-only field shows its content as usual and disables its toolbar
+    // A read-only field shows its content as usual and disables its toolbar
     &[data-read-only="true"] {
         .jodit-toolbar__box {
             opacity: .6;
@@ -310,7 +310,7 @@
 }
 
 //
-// Popups, which have the frame of Froala's
+// Popups
 //
 
 .jodit-popup {
@@ -413,7 +413,7 @@
 }
 
 //
-// Forms in popups and dialogs, such as the link form, styled like Froala's
+// Forms in popups and dialogs, such as the link form
 //
 
 .jodit-popup .jodit-ui-form,

@@ -162,7 +162,7 @@ class RichEditor extends FormWidgetBase
      */
     protected function loadAssets()
     {
-        // As with Froala, build-min.js is the editor and build-plugins-min.js is Winter's code for it
+        // build-min.js is Jodit and build-plugins-min.js is Winter's code for it
         $this->addCss('css/richeditor.css', 'core');
         $this->addJs('js/build-min.js', 'core');
 

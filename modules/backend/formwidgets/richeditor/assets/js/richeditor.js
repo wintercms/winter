@@ -1,7 +1,7 @@
 /*
  * Rich text editor form field control (WYSIWYG), using Jodit
  *
- * It replaces the Froala based control. It keeps that control's jQuery API and events, and the parts of the
+ * It keeps the jQuery API and events of the Froala based control it replaced, and the parts of the
  * Froala editor API that plugins use (see FroalaStyleEditor), so existing rich editor plugins keep working.
  *
  * Data attributes:
@@ -23,8 +23,7 @@
         MODE_SOURCE = 2
 
     /*
-     * Froala toolbar button names, as used by `toolbarButtons` and the editor settings, and the Jodit buttons
-     * that replace them. A name that a plugin registered as a command uses that command, even when it is
+     * Froala toolbar button names, which plugins and older toolbar settings use, and the Jodit buttons for them. A name that a plugin registered as a command uses that command, even when it is
      * listed here. Other names not listed here are left off the toolbar, with a console warning.
      */
     var BUTTONS = {
@@ -84,7 +83,7 @@
 
     var DEFAULT_NO_WRAP_TAGS = ['figure', 'script', 'style']
 
-    // The inline styles, inline classes and emoticons of Froala, for the buttons that replace its plugins
+    // The default inline styles, inline classes and emoticons
     var DEFAULT_INLINE_STYLES = {
         'Big Red': 'font-size: 20px; color: red;',
         'Small Blue': 'font-size: 14px; color: blue;'
@@ -117,8 +116,8 @@
     }
 
     /*
-     * Tags that are kept when empty whatever the editor settings say: void elements, and the parts of a table,
-     * which Froala filled while editing and so never removed. UI blocks (UI_BLOCKS) are kept as well.
+     * Tags that are kept when empty whatever the editor settings say: void elements and the parts of a
+     * table. UI blocks (UI_BLOCKS) are kept as well.
      */
     var ALWAYS_EMPTY_TAGS = ['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr', 'table', 'thead', 'tbody', 'tfoot', 'tr', 'td', 'th', 'colgroup']
 
@@ -275,7 +274,7 @@
                     replaceOldTags: false,
                     denyTags: false,
                     convertUnsafeEmbeds: false,
-                    // Jodit's sandbox attribute blanks embedded videos and maps on the site, which Froala did not
+                    // Jodit's sandbox attribute would blank embedded videos and maps on the site
                     sandboxIframesInContent: false,
                     fillEmptyParagraph: false,
                     collapseEmptyValueToEmptyString: true
@@ -296,7 +295,7 @@
                 enableDragAndDropFileToEditor: !readOnly,
                 uploader: this.makeUploaderOptions(),
                 video: {
-                    // Like Froala, a video URL becomes a video block, rather than Jodit's YouTube and Vimeo frames
+                    // A video URL becomes a video block, rather than Jodit's YouTube and Vimeo frames
                     parseUrlToVideoEmbed: function (url) {
                         self.insertVideo(url, url.substring(url.lastIndexOf('/') + 1))
                         return ''
@@ -320,7 +319,7 @@
                 }
             }
 
-        // As with Froala, the size of the field fixes the height of the editor, and its content scrolls
+        // The size of the field fixes the height of the editor, and its content scrolls
         options.height = this.$el.hasClass('stretch')
             ? '100%'
             : $('.height-indicator', this.$el).height() || 200
@@ -358,12 +357,12 @@
         $.each(names, function (index, name) {
             name = $.trim(name)
 
-            // Froala skipped an empty name, such as one left by a doubled comma
+            // Skip an empty name, such as one left by a doubled comma
             if (name === '') {
                 return
             }
 
-            // Like Froala, show a button once when the list names it again, as the full preset does
+            // Show a button once when the list names it again
             if (name !== '|' && name !== '-' && seen.indexOf(name) !== -1) {
                 return
             }
@@ -426,7 +425,7 @@
                         self.toggleBlockClass(options.control.args[0])
                     })
                 },
-                // Like Froala, the list nests the block in a quote or takes a level away
+                // The list nests the block in a quote or takes a level away
                 quote: {
                     icon: this.defineIcon('quote', 'icon-quote-left'),
                     tooltip: trans('quote', 'Quote'),
@@ -442,7 +441,7 @@
                     list: Jodit.atom(FE.DEFAULTS.inlineClasses || DEFAULT_INLINE_CLASSES),
                     exec: this.listExec(defaults.classSpan.exec)
                 },
-                // Like Froala's, the colour button opens its popup rather than repeat the last colour
+                // The colour button opens its popup rather than repeat the last colour
                 brush: {
                     exec: function () {
                         return false
@@ -454,7 +453,7 @@
                     list: Jodit.atom($.map(FE.DEFAULTS.inlineStyles || DEFAULT_INLINE_STYLES, function (css, label) {
                         return label
                     })),
-                    // Like Froala, each item shows its style
+                    // Each item shows its style
                     childTemplate: function (jodit, key, label) {
                         var styles = FE.DEFAULTS.inlineStyles || DEFAULT_INLINE_STYLES
 
@@ -486,7 +485,7 @@
                 },
                 image: this.browsePopupControl('image', this.browseImages),
                 file: this.browsePopupControl('file', this.browseFiles),
-                // Without Jodit's Upload tab, which Froala's video popup did not have
+                // Without Jodit's Upload tab
                 video: $.extend(this.browsePopupControl('video', this.browseVideos, true), {
                     icon: this.defineIcon('video', 'icon-video-camera'),
                     tooltip: trans('insert_video', 'Insert Video')
@@ -506,8 +505,8 @@
     }
 
     /*
-     * Returns Jodit's popup for the image, file or video button with a Browse tab added for the Media Manager, as
-     * Froala's popups had, when the user may use it.
+     * Returns Jodit's popup for the image, file or video button with a Browse tab added for the Media Manager
+     * when the user may use it.
      */
     RichEditor.prototype.browsePopupControl = function(name, browse, withoutUpload) {
         var self = this,
@@ -611,8 +610,8 @@
     }
 
     /*
-     * Returns the dropdown of a command, with the markup of its html() or a list of its options, as Froala
-     * builds it. refreshOnShow can change it each time it opens, and choosing an item calls the command back.
+     * Returns the dropdown of a command, with the markup of its html() or a list of its options.
+     * refreshOnShow can change it each time it opens, and choosing an item calls the command back.
      */
     RichEditor.prototype.commandDropdown = function(name, command, close, button) {
         var self = this,
@@ -648,7 +647,7 @@
                 params.push(this.getAttribute('data-param' + i))
             }
 
-            // As in Froala, an item can run another registered command
+            // An item can run another registered command
             self.runCommand(cmd, cmd === name ? command : FE.COMMANDS[cmd], params)
         })
 
@@ -769,7 +768,7 @@
                         var single = new FormData(),
                             event = /^image\//.test(file.type) ? 'image.beforeUpload' : 'file.beforeUpload'
 
-                        // As in Froala, a handler can cancel the upload of a file
+                        // A handler can cancel the upload of a file
                         if (self.editor.events.trigger(event, [[file]]) === false) {
                             return
                         }
@@ -999,7 +998,7 @@
     }
 
     /*
-     * Replaces b and i tags that have no attributes with strong and em, as Froala did. Tags with attributes, such
+     * Replaces b and i tags that have no attributes with strong and em. Tags with attributes, such
      * as icons, are kept.
      */
     RichEditor.prototype.replaceOldTags = function(root) {
@@ -1042,7 +1041,7 @@
     }
 
     /*
-     * Removes elements that have no content, as Froala did, unless `allowEmptyTags` lists them. Removing an
+     * Removes elements that have no content, unless `allowEmptyTags` lists them. Removing an
      * element can leave its parent empty, so this repeats until nothing more is removed.
      */
     RichEditor.prototype.removeEmptyElements = function(root) {
@@ -1097,7 +1096,7 @@
         // The editor fills blocks it sees as empty with a line break
         $(template.content.querySelectorAll('figure[contenteditable="false"] > br, figure[data-ui-block] > br')).remove()
 
-        // The editor keeps an empty paragraph after a block at the end for the cursor, which Froala did not save
+        // The editor keeps an empty paragraph after a block at the end for the cursor, which is not saved
         var last = template.content.lastElementChild
 
         if (last && !last.nextSibling && $(last).is('p') && $(last).prev().is('figure') && this.isEmptyParagraph($(last))) {
@@ -1242,7 +1241,7 @@
 
     /*
      * Returns a control for the table popup that toggles the chosen class on the elements that getTargets
-     * returns, like the table and cell style dropdowns of Froala.
+     * returns.
      */
     RichEditor.prototype.tableStyleControl = function(name, tooltip, iconClass, styles, getTargets) {
         var hasClass = function (targets, className) {
@@ -1289,7 +1288,7 @@
 
     /*
      * Returns the exec of a dropdown control, which runs for an item of its list. For the button itself it
-     * returns false, so that Jodit opens the list from the whole button, as Froala's dropdowns did.
+     * returns false, so that Jodit opens the list from the whole button.
      */
     RichEditor.prototype.listExec = function(exec) {
         return function (jodit, current, options) {
@@ -1800,7 +1799,7 @@
     }
 
     /*
-     * Replaces the content. Like Froala, this is not a change made by the user, so no change events fire.
+     * Replaces the content. This is not a change made by the user, so no change events fire.
      */
     RichEditor.prototype.setContent = function(html) {
         this.settingContent = true
@@ -1891,7 +1890,7 @@
     // ============================
 
     /*
-     * Runs on every read of the editor value, as Froala's html.get event did: removes the editor-only attributes
+     * Runs on every read of the editor value: removes the editor-only attributes
      * of UI blocks, lets plugins and syncContent.oc.richeditor listeners change the HTML, then applies the editor
      * settings.
      */
