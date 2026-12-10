@@ -1158,7 +1158,7 @@
     }
 
     RichEditor.prototype.clearEmptyBesideUiBlock = function($block, $paragraph, ev) {
-        if ($block.attr('data-ui-block') !== undefined && $.trim($paragraph.text()).length == 0) {
+        if ($block.attr('data-ui-block') !== undefined && this.isEmptyParagraph($paragraph)) {
             $paragraph.remove()
             this.focusUiBlock($block)
             this.jodit.synchronizeValues()

@@ -214,7 +214,7 @@ case'Delete':this.clearEmptyBesideUiBlock($block.next(),$block,ev)
 break
 case'Backspace':this.clearEmptyBesideUiBlock($block.prev(),$block,ev)
 break}}
-RichEditor.prototype.clearEmptyBesideUiBlock=function($block,$paragraph,ev){if($block.attr('data-ui-block')!==undefined&&$.trim($paragraph.text()).length==0){$paragraph.remove()
+RichEditor.prototype.clearEmptyBesideUiBlock=function($block,$paragraph,ev){if($block.attr('data-ui-block')!==undefined&&this.isEmptyParagraph($paragraph)){$paragraph.remove()
 this.focusUiBlock($block)
 this.jodit.synchronizeValues()
 ev.preventDefault()}}

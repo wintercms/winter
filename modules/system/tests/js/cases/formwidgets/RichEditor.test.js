@@ -1226,6 +1226,20 @@ describe('Rich editor form widget (Jodit)', function () {
                 expect(page.widget.getContent()).toBe('<p>a</p><p>b</p>');
             });
         });
+
+        it('removes an empty paragraph beside a block with Backspace, but not one that holds an image', function (done) {
+            run(done, '', '<figure data-video="/v.mp4">&nbsp;</figure><p><br></p><figure data-video="/w.mp4">&nbsp;</figure><p><img src="/a.png"></p>', null, function (page) {
+                var $ = page.$,
+                    $editor = $(page.widget.jodit.editor),
+                    ev = { preventDefault: function () {} };
+
+                $editor.find('p').each(function () {
+                    page.widget.clearEmptyBesideUiBlock($(this).prev(), $(this), ev);
+                });
+
+                expect(page.widget.getContent()).toBe('<figure data-video="/v.mp4">&nbsp;</figure><figure data-video="/w.mp4">&nbsp;</figure><p><img src="/a.png"></p>');
+            });
+        });
     });
 
     describe('source view', function () {
