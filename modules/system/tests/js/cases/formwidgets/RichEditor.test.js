@@ -262,6 +262,37 @@ describe('Rich editor form widget (Jodit)', function () {
             });
         });
 
+        it('builds the same toolbar from the Jodit names of the buttons as from their Froala names', function (done) {
+            var froala = 'undo,redo,bold,italic,underline,strikeThrough,subscript,superscript,clearFormatting,selectAll,'
+                    + 'paragraphFormat,paragraphStyle,inlineStyle,inlineClass,fontFamily,fontSize,color,emoticons,-,'
+                    + 'align,alignLeft,alignCenter,alignRight,alignJustify,formatOL,formatUL,outdent,indent,quote,'
+                    + 'insertHR,|,insertLink,insertImage,insertVideo,insertAudio,insertFile,insertTable,'
+                    + 'specialCharacters,print,html,fullscreen',
+                jodit = 'undo,redo,bold,italic,underline,strikethrough,subscript,superscript,eraser,selectall,'
+                    + 'paragraph,paragraphStyle,inlineStyle,classSpan,font,fontsize,brush,emoticons,-,'
+                    + 'align,left,center,right,justify,ol,ul,outdent,indent,quote,'
+                    + 'hr,|,link,image,video,audio,file,table,'
+                    + 'symbols,print,source,fullsize',
+                expected = ['undo', 'redo', 'bold', 'italic', 'underline', 'strikethrough', 'subscript', 'superscript',
+                    'eraser', 'selectall', 'paragraph', 'paragraphStyle', 'inlineStyle', 'classSpan', 'font', 'fontsize',
+                    'brush', 'emoticons', '\n', 'align', 'left', 'center', 'right', 'justify', 'ol', 'ul', 'outdent',
+                    'indent', 'quote', 'hr', '|', 'link', 'pageLinks', 'image', 'video', 'mmAudio', 'file', 'table',
+                    'symbols', 'print', 'source', 'fullsize'];
+
+            run(function (error) {
+                if (error) {
+                    done(error);
+                    return;
+                }
+
+                run(done, 'data-use-media-manager="true" data-toolbar-buttons="' + jodit + '"', '', null, function (page) {
+                    expect(page.widget.editor.jodit.o.buttons).toEqual(expected);
+                });
+            }, 'data-use-media-manager="true" data-toolbar-buttons="' + froala + '"', '', null, function (page) {
+                expect(page.widget.editor.jodit.o.buttons).toEqual(expected);
+            });
+        });
+
         it('shows a button once when the toolbar list names it again, as Froala did', function (done) {
             run(done, 'data-toolbar-buttons="selectAll,|,bold,|,selectAll,html"', '', null, function (page) {
                 expect(page.widget.editor.jodit.o.buttons).toEqual(['selectall', '|', 'bold', '|', 'source']);

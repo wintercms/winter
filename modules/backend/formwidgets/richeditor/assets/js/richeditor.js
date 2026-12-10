@@ -370,7 +370,7 @@
 
             seen.push(name)
 
-            if (name === 'insertAudio') {
+            if (name === 'insertAudio' || name === 'audio') {
                 buttons.push(useMediaManager ? 'mmAudio' : 'audio')
                 return
             }
@@ -383,6 +383,11 @@
             // Jodit's own buttons, such as find or copyformat, by their Jodit names
             if (!BUTTONS.hasOwnProperty(name) && (controls[name] || Jodit.defaultOptions.controls[name])) {
                 buttons.push(name)
+
+                if (name === 'link') {
+                    buttons.push('pageLinks')
+                }
+
                 return
             }
 
