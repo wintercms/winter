@@ -887,24 +887,7 @@
     }
 
     RichEditor.prototype.doctypeHtml = function(doctype) {
-        if (!doctype) {
-            return ''
-        }
-
-        var html = '<!DOCTYPE ' + doctype.name
-
-        if (doctype.publicId) {
-            html += ' PUBLIC "' + doctype.publicId + '"'
-        }
-        else if (doctype.systemId) {
-            html += ' SYSTEM'
-        }
-
-        if (doctype.systemId) {
-            html += ' "' + doctype.systemId + '"'
-        }
-
-        return html + '>'
+        return doctype ? new XMLSerializer().serializeToString(doctype) : ''
     }
 
     /*
@@ -1000,29 +983,23 @@
     }
 
     /*
-     * Removes elements that have no content, unless `allowEmptyTags` lists them. Removing an
-     * element can leave its parent empty, so this repeats until nothing more is removed.
+     * Removes elements that have no content, unless `allowEmptyTags` lists them. Elements are visited from the
+     * last, so a parent left empty by the removal of its children is removed too.
      */
     RichEditor.prototype.removeEmptyElements = function(root) {
-        var selector = this.cleanRules.allowEmptyTags,
-            removed = true
+        var selector = this.cleanRules.allowEmptyTags
 
-        while (removed) {
-            removed = false
+        $.makeArray(root.querySelectorAll('*')).reverse().forEach(function (element) {
+            if (element.firstChild
+                || ALWAYS_EMPTY_TAGS.indexOf(element.tagName.toLowerCase()) !== -1
+                || element.matches(UI_BLOCKS)
+                || (selector && element.matches(selector))
+            ) {
+                return
+            }
 
-            $.each($.makeArray(root.querySelectorAll('*')), function (index, element) {
-                if (element.firstChild
-                    || ALWAYS_EMPTY_TAGS.indexOf(element.tagName.toLowerCase()) !== -1
-                    || element.matches(UI_BLOCKS)
-                    || (selector && element.matches(selector))
-                ) {
-                    return
-                }
-
-                element.parentNode.removeChild(element)
-                removed = true
-            })
-        }
+            element.remove()
+        })
     }
 
     // UI BLOCKS

@@ -167,8 +167,7 @@ if(!$body.attr('class')){$body.removeAttr('class')}$(doc.head).find('script, bas
 $.each([doc.documentElement,doc.head,doc.body].concat($.makeArray(doc.head.querySelectorAll('*'))),this.proxy(function(index,element){this.cleanAttributes(element)}))
 return this.doctypeHtml(doc.doctype)+doc.documentElement.outerHTML}
 RichEditor.prototype.isDocument=function(html){return/^\s*(<!--[\s\S]*?-->\s*)*<(!doctype|html|head|body)[\s>]/i.test(html)}
-RichEditor.prototype.doctypeHtml=function(doctype){if(!doctype){return''}var html='<!DOCTYPE '+doctype.name
-if(doctype.publicId){html+=' PUBLIC "'+doctype.publicId+'"'}else if(doctype.systemId){html+=' SYSTEM'}if(doctype.systemId){html+=' "'+doctype.systemId+'"'}return html+'>'}
+RichEditor.prototype.doctypeHtml=function(doctype){return doctype?new XMLSerializer().serializeToString(doctype):''}
 RichEditor.prototype.cleanAttributes=function(element){var patterns=this.cleanRules.allowAttributes
 $.each($.makeArray(element.attributes),function(index,attribute){var allowed=$.grep(patterns,function(pattern){return pattern.test(attribute.name)}).length>0
 if(!allowed){element.removeAttribute(attribute.name)}})}
@@ -186,10 +185,8 @@ RichEditor.prototype.emptyTagsSelector=function(){var items=this.options.allowEm
 return $.grep(items,function(selector){try{probe.matches(selector)
 return true}catch(e){warn('The allowed empty tag "'+selector+'" is not a valid selector and is ignored.')
 return false}}).join(',')}
-RichEditor.prototype.removeEmptyElements=function(root){var selector=this.cleanRules.allowEmptyTags,removed=true
-while(removed){removed=false
-$.each($.makeArray(root.querySelectorAll('*')),function(index,element){if(element.firstChild||ALWAYS_EMPTY_TAGS.indexOf(element.tagName.toLowerCase())!==-1||element.matches(UI_BLOCKS)||(selector&&element.matches(selector))){return}element.parentNode.removeChild(element)
-removed=true})}}
+RichEditor.prototype.removeEmptyElements=function(root){var selector=this.cleanRules.allowEmptyTags
+$.makeArray(root.querySelectorAll('*')).reverse().forEach(function(element){if(element.firstChild||ALWAYS_EMPTY_TAGS.indexOf(element.tagName.toLowerCase())!==-1||element.matches(UI_BLOCKS)||(selector&&element.matches(selector))){return}element.remove()})}
 RichEditor.prototype.initUiBlocks=function(){$('[data-video], [data-audio]',this.jodit.editor).each(function(){$(this).addClass('fr-draggable').attr({'data-ui-block':'true','draggable':'true','tabindex':'0'}).html('&nbsp;')
 this.setAttribute('contenteditable','false')})}
 RichEditor.prototype.stripUiBlocks=function(html){return this.mapBody(html,this.proxy(this.stripUiBlocksFragment))}
