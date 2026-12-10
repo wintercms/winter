@@ -135,8 +135,8 @@ class RichEditor extends FormWidgetBase
     }
 
     /**
-     * Returns an empty string for an editor that holds only empty paragraphs, line breaks and whitespace, so an
-     * untouched field stays empty and a required field rejects it.
+     * Returns an empty string for an editor that holds only empty paragraphs without attributes, line breaks and
+     * whitespace, so an untouched field stays empty and a required field rejects it.
      * @inheritDoc
      */
     public function getSaveValue($value)
@@ -145,7 +145,7 @@ class RichEditor extends FormWidgetBase
             return $value;
         }
 
-        $remainder = preg_replace('/<\/?(?:p|div)(?:\s[^>]*)?>|<br\s*\/?>|&nbsp;|&#160;|[\s\x{00A0}\x{FEFF}]+/iu', '', $value);
+        $remainder = preg_replace('/<\/?(?:p|div)\s*>|<br\s*\/?>|&nbsp;|&#160;|[\s\x{00A0}\x{FEFF}]+/iu', '', $value);
 
         return $remainder === '' ? '' : $value;
     }

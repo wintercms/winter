@@ -84,7 +84,7 @@ class RichEditorTest extends PluginTestCase
             '<p><br></p>',
             '<p></p>',
             "<p><br/></p>\n<p>&nbsp;</p>",
-            '<div class="x"> <br> </div>',
+            '<div> <br> </div>',
             "<p>\u{00A0}\u{FEFF}</p>",
         ] as $value) {
             $this->assertSame('', $widget->getSaveValue($value), $value);
@@ -105,6 +105,9 @@ class RichEditorTest extends PluginTestCase
             '<table><tr><td></td></tr></table>',
             '<p><a href="/x"></a></p>',
             " <p>a</p>\n",
+            '<div id="map"></div>',
+            '<p id="top"></p>',
+            '<div class="x"> <br> </div>',
         ] as $value) {
             $this->assertSame($value, $widget->getSaveValue($value), $value);
         }
