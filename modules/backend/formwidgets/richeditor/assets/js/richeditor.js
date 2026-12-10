@@ -147,7 +147,6 @@
     RichEditor.DEFAULTS = {
         linksHandler: null,
         uploadHandler: null,
-        stylesheet: null,
         fullpage: false,
         editorLang: 'en',
         useMediaManager: false,
@@ -232,7 +231,7 @@
             placeholder = this.$textarea.attr('placeholder') || '',
             controls = this.makeControls(),
             options = {
-                language: this.options.editorLang || 'en',
+                language: this.options.editorLang,
                 buttons: Jodit.atom(this.makeButtons(controls)),
                 controls: controls,
                 toolbarAdaptive: false,
@@ -1053,9 +1052,7 @@
     }
 
     RichEditor.prototype.makeUiBlockElement = function() {
-        var $node = $('<figure contenteditable="false" tabindex="0" data-ui-block="true">&nbsp;</figure>')
-        $node.get(0).contentEditable = false
-        return $node
+        return $('<figure contenteditable="false" tabindex="0" data-ui-block="true">&nbsp;</figure>')
     }
 
     RichEditor.prototype.handleUiBlocksKeydown = function(ev) {
@@ -2233,8 +2230,6 @@
     // BUTTON DEFINITIONS
     // =================
 
-    if ($.wn === undefined)
-        $.wn = {}
     if ($.oc === undefined)
         $.oc = $.wn
 

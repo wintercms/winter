@@ -62,7 +62,7 @@ Base.call(this)
 this.init()}
 RichEditor.prototype=Object.create(BaseProto)
 RichEditor.prototype.constructor=RichEditor
-RichEditor.DEFAULTS={linksHandler:null,uploadHandler:null,stylesheet:null,fullpage:false,editorLang:'en',useMediaManager:false,toolbarButtons:null,allowEmptyTags:null,allowTags:null,allowAttributes:null,noWrapTags:null,removeTags:null,lineBreakerTags:null,imageStyles:null,linkStyles:null,paragraphStyles:null,paragraphFormat:null,tableStyles:null,tableCellStyles:null,codeEditor:null,readOnly:false}
+RichEditor.DEFAULTS={linksHandler:null,uploadHandler:null,fullpage:false,editorLang:'en',useMediaManager:false,toolbarButtons:null,allowEmptyTags:null,allowTags:null,allowAttributes:null,noWrapTags:null,removeTags:null,lineBreakerTags:null,imageStyles:null,linkStyles:null,paragraphStyles:null,paragraphFormat:null,tableStyles:null,tableCellStyles:null,codeEditor:null,readOnly:false}
 RichEditor.prototype.init=function(){this.$el.one('dispose-control',this.proxy(this.dispose))
 if(!this.$textarea.attr('id')){this.$textarea.attr('id','element-'+Math.random().toString(36).substring(7))}this.initJodit()}
 RichEditor.prototype.initJodit=function(){this.cleanRules=this.makeCleanRules()
@@ -87,7 +87,7 @@ this.editor.startPlugins()
 this.editor.events.trigger('initialized')
 this.$textarea.trigger('init.oc.richeditor',[this])
 Snowboard.globalEvent('formwidgets.richeditor.init',this)}
-RichEditor.prototype.makeJoditOptions=function(){var self=this,readOnly=!!this.options.readOnly,placeholder=this.$textarea.attr('placeholder')||'',controls=this.makeControls(),options={language:this.options.editorLang||'en',buttons:Jodit.atom(this.makeButtons(controls)),controls:controls,toolbarAdaptive:false,triggerChangeEvent:false,toolbarSticky:false,statusbar:false,allowResizeX:false,allowResizeY:false,readonly:readOnly,placeholder:placeholder,showPlaceholder:placeholder!=='',sourceEditor:this.options.codeEditor?this.proxy(this.makeSourceEditor):'area',beautifyHTML:false,askBeforePasteHTML:false,askBeforePasteFromWord:false,defaultActionOnPaste:'insert_as_html',cleanHTML:{removeEmptyElements:false,replaceOldTags:false,denyTags:false,convertUnsafeEmbeds:false,sandboxIframesInContent:false,fillEmptyParagraph:false,collapseEmptyValueToEmptyString:true},addNewLineTagsTriggers:Jodit.atom(this.splitList(this.options.lineBreakerTags,DEFAULT_LINE_BREAKER_TAGS)),wrapNodes:{exclude:new Set(['br','hr'].concat(this.splitList(this.options.noWrapTags,DEFAULT_NO_WRAP_TAGS)))
+RichEditor.prototype.makeJoditOptions=function(){var self=this,readOnly=!!this.options.readOnly,placeholder=this.$textarea.attr('placeholder')||'',controls=this.makeControls(),options={language:this.options.editorLang,buttons:Jodit.atom(this.makeButtons(controls)),controls:controls,toolbarAdaptive:false,triggerChangeEvent:false,toolbarSticky:false,statusbar:false,allowResizeX:false,allowResizeY:false,readonly:readOnly,placeholder:placeholder,showPlaceholder:placeholder!=='',sourceEditor:this.options.codeEditor?this.proxy(this.makeSourceEditor):'area',beautifyHTML:false,askBeforePasteHTML:false,askBeforePasteFromWord:false,defaultActionOnPaste:'insert_as_html',cleanHTML:{removeEmptyElements:false,replaceOldTags:false,denyTags:false,convertUnsafeEmbeds:false,sandboxIframesInContent:false,fillEmptyParagraph:false,collapseEmptyValueToEmptyString:true},addNewLineTagsTriggers:Jodit.atom(this.splitList(this.options.lineBreakerTags,DEFAULT_LINE_BREAKER_TAGS)),wrapNodes:{exclude:new Set(['br','hr'].concat(this.splitList(this.options.noWrapTags,DEFAULT_NO_WRAP_TAGS)))
 },popup:{img:Jodit.atom(this.listControls(Jodit.defaultOptions.popup.img)),cells:Jodit.atom(this.listControls(Jodit.defaultOptions.popup.cells).concat([this.tableStyleControl('tableStyle',trans('table_style'),'icon-paint-brush',this.options.tableStyles||DEFAULT_TABLE_STYLES,this.proxy(this.selectedTables)),this.tableStyleControl('tableCellStyle',trans('cell_style'),'icon-magic',this.options.tableCellStyles||DEFAULT_TABLE_CELL_STYLES,this.proxy(this.selectedCells))]))},enableDragAndDropFileToEditor:!readOnly,uploader:this.makeUploaderOptions(),video:{parseUrlToVideoEmbed:function(url){self.insertVideo(url,url.substring(url.lastIndexOf('/')+1))
 return''}},image:{availableClasses:Jodit.atom(this.styleList(this.options.imageStyles,{'oc-img-rounded':'Rounded','oc-img-bordered':'Bordered'}))},link:{modeClassName:'select',selectMultipleClassName:false,selectOptionsClassName:Jodit.atom($.map(this.options.linkStyles||{'oc-link-green':'Green','oc-link-strong':'Thick'},function(text,value){return{value:value,text:text}}))}}
 options.height=this.$el.hasClass('stretch')?'100%':$('.height-indicator',this.$el).height()||200
@@ -197,9 +197,7 @@ var last=template.content.lastElementChild
 if(last&&!last.nextSibling&&$(last).is('p')&&$(last).prev().is('figure')&&this.isEmptyParagraph($(last))){$(last).remove()}$(template.content.querySelectorAll('[data-video], [data-audio]')).each(function(){$(this).removeAttr('contenteditable data-ui-block tabindex draggable').removeClass('fr-draggable fr-dragging')
 if(!this.getAttribute('class')){this.removeAttribute('class')}})
 return template.innerHTML}
-RichEditor.prototype.makeUiBlockElement=function(){var $node=$('<figure contenteditable="false" tabindex="0" data-ui-block="true">&nbsp;</figure>')
-$node.get(0).contentEditable=false
-return $node}
+RichEditor.prototype.makeUiBlockElement=function(){return $('<figure contenteditable="false" tabindex="0" data-ui-block="true">&nbsp;</figure>')}
 RichEditor.prototype.handleUiBlocksKeydown=function(ev){if(ev.key!=='ArrowDown'&&ev.key!=='ArrowUp'&&ev.key!=='Backspace'&&ev.key!=='Delete'){return}var $block=this.currentBlock()
 if(!$block.length){return}switch(ev.key){case'ArrowUp':if(this.focusUiBlock($block.prev())){ev.preventDefault()}break
 case'ArrowDown':if(this.focusUiBlock($block.next())){ev.preventDefault()}break
@@ -450,6 +448,5 @@ return this}
 $(document).render(function(){$('[data-control="richeditor"]').richEditor()})
 window.richeditorPageLinksSelectPage=function($form){var editor=pageLinksEditor
 if(!editor){return}$(editor.jodit.editor).one('hidden.oc.popup',function(){editor.setLinkFromPopup($form)})}
-if($.wn===undefined)$.wn={}
 if($.oc===undefined)$.oc=$.wn
 $.wn.richEditorButtons=['paragraph','paragraphStyle','quote','bold','italic','align','ol','ul','table','link','image','video','audio','file','hr','fullsize','source']}(window.jQuery);
