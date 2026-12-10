@@ -17,6 +17,9 @@ describe('Rich editor form widget (Jodit)', function () {
                         },
                     });
                     window.globalEvents = [];
+                    window.ocSanitize = function (html) {
+                        return html;
+                    };
                     window.Snowboard = {
                         globalEvent: function (name, widget) {
                             window.globalEvents.push([name, widget]);

@@ -204,9 +204,7 @@
         var options = this.makeJoditOptions()
 
         // Lets plugins change the Jodit options, such as its buttons and controls, before the editor starts
-        if (window.Snowboard) {
-            Snowboard.globalEvent('formwidgets.richeditor.beforeInit', this, options)
-        }
+        Snowboard.globalEvent('formwidgets.richeditor.beforeInit', this, options)
 
         this.jodit = Jodit.make(this.$textarea.get(0), options)
         this.editor.attach(this.jodit)
@@ -239,9 +237,7 @@
 
         this.$textarea.trigger('init.oc.richeditor', [this])
 
-        if (window.Snowboard) {
-            Snowboard.globalEvent("formwidgets.richeditor.init", this)
-        }
+        Snowboard.globalEvent('formwidgets.richeditor.init', this)
     }
 
     RichEditor.prototype.makeJoditOptions = function() {
@@ -263,7 +259,7 @@
                 readonly: readOnly,
                 placeholder: placeholder,
                 showPlaceholder: placeholder !== '',
-                sourceEditor: this.options.codeEditor && window.Snowboard ? this.proxy(this.makeSourceEditor) : 'area',
+                sourceEditor: this.options.codeEditor ? this.proxy(this.makeSourceEditor) : 'area',
                 beautifyHTML: false,
                 askBeforePasteHTML: false,
                 askBeforePasteFromWord: false,
@@ -1553,9 +1549,7 @@
     // ============================
 
     RichEditor.prototype.dispose = function() {
-        if (this.editor) {
-            this.editor.events.trigger('destroy')
-        }
+        this.editor.events.trigger('destroy')
 
         this.unregisterHandlers()
 
@@ -1563,9 +1557,7 @@
             pageLinksEditor = null
         }
 
-        if (this.jodit) {
-            this.jodit.destruct()
-        }
+        this.jodit.destruct()
 
         this.$textarea.removeData('froala.editor')
         this.$el.removeData('oc.richEditor oc.richeditor')
@@ -1757,7 +1749,7 @@
     }
 
     RichEditor.prototype.isCodeViewActive = function() {
-        return !!this.jodit && this.jodit.getRealMode() === MODE_SOURCE
+        return this.jodit.getRealMode() === MODE_SOURCE
     }
 
     RichEditor.prototype.getElement = function() {
@@ -1910,11 +1902,7 @@
 
         html = this.editor.events.chainTrigger('paste.beforeCleanup', html)
 
-        if (typeof window.ocSanitize === 'function') {
-            html = window.ocSanitize(html)
-        }
-
-        return this.cleanFragment(html)
+        return this.cleanFragment(ocSanitize(html))
     }
 
     /*
@@ -1998,10 +1986,6 @@
      * Before a form request, copies the editor HTML into the textarea, including HTML typed in the source view.
      */
     RichEditor.prototype.onFormBeforeRequest = function(ev) {
-        if (!this.jodit) {
-            return
-        }
-
         var source = this.isCodeViewActive() ? this.getSourceCode() : null
 
         if (typeof source === 'string') {
@@ -2183,7 +2167,7 @@
 
         this.language = {
             translate: function (text) {
-                return self.jodit ? self.jodit.i18n(text) : text
+                return self.jodit.i18n(text)
             }
         }
 
