@@ -1556,14 +1556,12 @@
             return
         }
 
-        var selected = this.restoreAndGetSelectedText(),
-            range = this.jodit.s.range
+        var selected = this.restoreAndGetSelectedText()
 
-        if ($.trim(selected) !== '' && range && !range.collapsed) {
-            var link = this.jodit.createInside.element('a')
-            link.setAttribute('href', href)
-            link.appendChild(range.extractContents())
-            range.insertNode(link)
+        if ($.trim(selected) !== '' && !this.jodit.s.isCollapsed()) {
+            this.jodit.s.wrapInTag('a').forEach(function (link) {
+                link.setAttribute('href', href)
+            })
             this.jodit.synchronizeValues()
             return
         }

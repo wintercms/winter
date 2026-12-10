@@ -991,6 +991,22 @@ describe('Rich editor form widget (Jodit)', function () {
                 expect(page.widget.getContent()).toContain('<a href="/about">About</a>');
             });
         });
+
+        it('links the selected text in each paragraph when the selection spans paragraphs', function (done) {
+            run(done, '', '<p>ab</p><p>cd</p>', null, function (page) {
+                var $ = page.$;
+                var $form = $('<form><select name="pagelink"><option value="/x" selected>X</option></select></form>');
+                var paragraphs = page.widget.jodit.editor.querySelectorAll('p');
+                var range = page.window.document.createRange();
+
+                range.setStart(paragraphs[0].firstChild, 1);
+                range.setEnd(paragraphs[1].firstChild, 1);
+                page.widget.jodit.s.selectRange(range);
+                page.widget.setLinkFromPopup($form);
+
+                expect(page.widget.getContent()).toBe('<p>a<a href="/x">b</a></p><p><a href="/x">c</a>d</p>');
+            });
+        });
     });
 
     describe('Media Manager', function () {

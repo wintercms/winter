@@ -300,11 +300,8 @@ RichEditor.prototype.openPageLinks=function(){this.saveSelection()
 pageLinksEditor=this
 $(this.jodit.editor).popup({handler:this.options.linksHandler})}
 RichEditor.prototype.setLinkFromPopup=function($form){var $select=$('select[name=pagelink]',$form),href=$select.val(),text=$.trim($('option:selected',$select).text())
-if(!href){return}var selected=this.restoreAndGetSelectedText(),range=this.jodit.s.range
-if($.trim(selected)!==''&&range&&!range.collapsed){var link=this.jodit.createInside.element('a')
-link.setAttribute('href',href)
-link.appendChild(range.extractContents())
-range.insertNode(link)
+if(!href){return}var selected=this.restoreAndGetSelectedText()
+if($.trim(selected)!==''&&!this.jodit.s.isCollapsed()){this.jodit.s.wrapInTag('a').forEach(function(link){link.setAttribute('href',href)})
 this.jodit.synchronizeValues()
 return}this.insertHtml($('<div />').append($('<a />').attr('href',href).text(text)).html())}
 RichEditor.prototype.dispose=function(){if(this.editor){this.editor.events.trigger('destroy')}this.unregisterHandlers()
