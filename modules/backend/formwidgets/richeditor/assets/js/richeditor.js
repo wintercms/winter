@@ -420,9 +420,9 @@
                         'oc-text-spaced': 'Spaced',
                         'oc-text-uppercase': 'Uppercase'
                     }),
-                    exec: this.listExec(function (jodit, current, options) {
+                    childExec: function (jodit, current, options) {
                         self.toggleBlockClass(options.control.args[0])
-                    })
+                    }
                 },
                 // The list nests the block in a quote or takes a level away
                 quote: {
@@ -432,13 +432,14 @@
                         increase: trans('quote_increase', 'Increase'),
                         decrease: trans('quote_decrease', 'Decrease')
                     }),
-                    exec: this.listExec(function (jodit, current, options) {
+                    childExec: function (jodit, current, options) {
                         self.changeQuoteLevel(options.control.args[0])
-                    })
+                    }
                 },
                 classSpan: {
                     list: Jodit.atom(FE.DEFAULTS.inlineClasses || DEFAULT_INLINE_CLASSES),
-                    exec: this.listExec(defaults.classSpan.exec)
+                    childExec: defaults.classSpan.exec,
+                    exec: null
                 },
                 // The colour button opens its popup rather than repeat the last colour
                 brush: {
@@ -458,7 +459,7 @@
 
                         return $('<div />').append($('<span />').attr('style', styles[label]).text(label)).html()
                     },
-                    exec: this.listExec(function (jodit, current, options) {
+                    childExec: function (jodit, current, options) {
                         var args = options.control.args,
                             styles = FE.DEFAULTS.inlineStyles || DEFAULT_INLINE_STYLES
 
@@ -466,7 +467,7 @@
                             jodit.s.commitStyle({ attributes: { style: self.parseCss(styles[args[0]]) } })
                             jodit.synchronizeValues()
                         }
-                    })
+                    }
                 },
                 emoticons: {
                     icon: this.defineIcon('emoticons', 'icon-smile-o'),
@@ -1260,7 +1261,7 @@
 
                 return !!(args && hasClass(getTargets(editor), args[0]))
             },
-            exec: this.listExec(function (editor, current, options) {
+            childExec: function (editor, current, options) {
                 var args = options.control.args,
                     targets = getTargets(editor)
 
@@ -1279,23 +1280,7 @@
                 })
 
                 editor.synchronizeValues()
-            })
-        }
-    }
-
-    /*
-     * Returns the exec of a dropdown control, which runs for an item of its list. For the button itself it
-     * returns false, so that Jodit opens the list from the whole button.
-     */
-    RichEditor.prototype.listExec = function(exec) {
-        return function (jodit, current, options) {
-            var args = options && options.control && options.control.args
-
-            if (!args || !args.length) {
-                return false
             }
-
-            return exec.apply(this, arguments)
         }
     }
 
@@ -1303,11 +1288,9 @@
      * Returns the controls of a Jodit popup with the dropdowns among them opening their list from the whole button.
      */
     RichEditor.prototype.listControls = function(controls) {
-        var self = this
-
         return controls.map(function (control) {
             return control.list && typeof control.exec === 'function'
-                ? $.extend({}, control, { exec: self.listExec(control.exec) })
+                ? $.extend({}, control, { childExec: control.exec, exec: null })
                 : control
         })
     }

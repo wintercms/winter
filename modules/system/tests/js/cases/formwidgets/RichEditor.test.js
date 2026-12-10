@@ -313,7 +313,7 @@ describe('Rich editor form widget (Jodit)', function () {
             run(done, '', '<p>abc</p>', null, function (page) {
                 var jodit = page.widget.editor.jodit;
                 jodit.s.select(jodit.editor.querySelector('p').firstChild);
-                jodit.o.controls.inlineStyle.exec(jodit, null, {control: {args: ['Big Red']}});
+                jodit.o.controls.inlineStyle.childExec(jodit, null, {control: {args: ['Big Red']}});
 
                 expect(page.widget.getContent()).toBe('<p><span style="font-size: 20px; color: red;">abc</span></p>');
                 expect(jodit.o.controls.inlineStyle.childTemplate(jodit, 'Big Red', 'Big Red'))
@@ -326,7 +326,7 @@ describe('Rich editor form widget (Jodit)', function () {
                 var jodit = page.widget.editor.jodit,
                     quote = function (change) {
                         jodit.s.setCursorIn(jodit.editor.querySelector('p'));
-                        jodit.o.controls.quote.exec(jodit, null, {control: {args: [change]}});
+                        jodit.o.controls.quote.childExec(jodit, null, {control: {args: [change]}});
                     };
 
                 quote('increase');
@@ -339,30 +339,30 @@ describe('Rich editor form widget (Jodit)', function () {
             });
         });
 
-        it('opens the list of a dropdown from the whole button, as Froala did, rather than run it', function (done) {
-            run(done, '', '<p>a</p>', null, function (page) {
+        it('opens the list of a dropdown from the whole button rather than run it', function (done) {
+            run(done, 'data-toolbar-buttons="paragraphStyle,quote,classSpan,inlineStyle,brush,paragraph"', '<p>a</p>', null, function (page) {
                 var jodit = page.widget.editor.jodit,
-                    controls = jodit.o.controls,
                     lists = jodit.o.popup.cells.concat(jodit.o.popup.img).filter(function (control) {
-                        return control.list && control.exec;
+                        return control.list;
                     });
 
                 jodit.s.setCursorIn(jodit.editor.querySelector('p'));
 
-                // Jodit opens the list of a button when its exec returns false
-                ['paragraphStyle', 'quote', 'classSpan', 'inlineStyle', 'brush'].forEach(function (name) {
-                    expect(controls[name].exec(jodit, null, {control: controls[name]})).toBe(false);
-                });
-                expect(lists.map(function (control) {
-                    return control.name;
-                })).toEqual(['valign', 'addcolumn', 'addrow', 'deleteTable', 'tableStyle', 'tableCellStyle', 'valign', 'left']);
-                lists.forEach(function (control) {
-                    expect(control.exec(jodit, null, {control: control})).toBe(false);
+                ['paragraphStyle', 'quote', 'classSpan', 'inlineStyle', 'brush', 'paragraph'].forEach(function (name) {
+                    var button = jodit.container.querySelector('.jodit-toolbar-button_' + name + ' .jodit-toolbar-button__button');
+
+                    page.$(page.window.document.body).find('.jodit-popup').remove();
+                    button.dispatchEvent(new page.window.MouseEvent('click', { bubbles: true }));
+
+                    expect([name, page.window.document.querySelectorAll('.jodit-popup').length]).toEqual([name, 1]);
                 });
 
-                ['paragraph', 'fontsize', 'font', 'align'].forEach(function (name) {
-                    expect(controls[name].exec).toBeUndefined();
-                });
+                // The dropdowns of the table and image popups run only for an item of their list
+                expect(lists.filter(function (control) {
+                    return control.exec;
+                }).map(function (control) {
+                    return control.name;
+                })).toEqual([]);
 
                 expect(page.widget.getContent()).toBe('<p>a</p>');
             });
@@ -878,7 +878,7 @@ describe('Rich editor form widget (Jodit)', function () {
         function apply(page, name, className) {
             var control = cellControl(page, name);
 
-            control.exec(page.widget.jodit, null, { control: { args: [className] } });
+            control.childExec(page.widget.jodit, null, { control: { args: [className] } });
         }
 
         it('lists the default table and cell styles in the table popup', function (done) {
