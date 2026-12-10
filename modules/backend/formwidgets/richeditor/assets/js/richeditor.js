@@ -131,8 +131,8 @@
     /*
      * Returns a label in the backend language, from the richeditor section of the client language files.
      */
-    function trans(key, fallback) {
-        return $.wn.lang.get('richeditor.' + key, fallback)
+    function trans(key) {
+        return $.wn.lang.get('richeditor.' + key)
     }
 
     var pageLinksEditor = null
@@ -281,9 +281,9 @@
                 popup: {
                     img: Jodit.atom(this.listControls(Jodit.defaultOptions.popup.img)),
                     cells: Jodit.atom(this.listControls(Jodit.defaultOptions.popup.cells).concat([
-                        this.tableStyleControl('tableStyle', trans('table_style', 'Table Style'), 'icon-paint-brush',
+                        this.tableStyleControl('tableStyle', trans('table_style'), 'icon-paint-brush',
                             this.options.tableStyles || DEFAULT_TABLE_STYLES, this.proxy(this.selectedTables)),
-                        this.tableStyleControl('tableCellStyle', trans('cell_style', 'Cell Style'), 'icon-magic',
+                        this.tableStyleControl('tableCellStyle', trans('cell_style'), 'icon-magic',
                             this.options.tableCellStyles || DEFAULT_TABLE_CELL_STYLES, this.proxy(this.selectedCells))
                     ]))
                 },
@@ -409,7 +409,7 @@
                 },
                 paragraphStyle: {
                     icon: this.defineIcon('paragraphStyle', 'icon-magic'),
-                    tooltip: trans('paragraph_style', 'Paragraph Style'),
+                    tooltip: trans('paragraph_style'),
                     list: Jodit.atom(this.options.paragraphStyles || {
                         'oc-text-gray': 'Gray',
                         'oc-text-bordered': 'Bordered',
@@ -423,10 +423,10 @@
                 // The list nests the block in a quote or takes a level away
                 quote: {
                     icon: this.defineIcon('quote', 'icon-quote-left'),
-                    tooltip: trans('quote', 'Quote'),
+                    tooltip: trans('quote'),
                     list: Jodit.atom({
-                        increase: trans('quote_increase', 'Increase'),
-                        decrease: trans('quote_decrease', 'Decrease')
+                        increase: trans('quote_increase'),
+                        decrease: trans('quote_decrease')
                     }),
                     childExec: function (jodit, current, options) {
                         self.changeQuoteLevel(options.control.args[0])
@@ -445,7 +445,7 @@
                 },
                 inlineStyle: {
                     icon: this.defineIcon('inlineStyle', 'icon-paint-brush'),
-                    tooltip: trans('inline_style', 'Inline Style'),
+                    tooltip: trans('inline_style'),
                     list: Jodit.atom($.map(FE.DEFAULTS.inlineStyles || DEFAULT_INLINE_STYLES, function (css, label) {
                         return label
                     })),
@@ -467,14 +467,14 @@
                 },
                 emoticons: {
                     icon: this.defineIcon('emoticons', 'icon-smile-o'),
-                    tooltip: trans('emoticons', 'Emoticons'),
+                    tooltip: trans('emoticons'),
                     popup: function (jodit, current, close) {
                         return self.emoticonsPopup(close)
                     }
                 },
                 pageLinks: {
                     icon: this.defineIcon('pageLinks', 'icon-search'),
-                    tooltip: trans('choose_link', 'Choose Link'),
+                    tooltip: trans('choose_link'),
                     exec: function () {
                         self.openPageLinks()
                     }
@@ -484,10 +484,10 @@
                 // Without Jodit's Upload tab
                 video: $.extend(this.browsePopupControl('video', this.browseVideos, true), {
                     icon: this.defineIcon('video', 'icon-video-camera'),
-                    tooltip: trans('insert_video', 'Insert Video')
+                    tooltip: trans('insert_video')
                 }),
-                mmAudio: this.mediaControl('mmAudio', 'icon-volume-up', trans('insert_audio', 'Insert Audio'), this.browseAudio),
-                audio: this.mediaControl('audio', 'icon-volume-up', trans('insert_audio', 'Insert Audio'), this.promptAudio)
+                mmAudio: this.mediaControl('mmAudio', 'icon-volume-up', trans('insert_audio'), this.browseAudio),
+                audio: this.mediaControl('audio', 'icon-volume-up', trans('insert_audio'), this.promptAudio)
             }
 
         $.each(FE.COMMANDS, function (name, command) {
@@ -540,7 +540,7 @@
         var $buttons = $(box).find('.jodit-tabs__buttons').first(),
             button = new Jodit.modules.UIButton(jodit, {
                 icon: { name: 'folder' },
-                text: trans('browse', 'Browse')
+                text: trans('browse')
             }),
             count = $buttons.children().length + 1
 
@@ -836,7 +836,7 @@
                     return xhr
                 }
             }).then(function (result) {
-                resolve(result && result.link ? result : { error: result && result.error || trans('upload_failed', 'Something went wrong. Please try again.') })
+                resolve(result && result.link ? result : { error: result && result.error || trans('upload_failed') })
             }, function (xhr, textStatus) {
                 var text = $.trim(xhr.responseText || '')
 
@@ -845,7 +845,7 @@
                     text = ''
                 }
 
-                resolve({ error: text || trans('upload_failed', 'Something went wrong. Please try again.') })
+                resolve({ error: text || trans('upload_failed') })
             })
         })
     }
@@ -1424,7 +1424,7 @@
 
             $.each(items, function (index, item) {
                 if (item.documentType !== 'image') {
-                    $.wn.alert($.wn.lang.get('mediamanager.invalid_image_invalid_insert', 'The file "' + item.title + '" is not an image.'))
+                    $.wn.alert($.wn.lang.get('mediamanager.invalid_image_invalid_insert'))
                     return
                 }
 
@@ -1486,7 +1486,7 @@
         }
 
         if (type !== 'file' && items[0].documentType !== type) {
-            $.wn.alert($.wn.lang.get('mediamanager.invalid_' + type + '_invalid_insert', 'The file "' + items[0].title + '" is not supported.'))
+            $.wn.alert($.wn.lang.get('mediamanager.invalid_' + type + '_invalid_insert'))
             return false
         }
 
@@ -1498,7 +1498,7 @@
 
         this.saveSelection()
 
-        this.jodit.prompt('URL', trans('insert_audio', 'Insert Audio'), function (url) {
+        this.jodit.prompt('URL', trans('insert_audio'), function (url) {
             if (url) {
                 self.insertAudio(url, url.substring(url.lastIndexOf('/') + 1))
             }

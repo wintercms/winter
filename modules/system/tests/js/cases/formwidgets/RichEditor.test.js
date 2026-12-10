@@ -1036,12 +1036,14 @@ describe('Rich editor form widget (Jodit)', function () {
 
         it('keeps the Media Manager open and inserts nothing for a file that is not an image', function (done) {
             run(done, '', '<p>a</p>', null, function (page) {
-                page.$.wn.alert = function () {};
-                page.$.wn.lang = { get: function (key, fallback) { return fallback; } };
+                var alerts = [];
+
+                page.$.wn.alert = function (message) { alerts.push(message); };
                 var popup = browse(page, 'browseImages', [{ documentType: 'document', publicUrl: '/media/a.pdf', title: 'a.pdf' }]);
 
                 expect(popup.hidden).toBe(false);
                 expect(page.widget.getContent()).toBe('<p>a</p>');
+                expect(alerts).toEqual(['The selected file is not an image.']);
             });
         });
     });

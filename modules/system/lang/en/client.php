@@ -43,6 +43,9 @@ return [
         'invalid_image_empty_insert' => 'Please select image(s) to insert.',
         'invalid_video_empty_insert' => 'Please select a video file to insert.',
         'invalid_audio_empty_insert' => 'Please select an audio file to insert.',
+        'invalid_image_invalid_insert' => 'The selected file is not an image.',
+        'invalid_video_invalid_insert' => 'The selected file is not a video.',
+        'invalid_audio_invalid_insert' => 'The selected file is not an audio file.',
     ],
     'alert' => [
         'confirm_button_text' => 'OK',
