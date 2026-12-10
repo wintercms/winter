@@ -1063,13 +1063,9 @@
             return
         }
 
-        var $block = $(this.jodit.s.current())
+        var $block = this.currentBlock()
 
-        if ($block.is('br') || $block.get(0) && $block.get(0).nodeType === 3) {
-            $block = $block.parent()
-        }
-
-        if (!$block.length || !$.contains(this.jodit.editor, $block.get(0))) {
+        if (!$block.length) {
             return
         }
 
@@ -1164,7 +1160,7 @@
     }
 
     RichEditor.prototype.restoreSelection = function() {
-        if ($('[data-jodit-selection_marker]', this.jodit.editor).length) {
+        if (this.jodit.s.hasMarkers) {
             this.jodit.s.restore()
         }
         else if (!this.jodit.s.isFocused()) {
@@ -1255,9 +1251,9 @@
      * Nests the block at the cursor in a new quote, or takes the innermost quote around it away.
      */
     RichEditor.prototype.changeQuoteLevel = function(change) {
-        var $block = $(this.jodit.s.current()).closest(BLOCKS)
+        var $block = this.currentBlock()
 
-        if (!$block.length || !$.contains(this.jodit.editor, $block.get(0))) {
+        if (!$block.length) {
             return
         }
 
@@ -1328,12 +1324,21 @@
     }
 
     RichEditor.prototype.toggleBlockClass = function(className) {
-        var $block = $(this.jodit.s.current()).closest(BLOCKS)
+        var $block = this.currentBlock()
 
-        if ($block.length && $.contains(this.jodit.editor, $block.get(0))) {
+        if ($block.length) {
             $block.toggleClass(className)
             this.jodit.synchronizeValues()
         }
+    }
+
+    /*
+     * Returns the block in the editor that holds the cursor, or an empty set when there is none.
+     */
+    RichEditor.prototype.currentBlock = function() {
+        var $block = $(this.jodit.s.current()).closest(BLOCKS)
+
+        return $block.length && $.contains(this.jodit.editor, $block.get(0)) ? $block : $()
     }
 
     // MEDIA AND LINKS

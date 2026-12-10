@@ -200,8 +200,8 @@ return template.innerHTML}
 RichEditor.prototype.makeUiBlockElement=function(){var $node=$('<figure contenteditable="false" tabindex="0" data-ui-block="true">&nbsp;</figure>')
 $node.get(0).contentEditable=false
 return $node}
-RichEditor.prototype.handleUiBlocksKeydown=function(ev){if(ev.key!=='ArrowDown'&&ev.key!=='ArrowUp'&&ev.key!=='Backspace'&&ev.key!=='Delete'){return}var $block=$(this.jodit.s.current())
-if($block.is('br')||$block.get(0)&&$block.get(0).nodeType===3){$block=$block.parent()}if(!$block.length||!$.contains(this.jodit.editor,$block.get(0))){return}switch(ev.key){case'ArrowUp':if(this.focusUiBlock($block.prev())){ev.preventDefault()}break
+RichEditor.prototype.handleUiBlocksKeydown=function(ev){if(ev.key!=='ArrowDown'&&ev.key!=='ArrowUp'&&ev.key!=='Backspace'&&ev.key!=='Delete'){return}var $block=this.currentBlock()
+if(!$block.length){return}switch(ev.key){case'ArrowUp':if(this.focusUiBlock($block.prev())){ev.preventDefault()}break
 case'ArrowDown':if(this.focusUiBlock($block.next())){ev.preventDefault()}break
 case'Delete':this.clearEmptyBesideUiBlock($block.next(),$block,ev)
 break
@@ -231,7 +231,7 @@ this.jodit.synchronizeValues()
 break
 default:return}ev.preventDefault()}
 RichEditor.prototype.saveSelection=function(){if(this.jodit.s.isFocused()){this.jodit.s.save()}}
-RichEditor.prototype.restoreSelection=function(){if($('[data-jodit-selection_marker]',this.jodit.editor).length){this.jodit.s.restore()}else if(!this.jodit.s.isFocused()){this.jodit.s.focus()}}
+RichEditor.prototype.restoreSelection=function(){if(this.jodit.s.hasMarkers){this.jodit.s.restore()}else if(!this.jodit.s.isFocused()){this.jodit.s.focus()}}
 RichEditor.prototype.tableStyleControl=function(name,tooltip,iconClass,styles,getTargets){var hasClass=function(targets,className){return targets.length>0&&targets.every(function(target){return target.classList.contains(className)})}
 return{name:name,tooltip:tooltip,icon:this.defineIcon(name,iconClass),list:Jodit.atom(styles),childTemplate:function(editor,key,value){return value},isChildActive:function(editor,button){var args=button&&button.control&&button.control.args
 return!!(args&&hasClass(getTargets(editor),args[0]))},childExec:function(editor,current,options){var args=options.control.args,targets=getTargets(editor)
@@ -245,8 +245,8 @@ RichEditor.prototype.selectedTables=function(editor){var tables=[]
 this.selectedCells(editor).forEach(function(cell){var table=$(cell).closest('table').get(0)
 if(table&&tables.indexOf(table)===-1){tables.push(table)}})
 return tables}
-RichEditor.prototype.changeQuoteLevel=function(change){var $block=$(this.jodit.s.current()).closest(BLOCKS)
-if(!$block.length||!$.contains(this.jodit.editor,$block.get(0))){return}if($block.is('li')){$block=$block.closest('ul, ol')}this.jodit.s.save()
+RichEditor.prototype.changeQuoteLevel=function(change){var $block=this.currentBlock()
+if(!$block.length){return}if($block.is('li')){$block=$block.closest('ul, ol')}this.jodit.s.save()
 if(change==='decrease'){var $quote=$block.closest('blockquote')
 if($quote.length&&$.contains(this.jodit.editor,$quote.get(0))){$quote.replaceWith($quote.contents())}}else{$block.wrap('<blockquote></blockquote>')}this.jodit.s.restore()
 this.jodit.synchronizeValues()}
@@ -262,9 +262,11 @@ $popup.on('click','.richeditor-emoticon',function(){close()
 self.jodit.s.insertHTML(document.createTextNode($(this).text()))
 self.jodit.synchronizeValues()})
 return $popup.get(0)}
-RichEditor.prototype.toggleBlockClass=function(className){var $block=$(this.jodit.s.current()).closest(BLOCKS)
-if($block.length&&$.contains(this.jodit.editor,$block.get(0))){$block.toggleClass(className)
+RichEditor.prototype.toggleBlockClass=function(className){var $block=this.currentBlock()
+if($block.length){$block.toggleClass(className)
 this.jodit.synchronizeValues()}}
+RichEditor.prototype.currentBlock=function(){var $block=$(this.jodit.s.current()).closest(BLOCKS)
+return $block.length&&$.contains(this.jodit.editor,$block.get(0))?$block:$()}
 RichEditor.prototype.openMediaManager=function(cropAndInsertButton,onInsert){var self=this
 this.saveSelection()
 new $.wn.mediaManager.popup({alias:'ocmediamanager',cropAndInsertButton:cropAndInsertButton,onInsert:function(items){if(onInsert.call(self,items)!==false){this.hide()}}})}
