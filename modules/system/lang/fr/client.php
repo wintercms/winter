@@ -101,5 +101,19 @@ return [
             'open' => 'Ouvrir',
             'cancel' => 'Annuler'
         ]
-    ]
+    ],
+    'richeditor' => [
+        'paragraph_style' => 'Style de paragraphe',
+        'quote' => 'Citation',
+        'quote_increase' => 'Augmenter',
+        'quote_decrease' => 'Diminuer',
+        'choose_link' => 'Choisir le lien',
+        'browse' => 'Parcourir',
+        'table_style' => 'Style de tableau',
+        'cell_style' => 'Style de cellule',
+        'upload_failed' => 'Quelque chose a mal tourné. Veuillez réessayer.',
+        'inline_style' => 'Style en ligne',
+        'emoticons' => 'Émoticônes',
+        'insert_video' => 'Insérer une vidéo',
+    ],
 ];

@@ -84,5 +84,19 @@ return [
             'open' => 'Ava',
             'cancel' => 'Loobu'
         ]
-    ]
+    ],
+    'richeditor' => [
+        'paragraph_style' => 'Paragrahv stiil',
+        'quote' => 'Tsitaat',
+        'quote_increase' => 'Suurendama',
+        'quote_decrease' => 'Vähenda',
+        'choose_link' => 'Vali link',
+        'browse' => 'sirvida',
+        'table_style' => 'Tabel stiili',
+        'cell_style' => 'Lahter stiili',
+        'upload_failed' => 'Midagi läks valesti. Palun proovi uuesti.',
+        'inline_style' => 'Järjekorras stiil',
+        'emoticons' => 'Emotikonid',
+        'insert_video' => 'Lisa video',
+    ],
 ];

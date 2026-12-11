@@ -102,5 +102,19 @@ return [
             'open' => 'Apri',
             'cancel' => 'Annulla',
         ]
-    ]
+    ],
+    'richeditor' => [
+        'paragraph_style' => 'Stile Paragrafo',
+        'quote' => 'Citazione',
+        'quote_increase' => 'Aumenta',
+        'quote_decrease' => 'Diminuisci',
+        'choose_link' => 'Scegli Link',
+        'browse' => 'Sfoglia',
+        'table_style' => 'Stile Tabella',
+        'cell_style' => 'Stile Cella',
+        'upload_failed' => 'Qualcosa non ha funzionato. Riprova, per favore.',
+        'inline_style' => 'Stile in Linea',
+        'emoticons' => 'Emoticon',
+        'insert_video' => 'Inserisci Video',
+    ],
 ];

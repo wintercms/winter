@@ -102,4 +102,18 @@ return [
             'cancel' => 'Отмена',
         ],
     ],
+    'richeditor' => [
+        'paragraph_style' => 'Стиль абзаца',
+        'quote' => 'Цитата',
+        'quote_increase' => 'Увеличение',
+        'quote_decrease' => 'Снижение',
+        'choose_link' => 'Выберите ссылку',
+        'browse' => 'Загруженные изображения',
+        'table_style' => 'Стиль таблицы',
+        'cell_style' => 'Стиль ячейки',
+        'upload_failed' => 'Что-то пошло не так. Пожалуйста, попробуйте еще раз.',
+        'inline_style' => 'Встроенный стиль',
+        'emoticons' => 'Смайлики',
+        'insert_video' => 'Вставить видео',
+    ],
 ];

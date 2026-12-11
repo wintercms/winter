@@ -95,5 +95,19 @@ return [
             'open' => 'Mở ra',
             'cancel' => 'Bỏ qua'
         ]
-    ]
+    ],
+    'richeditor' => [
+        'paragraph_style' => 'Kiểu đoạn văn bản',
+        'quote' => 'Trích dẫn',
+        'quote_increase' => 'Tăng',
+        'quote_decrease' => 'Giảm',
+        'choose_link' => 'Chọn link',
+        'browse' => 'Duyệt file',
+        'table_style' => 'Kiểu bảng',
+        'cell_style' => 'Kiểu ô',
+        'upload_failed' => 'Có lỗi xảy ra. Vui lòng thử lại sau.',
+        'inline_style' => 'Kiểu dòng',
+        'emoticons' => 'Biểu tượng cảm xúc',
+        'insert_video' => 'Chèn video',
+    ],
 ];

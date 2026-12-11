@@ -58,9 +58,9 @@
         <?php if (isset($tableCellStyles)): ?>
             data-table-cell-styles="<?= e(json_encode($tableCellStyles)) ?>"
         <?php endif ?>
+        data-code-editor="<?= e(json_encode($codeEditor)) ?>"
         data-links-handler="<?= $this->getEventHandler('onLoadPageLinksForm') ?>"
         data-upload-handler="<?= $this->getEventHandler('onUpload') ?>"
-        data-ace-vendor-path="<?= Url::asset('/modules/backend/assets/vendor/ace') ?>"
         data-control="richeditor"
         <?= $field->getAttributes() ?>
     >

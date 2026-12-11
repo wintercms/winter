@@ -82,5 +82,19 @@ return [
             'min_placeholder' => '最小值',
             'max_placeholder' => '最大值',
         ],
-    ]
+    ],
+    'richeditor' => [
+        'paragraph_style' => '段落樣式',
+        'quote' => '引文',
+        'quote_increase' => '縮排',
+        'quote_decrease' => '去除縮排',
+        'choose_link' => '選擇連結',
+        'browse' => '瀏覽',
+        'table_style' => '表樣式',
+        'cell_style' => '儲存格樣式',
+        'upload_failed' => '錯誤，請再試一次。',
+        'inline_style' => '內聯樣式',
+        'emoticons' => '表情',
+        'insert_video' => '插入影片',
+    ],
 ];

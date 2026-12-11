@@ -91,17 +91,16 @@ class EditorSetting extends Model
     ];
 
     /**
-     * Editor toolbar presets for Froala.
+     * Rich editor toolbar presets.
      */
     protected $editorToolbarPresets = [
-        'default' => 'paragraphFormat, paragraphStyle, quote, bold, italic, align, formatOL, formatUL, insertTable,
-                      insertLink, insertImage, insertVideo, insertAudio, insertFile, insertHR, html',
-        'minimal' => 'paragraphFormat, bold, italic, underline, |, insertLink, insertImage, |, html',
-        'full'    => 'undo, redo, |, bold, italic, underline, |, paragraphFormat, paragraphStyle, inlineStyle, |,
-                      strikeThrough, subscript, superscript, clearFormatting, |, fontFamily, fontSize, |, color,
-                      emoticons, -, selectAll, |, align, formatOL, formatUL, outdent, indent, quote, |, insertHR,
-                      insertLink, insertImage, insertVideo, insertAudio, insertFile, insertTable, |, selectAll,
-                      html, fullscreen',
+        'default' => 'paragraph, paragraphStyle, quote, bold, italic, align, ol, ul, table, link, image, video, audio,
+                      file, hr, source',
+        'minimal' => 'paragraph, bold, italic, underline, |, link, image, |, source',
+        'full'    => 'undo, redo, |, bold, italic, underline, |, paragraph, paragraphStyle, inlineStyle, |,
+                      strikethrough, subscript, superscript, eraser, |, font, fontsize, |, brush, emoticons, -,
+                      selectall, |, align, ol, ul, outdent, indent, quote, |, hr, link, image, video, audio, file,
+                      table, |, source, fullsize',
     ];
 
     /**

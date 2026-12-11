@@ -102,4 +102,18 @@ return [
             'cancel' => 'Скасувати',
         ],
     ],
+    'richeditor' => [
+        'paragraph_style' => 'пункт стиль',
+        'quote' => 'Цитата',
+        'quote_increase' => 'Збільшити',
+        'quote_decrease' => 'зниження',
+        'choose_link' => 'Виберіть посилання',
+        'browse' => 'переглядати',
+        'table_style' => 'Стиль таблиці',
+        'cell_style' => 'стиль комірки',
+        'upload_failed' => 'Щось пішло не так. Будь ласка спробуйте ще раз.',
+        'inline_style' => 'вбудований стиль',
+        'emoticons' => 'смайли',
+        'insert_video' => 'Вставити відео',
+    ],
 ];

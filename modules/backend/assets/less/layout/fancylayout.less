@@ -824,8 +824,8 @@ body.breadcrumb-fancy .control-breadcrumb,
     }
 }
 
-// Rich editor
-.fancy-layout *:not(.nested-form):not(.modal-body) > .form-widget > .layout-row > .control-tabs > .tab-content > .tab-pane > .form-group > .field-richeditor {
+// Rich editor that fills its tab. One that is a field among others keeps its own border.
+.fancy-layout *:not(.nested-form):not(.modal-body) > .form-widget > .layout-row > .control-tabs > .tab-content > .tab-pane > .form-group > .field-richeditor.stretch {
     border: none;
     border-left: 1px solid @color-form-field-border !important;
 
@@ -843,8 +843,8 @@ body.breadcrumb-fancy .control-breadcrumb,
 }
 
 // Rich editor when the side panel is not fixed
-body.side-panel-not-fixed .fancy-layout *:not(.nested-form):not(.modal-body) > .form-widget > .layout-row > .control-tabs > .tab-content > .tab-pane > .form-group > .field-richeditor,
-body.side-panel-not-fixed.fancy-layout *:not(.nested-form):not(.modal-body) > .form-widget > .layout-row > .control-tabs > .tab-content > .tab-pane > .form-group > .field-richeditor {
+body.side-panel-not-fixed .fancy-layout *:not(.nested-form):not(.modal-body) > .form-widget > .layout-row > .control-tabs > .tab-content > .tab-pane > .form-group > .field-richeditor.stretch,
+body.side-panel-not-fixed.fancy-layout *:not(.nested-form):not(.modal-body) > .form-widget > .layout-row > .control-tabs > .tab-content > .tab-pane > .form-group > .field-richeditor.stretch {
     border-left: none;
 }
 

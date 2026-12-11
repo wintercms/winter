@@ -1,217 +1,452 @@
-(function($){$.FroalaEditor.PLUGINS.mediaManager=function(editor){function onInsertFile(){new $.wn.mediaManager.popup({alias:'ocmediamanager',cropAndInsertButton:false,onInsert:function(items){if(!items.length){$.wn.alert($.wn.lang.get('mediamanager.invalid_file_empty_insert'))
-return}if(items.length>1){$.wn.alert($.wn.lang.get('mediamanager.invalid_file_single_insert'))
-return}var link,text=editor.selection.text(),textIsEmpty=$.trim(text)===''
-for(var i=0,len=items.length;i<len;i++){var text=textIsEmpty?items[i].title:text
-link=items[i].publicUrl}editor.events.focus(true);editor.selection.restore();editor.html.insert('<a href="'+link+'" id="fr-inserted-file" class="fr-file">'+text+'</a>');var $file=editor.$el.find('#fr-inserted-file');$file.removeAttr('id');editor.undo.saveStep()
-this.hide()}})}function onInsertImage(){var $currentImage=editor.image.get(),selection=editor.selection.get(),range=editor.selection.ranges(0);new $.wn.mediaManager.popup({alias:'ocmediamanager',cropAndInsertButton:true,onInsert:function(items){editor.selection.clear();selection.addRange(range);if(!items.length){$.wn.alert($.wn.lang.get('mediamanager.invalid_image_empty_insert'))
-return}var imagesInserted=0
-for(var i=0,len=items.length;i<len;i++){if(items[i].documentType!=='image'){$.wn.alert($.wn.lang.get('mediamanager.invalid_image_invalid_insert','The file "'+items[i].title+'" is not an image.'))
-continue}editor.image.insert(items[i].publicUrl,false,{},$currentImage)
-imagesInserted++
-if(imagesInserted==1){$currentImage=null}}if(imagesInserted!==0){this.hide()
-editor.undo.saveStep()}}})}function onInsertVideo(){new $.wn.mediaManager.popup({alias:'ocmediamanager',cropAndInsertButton:false,onInsert:function(items){if(!items.length){$.wn.alert($.wn.lang.get('mediamanager.invalid_video_empty_insert'))
-return}if(items.length>1){$.wn.alert($.wn.lang.get('mediamanager.invalid_file_single_insert'))
-return}var item=items[0]
-if(item.documentType!=='video'){$.wn.alert($.wn.lang.get('mediamanager.invalid_video_invalid_insert','The file "'+item.title+'" is not a video.'))
-return}var $richEditorNode=editor.$el.closest('[data-control="richeditor"]')
-$richEditorNode.richEditor('insertVideo',item.publicUrl,item.title)
-this.hide()}})}function onInsertAudio(){new $.wn.mediaManager.popup({alias:'ocmediamanager',cropAndInsertButton:false,onInsert:function(items){if(!items.length){$.wn.alert($.wn.lang.get('mediamanager.invalid_audio_empty_insert'))
-return}if(items.length>1){$.wn.alert($.wn.lang.get('mediamanager.invalid_file_single_insert'))
-return}var item=items[0]
-if(item.documentType!=='audio'){$.wn.alert($.wn.lang.get('mediamanager.invalid_audio_invalid_insert','The file "'+item.title+'" is not an audio file.'))
-return}var $richEditorNode=editor.$el.closest('[data-control="richeditor"]')
-$richEditorNode.richEditor('insertAudio',item.publicUrl,item.title)
-this.hide()}})}function _insertVideoFallback(link){var $richEditorNode=editor.$el.closest('[data-control="richeditor"]')
-var title=link.substring(link.lastIndexOf('/')+1)
-$richEditorNode.richEditor('insertVideo',link,title)
-editor.popups.hide('video.insert')}function _insertAudioFallback(link){var $richEditorNode=editor.$el.closest('[data-control="richeditor"]')
-var title=link.substring(link.lastIndexOf('/')+1)
-$richEditorNode.richEditor('insertAudio',link,title)
-editor.popups.hide('audio.insert')}function _init(){editor.events.on('destroy',_destroy,true)
-editor.events.on('video.linkError',_insertVideoFallback)
-editor.events.on('audio.linkError',_insertAudioFallback)}function _destroy(){}return{_init:_init,insertFile:onInsertFile,insertImage:onInsertImage,insertVideo:onInsertVideo,insertAudio:onInsertAudio}}
-if(!$.FE.PLUGINS.link||!$.FE.PLUGINS.file||!$.FE.PLUGINS.image||!$.FE.PLUGINS.video){throw new Error('Media manager plugin requires link, file, image and video plugin.');}$.FE.DEFAULTS.imageInsertButtons.push('mmImageManager');$.FE.RegisterCommand('mmImageManager',{title:'Browse',undo:false,focus:false,callback:function(){this.mediaManager.insertImage();},plugin:'mediaManager'})
-$.FE.DefineIcon('mmImageManager',{NAME:'folder'});$.FE.DEFAULTS.fileInsertButtons.push('mmFileManager');$.FE.RegisterCommand('mmFileManager',{title:'Browse',undo:false,focus:false,callback:function(){this.mediaManager.insertFile();},plugin:'mediaManager'})
-$.FE.DefineIcon('mmFileManager',{NAME:'folder'});$.FE.DEFAULTS.videoInsertButtons.push('mmVideoManager');$.FE.RegisterCommand('mmVideoManager',{title:'Browse',undo:false,focus:false,callback:function(){this.mediaManager.insertVideo();},plugin:'mediaManager'})
-$.FE.DefineIcon('mmVideoManager',{NAME:'folder'});$.FE.DEFAULTS.audioInsertButtons.push('mmAudioManager');$.FE.RegisterCommand('mmAudioManager',{title:'Browse',undo:false,focus:false,callback:function(){this.mediaManager.insertAudio();},plugin:'mediaManager'})
-$.FE.DefineIcon('mmAudioManager',{NAME:'folder'});})(jQuery);var richeditorPageLinksPlugin
-function richeditorPageLinksSelectPage($form){richeditorPageLinksPlugin.setLinkValueFromPopup($form)}$.FroalaEditor.DEFAULTS=$.extend($.FroalaEditor.DEFAULTS,{pageLinksHandler:'onLoadPageLinksForm'});$.FroalaEditor.DEFAULTS.key='JA6B2B5A1qB1F1F4D3I1A15A11D3E6B5dVh1VCQWa1EOQFe1NCb1==';(function($){$.FroalaEditor.PLUGINS.pageLinks=function(editor){function setLinkValueFromPopup($form){var $select=$('select[name=pagelink]',$form)
-var link={text:$('option:selected',$select).text().trim(),href:$select.val()}
-setTimeout(function(){editor.popups.show('link.insert')
-setLinkValue(link)},300)}function setLinkValue(link){var $popup=editor.popups.get('link.insert');var text_inputs=$popup.find('input.fr-link-attr[type="text"]');var check_inputs=$popup.find('input.fr-link-attr[type="checkbox"]');var $input;var i;for(i=0;i<text_inputs.length;i++){$input=$(text_inputs[i]);var name=$input.attr('name');var value=link[name];if(name==='text'){if($input.val().length===0){$input.val(value);}}else{$input.val(value);}}for(i=0;i<check_inputs.length;i++){$input=$(check_inputs[i]);$input.prop('checked',$input.data('checked')==link[$input.attr('name')]);}editor.selection.restore();}function insertLink(){richeditorPageLinksPlugin=this
-editor.$el.popup({handler:editor.opts.pageLinksHandler}).one('shown.oc.popup.pageLinks',function(){editor.selection.save()})}function _init(){}return{_init:_init,setLinkValueFromPopup:setLinkValueFromPopup,setLinkValue:setLinkValue,insertLink:insertLink}}
-$.FE.DEFAULTS.linkInsertButtons=['linkBack','|','linkPageLinks']
-$.FE.RegisterCommand('linkPageLinks',{title:'Choose Link',undo:false,focus:false,callback:function(){this.pageLinks.insertLink()},plugin:'pageLinks'})
-$.FE.DefineIcon('linkPageLinks',{NAME:'search'});})(jQuery);(function($){$.FroalaEditor.PLUGINS.figures=function(editor){function insertElement($el){var html=$('<div />').append($el.clone()).remove().html()
-editor.events.focus(true)
-editor.selection.restore()
-editor.html.insert(html)
-editor.html.cleanEmptyTags()
-$('figure',editor.$el).each(function(){var $this=$(this),$parent=$this.parent('p'),$next=$this.next('p')
-if(!!$parent.length){$this.insertAfter($parent)}if(!!$next.length&&$.trim($next.text()).length==0){$next.remove()}})
-editor.undo.saveStep()}function _makeUiBlockElement(){var $node=$('<figure contenteditable="false" tabindex="0" data-ui-block="true">&nbsp;</figure>')
-$node.get(0).contentEditable=false
-return $node}function insertVideo(url,text){var $node=_makeUiBlockElement()
-$node.attr('data-video',url)
-$node.attr('data-label',text)
-insertElement($node)}function insertAudio(url,text){var $node=_makeUiBlockElement()
-$node.attr('data-audio',url)
-$node.attr('data-label',text)
-insertElement($node)}function _initUiBlocks(){$('[data-video], [data-audio]',editor.$el).each(function(){$(this).addClass('fr-draggable').attr({'data-ui-block':'true','draggable':'true','tabindex':'0'}).html('&nbsp;')
-this.contentEditable=false})}function _handleUiBlocksKeydown(ev){if(ev.key==='ArrowDown'||ev.key==='ArrowUp'||ev.key==='Backspace'||ev.key==='Delete'){var $block=$(editor.selection.element())
-if($block.is('br')){$block=$block.parent()}if(!!$block.length){switch(ev.key){case'ArrowUp':_handleUiBlockCaretIn($block.prev())
-break
-case'ArrowDown':_handleUiBlockCaretIn($block.next())
-break
-case'Delete':_handleUiBlockCaretClearEmpty($block.next(),$block)
-break
-case'Backspace':_handleUiBlockCaretClearEmpty($block.prev(),$block)
-break}}}}function _handleUiBlockCaretClearEmpty($block,$p){if($block.attr('data-ui-block')!==undefined&&$.trim($p.text()).length==0){$p.remove()
-_handleUiBlockCaretIn($block)
-editor.undo.saveStep()}}function _handleUiBlockCaretIn($block){if($block.attr('data-ui-block')!==undefined){$block.focus()
-editor.selection.clear()
-return true}return false}function _uiBlockKeyDown(ev,block){if(ev.key==='ArrowDown'||ev.key==='ArrowUp'||ev.key==='Enter'||ev.key==='Backspace'||ev.key==='Delete'){switch(ev.key){case'ArrowDown':_focusUiBlockOrText($(block).next(),true)
-break
-case'ArrowUp':_focusUiBlockOrText($(block).prev(),false)
-break
-case'Enter':var $paragraph=$('<p><br/></p>')
-$paragraph.insertAfter(block)
-editor.selection.setAfter(block)
-editor.selection.restore()
-editor.undo.saveStep()
-break
-case'Backspace':case'Delete':var $nextFocus=$(block).next(),gotoStart=true
-if($nextFocus.length==0){$nextFocus=$(block).prev()
-gotoStart=false}_focusUiBlockOrText($nextFocus,gotoStart)
-$(block).remove()
-editor.undo.saveStep()
-break}ev.preventDefault()}}function _focusUiBlockOrText($block,gotoStart){if(!!$block.length){if(!_handleUiBlockCaretIn($block)){if(gotoStart){editor.selection.setAtStart($block.get(0))
-editor.selection.restore()}else{editor.selection.setAtEnd($block.get(0))
-editor.selection.restore()}}}}function _onKeydown(ev){_handleUiBlocksKeydown(ev)
-if(ev.isDefaultPrevented()){return false}}function _onFigureKeydown(ev){if(ev.target&&$(ev.target).attr('data-ui-block')!==undefined){_uiBlockKeyDown(ev,ev.target)}if(ev.isDefaultPrevented()){return false}}function _onSync(html){var $domTree=$('<div>'+html+'</div>')
-$domTree.find('[data-video], [data-audio]').each(function(){$(this).removeAttr('contenteditable data-ui-block tabindex draggable').removeClass('fr-draggable fr-dragging')})
-return $domTree.html()}function _init(){editor.events.on('initialized',_initUiBlocks)
-editor.events.on('html.set',_initUiBlocks)
-editor.events.on('html.get',_onSync)
-editor.events.on('keydown',_onKeydown)
-editor.events.on('destroy',_destroy,true)
-editor.$el.on('keydown','figure',_onFigureKeydown)}function _destroy(){editor.$el.off('keydown','figure',_onFigureKeydown)}return{_init:_init,insert:insertElement,insertVideo:insertVideo,insertAudio:insertAudio}}})(jQuery);+function($){"use strict";var Base=$.wn.foundation.base,BaseProto=Base.prototype
++function($){"use strict";var FroalaEditor=function(){}
+FroalaEditor.DEFAULTS={htmlAllowedTags:[],htmlAllowedAttrs:[],htmlAllowedEmptyTags:[],htmlDoNotWrapTags:[],htmlRemoveTags:[],imageEditButtons:[],imageInsertButtons:[],linkEditButtons:[],linkInsertButtons:[],tableEditButtons:[],videoEditButtons:[],quickInsertButtons:[],pluginsEnabled:null}
+FroalaEditor.PLUGINS={}
+FroalaEditor.COMMANDS={}
+FroalaEditor.ICONS={}
+FroalaEditor.LANGUAGE={}
+FroalaEditor.POPUP_TEMPLATES={}
+FroalaEditor.POPUP_BUTTONS={}
+FroalaEditor.MODULES={}
+FroalaEditor.MARKERS=''
+FroalaEditor.INVISIBLE_SPACE='&#8203;'
+FroalaEditor.ENTER_P=0
+FroalaEditor.ENTER_DIV=1
+FroalaEditor.ENTER_BR=2
+FroalaEditor.START_MARKER='<span class="fr-marker" data-id="0" data-type="true"></span>'
+FroalaEditor.END_MARKER='<span class="fr-marker" data-id="0" data-type="false"></span>'
+FroalaEditor.KEYCODE={BACKSPACE:8,TAB:9,ENTER:13,SHIFT:16,CTRL:17,ALT:18,ESC:27,SPACE:32,ARROW_LEFT:37,ARROW_UP:38,ARROW_RIGHT:39,ARROW_DOWN:40,DELETE:46}
+FroalaEditor.ICON_DEFAULT_TEMPLATE='font_awesome'
+FroalaEditor.ICON_TEMPLATES={font_awesome:'<i class="icon-[NAME]"></i>',text:'<span style="text-align: center;">[NAME]</span>',image:'<img src=[SRC] alt=[ALT] />'}
+FroalaEditor.RegisterCommand=function(name,command){FroalaEditor.COMMANDS[name]=command}
+FroalaEditor.DefineIcon=function(name,icon){FroalaEditor.ICONS[name]=icon}
+FroalaEditor.DefineIconTemplate=function(name,template){FroalaEditor.ICON_TEMPLATES[name]=template}
+FroalaEditor.RegisterShortcut=function(){}
+FroalaEditor.RegisterQuickInsertButton=function(){}
+FroalaEditor.iconHtml=function(name,command){var icon=command&&command.icon
+if(typeof icon==='string'&&$.trim(icon).charAt(0)==='<'){return icon}var definition=FroalaEditor.ICONS[icon||name]
+if(!definition){return null}var template=FroalaEditor.ICON_TEMPLATES[definition.template||FroalaEditor.ICON_DEFAULT_TEMPLATE]
+if(!template){return null}return template.replace('[NAME]',definition.NAME||'').replace('[SRC]',definition.SRC||'').replace('[ALT]',definition.ALT||'')}
+$.FroalaEditor=$.FE=FroalaEditor
+$.fn.froalaEditor=function(method){var args=Array.prototype.slice.call(arguments,1),result
+this.each(function(){var editor=$(this).data('froala.editor')
+if(!editor||typeof method!=='string'){return}var path=method.split('.'),context=editor
+for(var i=0;i<path.length-1&&context;i++){context=context[path[i]]}if(context&&typeof context[path[path.length-1]]==='function'){result=context[path[path.length-1]].apply(context,args)}else{console.warn('Rich editor: froalaEditor("'+method+'") is not available in the Jodit editor.')}})
+return typeof result==='undefined'?this:result}}(window.jQuery);+function($){"use strict";var Base=$.wn.foundation.base,BaseProto=Base.prototype
+var FE=$.FroalaEditor,MODE_WYSIWYG=1,MODE_SOURCE=2
+var BUTTONS={alignCenter:'center',alignJustify:'justify',alignLeft:'left',alignRight:'right',clearFormatting:'eraser',color:'brush',fontFamily:'font',fontSize:'fontsize',formatOL:'ol',formatUL:'ul',fullscreen:'fullsize',html:'source',inlineClass:'classSpan',insertAudio:'audio',insertFile:'file',insertHR:'hr',insertImage:'image',insertLink:'link',insertTable:'table',insertVideo:'video',paragraphFormat:'paragraph',selectAll:'selectall',specialCharacters:'symbols',strikeThrough:'strikethrough','|':'|','-':'\n'}
+var DEFAULT_ALLOW_TAGS=['a','abbr','address','area','article','aside','audio','b','bdi','bdo','blockquote','br','button','canvas','caption','cite','code','col','colgroup','datalist','dd','del','details','dfn','dialog','div','dl','dt','em','embed','fieldset','figcaption','figure','footer','form','h1','h2','h3','h4','h5','h6','header','hgroup','hr','i','iframe','img','input','ins','kbd','keygen','label','legend','li','link','main','map','mark','menu','menuitem','meter','nav','noscript','object','ol','optgroup','option','output','p','param','pre','progress','queue','rp','rt','ruby','s','samp','script','style','section','select','small','source','span','strike','strong','sub','summary','sup','table','tbody','td','textarea','tfoot','th','thead','time','title','tr','track','u','ul','var','video','wbr']
+var DEFAULT_ALLOW_ATTRIBUTES=['accept','accept-charset','accesskey','action','align','allowfullscreen','allowtransparency','alt','aria-.*','async','autocomplete','autofocus','autoplay','autosave','background','bgcolor','border','charset','cellpadding','cellspacing','checked','cite','class','color','cols','colspan','content','contenteditable','contextmenu','controls','coords','data','data-.*','datetime','default','defer','dir','dirname','disabled','download','draggable','dropzone','enctype','for','form','formaction','frameborder','headers','height','hidden','high','href','hreflang','http-equiv','icon','id','ismap','itemprop','keytype','kind','label','lang','language','list','loop','low','max','maxlength','media','method','min','mozallowfullscreen','multiple','muted','name','novalidate','open','optimum','pattern','ping','placeholder','playsinline','poster','preload','pubdate','radiogroup','readonly','rel','required','reversed','rows','rowspan','sandbox','scope','scoped','scrolling','seamless','selected','shape','size','sizes','span','src','srcdoc','srclang','srcset','start','step','summary','spellcheck','style','tabindex','target','title','type','translate','usemap','value','valign','webkitallowfullscreen','width','wrap']
+var DEFAULT_REMOVE_TAGS=['script','style','base']
+var DEFAULT_LINE_BREAKER_TAGS=['figure','table','hr','iframe','form','dl']
+var UI_BLOCKS='figure, [data-ui-block], [contenteditable="false"]'
+var DEFAULT_ALLOW_EMPTY_TAGS=['textarea','a','iframe','object','video','style','script','.fa','.fr-emoticon','.fr-inner','path','line','hr','i']
+var DEFAULT_NO_WRAP_TAGS=['figure','script','style']
+var DEFAULT_INLINE_STYLES={'Big Red':'font-size: 20px; color: red;','Small Blue':'font-size: 14px; color: blue;'}
+var DEFAULT_INLINE_CLASSES={'fr-class-code':'Code','fr-class-highlighted':'Highlighted','fr-class-transparency':'Transparent'}
+var EMOTICONS=(function(){var list=[]
+for(var code=0x1F600;code<=0x1F637;code++){list.push(String.fromCodePoint(code))}return list})()
+var DEFAULT_TABLE_STYLES={'oc-dashed-borders':'Dashed Borders','oc-alternate-rows':'Alternate Rows'}
+var DEFAULT_TABLE_CELL_STYLES={'oc-cell-highlighted':'Highlighted','oc-cell-thick-border':'Thick'}
+var ALWAYS_EMPTY_TAGS=['area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr','table','thead','tbody','tfoot','tr','td','th','colgroup']
+var IMAGE_EXTENSIONS=/\.(apng|avif|bmp|gif|jpe?g|png|svg|webp)(\?.*)?$/i
+var BLOCKS='p, h1, h2, h3, h4, h5, h6, pre, blockquote, li, div'
+function warn(message){console.warn('Rich editor: '+message)}function trans(key){return $.wn.lang.get('richeditor.'+key)}var pageLinksEditor=null
 var RichEditor=function(element,options){this.options=options
 this.$el=$(element)
 this.$textarea=this.$el.find('>textarea:first')
 this.$form=this.$el.closest('form')
 this.editor=null
+this.jodit=null
 $.wn.foundation.controlUtils.markDisposable(element)
 Base.call(this)
 this.init()}
 RichEditor.prototype=Object.create(BaseProto)
 RichEditor.prototype.constructor=RichEditor
-RichEditor.DEFAULTS={linksHandler:null,uploadHandler:null,stylesheet:null,fullpage:false,editorLang:'en',useMediaManager:false,toolbarButtons:null,allowEmptyTags:null,allowTags:null,allowAttributes:null,noWrapTags:null,removeTags:null,lineBreakerTags:null,imageStyles:null,linkStyles:null,paragraphStyles:null,paragraphFormat:null,tableStyles:null,tableCellStyles:null,aceVendorPath:'/',readOnly:false}
-RichEditor.prototype.init=function(){var self=this;this.$el.one('dispose-control',this.proxy(this.dispose))
-if(!this.$textarea.attr('id')){this.$textarea.attr('id','element-'+Math.random().toString(36).substring(7))}this.initFroala()}
-RichEditor.prototype.initFroala=function(){var froalaOptions={editorClass:'control-richeditor',language:this.options.editorLang,fullPage:this.options.fullpage,pageLinksHandler:this.options.linksHandler,uploadHandler:this.options.uploadHandler,aceEditorVendorPath:this.options.aceVendorPath,toolbarSticky:false}
-if(this.options.toolbarButtons){froalaOptions.toolbarButtons=this.options.toolbarButtons.split(',')}else{froalaOptions.toolbarButtons=$.wn.richEditorButtons}froalaOptions.imageStyles=this.options.imageStyles?this.options.imageStyles:{'oc-img-rounded':'Rounded','oc-img-bordered':'Bordered'}
-froalaOptions.linkStyles=this.options.linkStyles?this.options.linkStyles:{'oc-link-green':'Green','oc-link-strong':'Thick'}
-froalaOptions.paragraphStyles=this.options.paragraphStyles?this.options.paragraphStyles:{'oc-text-gray':'Gray','oc-text-bordered':'Bordered','oc-text-spaced':'Spaced','oc-text-uppercase':'Uppercase'}
-froalaOptions.paragraphFormat=this.options.paragraphFormat?this.options.paragraphFormat:{'N':'Normal','H1':'Heading 1','H2':'Heading 2','H3':'Heading 3','H4':'Heading 4','PRE':'Code'}
-froalaOptions.tableStyles=this.options.tableStyles?this.options.tableStyles:{'oc-dashed-borders':'Dashed Borders','oc-alternate-rows':'Alternate Rows'}
-froalaOptions.tableCellStyles=this.options.tableCellStyles?this.options.tableCellStyles:{'oc-cell-highlighted':'Highlighted','oc-cell-thick-border':'Thick'}
-froalaOptions.toolbarButtonsMD=froalaOptions.toolbarButtons
-froalaOptions.toolbarButtonsSM=froalaOptions.toolbarButtons
-froalaOptions.toolbarButtonsXS=froalaOptions.toolbarButtons
-if(this.options.allowEmptyTags){froalaOptions.htmlAllowedEmptyTags=[];this.options.allowEmptyTags.split(/[\s,]+/).forEach(function(selector){var tag=selector.split('.',2)
-if(froalaOptions.htmlAllowedEmptyTags.indexOf(tag[0])===-1){froalaOptions.htmlAllowedEmptyTags.push(selector)}})}else{froalaOptions.htmlAllowedEmptyTags=['textarea','a','iframe','object','video','style','script','.fa','.fr-emoticon','.fr-inner','path','line','hr','i']}froalaOptions.htmlAllowedTags=this.options.allowTags?this.options.allowTags.split(/[\s,]+/):['a','abbr','address','area','article','aside','audio','b','bdi','bdo','blockquote','br','button','canvas','caption','cite','code','col','colgroup','datalist','dd','del','details','dfn','dialog','div','dl','dt','em','embed','fieldset','figcaption','figure','footer','form','h1','h2','h3','h4','h5','h6','header','hgroup','hr','i','iframe','img','input','ins','kbd','keygen','label','legend','li','link','main','map','mark','menu','menuitem','meter','nav','noscript','object','ol','optgroup','option','output','p','param','pre','progress','queue','rp','rt','ruby','s','samp','script','style','section','select','small','source','span','strike','strong','sub','summary','sup','table','tbody','td','textarea','tfoot','th','thead','time','title','tr','track','u','ul','var','video','wbr']
-froalaOptions.htmlAllowedAttrs=this.options.allowAttributes?this.options.allowAttributes.split(/[\s,]+/):['accept','accept-charset','accesskey','action','align','allowfullscreen','allowtransparency','alt','aria-.*','async','autocomplete','autofocus','autoplay','autosave','background','bgcolor','border','charset','cellpadding','cellspacing','checked','cite','class','color','cols','colspan','content','contenteditable','contextmenu','controls','coords','data','data-.*','datetime','default','defer','dir','dirname','disabled','download','draggable','dropzone','enctype','for','form','formaction','frameborder','headers','height','hidden','high','href','hreflang','http-equiv','icon','id','ismap','itemprop','keytype','kind','label','lang','language','list','loop','low','max','maxlength','media','method','min','mozallowfullscreen','multiple','muted','name','novalidate','open','optimum','pattern','ping','placeholder','playsinline','poster','preload','pubdate','radiogroup','readonly','rel','required','reversed','rows','rowspan','sandbox','scope','scoped','scrolling','seamless','selected','shape','size','sizes','span','src','srcdoc','srclang','srcset','start','step','summary','spellcheck','style','tabindex','target','title','type','translate','usemap','value','valign','webkitallowfullscreen','width','wrap']
-froalaOptions.htmlDoNotWrapTags=this.options.noWrapTags?this.options.noWrapTags.split(/[\s,]+/):['figure','script','style']
-froalaOptions.htmlRemoveTags=this.options.removeTags?this.options.removeTags.split(/[\s,]+/):['script','style','base']
-froalaOptions.lineBreakerTags=this.options.lineBreakerTags?this.options.lineBreakerTags.split(/[\s,]+/):['figure, table, hr, iframe, form, dl']
-froalaOptions.shortcutsEnabled=['show','bold','italic','underline','indent','outdent','undo','redo']
-froalaOptions.requestHeaders={'X-CSRF-TOKEN':$('meta[name="csrf-token"]').attr('content'),'X-Requested-With':'XMLHttpRequest'}
-var $form=this.$el.closest('form')
-var formData={};if($form.length>0){$.each($form.serializeArray(),function(index,field){formData[field.name]=field.value;})}froalaOptions.imageUploadURL=froalaOptions.fileUploadURL=window.location
-froalaOptions.imageUploadParam=froalaOptions.fileUploadParam='file_data'
-froalaOptions.imageUploadParams=froalaOptions.fileUploadParams=$.extend(formData,{_handler:froalaOptions.uploadHandler,})
-var placeholder=this.$textarea.attr('placeholder')
-froalaOptions.placeholderText=placeholder?placeholder:''
-froalaOptions.height=this.$el.hasClass('stretch')?Infinity:$('.height-indicator',this.$el).height()
-if(!this.options.useMediaManager){delete $.FroalaEditor.PLUGINS.mediaManager}$.FroalaEditor.ICON_TEMPLATES={font_awesome:'<i class="icon-[NAME]"></i>',text:'<span style="text-align: center;">[NAME]</span>',image:'<img src=[SRC] alt=[ALT] />'}
-this.$textarea.on('froalaEditor.initialized',this.proxy(this.build))
-this.$textarea.on('froalaEditor.contentChanged',this.proxy(this.onChange))
-this.$textarea.on('froalaEditor.html.get',this.proxy(this.onSyncContent))
-this.$textarea.on('froalaEditor.html.set',this.proxy(this.onSetContent))
-this.$textarea.on('froalaEditor.paste.beforeCleanup',this.proxy(this.beforeCleanupPaste))
+RichEditor.DEFAULTS={linksHandler:null,uploadHandler:null,fullpage:false,editorLang:'en',useMediaManager:false,toolbarButtons:null,allowEmptyTags:null,allowTags:null,allowAttributes:null,noWrapTags:null,removeTags:null,lineBreakerTags:null,imageStyles:null,linkStyles:null,paragraphStyles:null,paragraphFormat:null,tableStyles:null,tableCellStyles:null,codeEditor:null,readOnly:false}
+RichEditor.prototype.init=function(){this.$el.one('dispose-control',this.proxy(this.dispose))
+if(!this.$textarea.attr('id')){this.$textarea.attr('id','element-'+Math.random().toString(36).substring(7))}this.initJodit()}
+RichEditor.prototype.initJodit=function(){this.cleanRules=this.makeCleanRules()
+this.editor=new FroalaStyleEditor(this)
+this.$textarea.val(this.cleanHtml(this.$textarea.val()))
+var options=this.makeJoditOptions()
+Snowboard.globalEvent('formwidgets.richeditor.beforeInit',this,options)
+this.jodit=Jodit.make(this.$textarea.get(0),options)
+this.editor.attach(this.jodit)
+this.$textarea.data('froala.editor',this.editor)
+$(this.jodit.container).addClass('fr-box fr-basic control-richeditor')
+$(this.jodit.toolbarContainer).addClass('fr-toolbar')
+$(this.jodit.workplace).addClass('fr-wrapper')
+$(this.jodit.editor).addClass('fr-view fr-element')
+this.initUiBlocks()
+this.jodit.e.on('afterGetValueFromEditor',this.proxy(this.onGetValue)).on('beforePasteInsert',this.proxy(this.onPaste)).on('change',this.proxy(this.onChange)).on('keydown',this.proxy(this.onKeydown),{top:true}).on('focus',this.proxy(this.onFocus)).on('blur',this.proxy(this.onBlur)).on('afterSetMode',this.proxy(this.onSetMode))
+this.editor.bridgeEvents(['focus','blur','keyup','input','click','mousedown','mouseup'])
+this.$el.on('focusin',this.proxy(this.onFocusIn))
+$(this.jodit.container).on('change',this.proxy(this.onEditorChange))
 this.$form.on('oc.beforeRequest',this.proxy(this.onFormBeforeRequest))
-this.$textarea.froalaEditor(froalaOptions)
-this.editor=this.$textarea.data('froala.editor')
-this.editor.$box.on('change',function(e){e.stopPropagation()});if(this.options.readOnly){this.editor.edit.off()}this.$el.on('keydown','.fr-view figure',this.proxy(this.onFigureKeydown))
-Snowboard.globalEvent("formwidgets.richeditor.init",this)}
-RichEditor.prototype.dispose=function(){this.unregisterHandlers()
-this.$textarea.froalaEditor('destroy')
-this.$el.removeData('oc.richEditor')
+this.editor.startPlugins()
+this.editor.events.trigger('initialized')
+this.$textarea.trigger('init.oc.richeditor',[this])
+Snowboard.globalEvent('formwidgets.richeditor.init',this)}
+RichEditor.prototype.makeJoditOptions=function(){var self=this,readOnly=!!this.options.readOnly,placeholder=this.$textarea.attr('placeholder')||'',controls=this.makeControls(),options={language:this.options.editorLang,buttons:Jodit.atom(this.makeButtons(controls)),controls:controls,toolbarAdaptive:false,triggerChangeEvent:false,toolbarSticky:false,statusbar:false,allowResizeX:false,allowResizeY:false,readonly:readOnly,placeholder:placeholder,showPlaceholder:placeholder!=='',sourceEditor:this.options.codeEditor?this.proxy(this.makeSourceEditor):'area',beautifyHTML:false,askBeforePasteHTML:false,askBeforePasteFromWord:false,defaultActionOnPaste:'insert_as_html',cleanHTML:{removeEmptyElements:false,replaceOldTags:false,denyTags:false,convertUnsafeEmbeds:false,sandboxIframesInContent:false,fillEmptyParagraph:false,collapseEmptyValueToEmptyString:true},addNewLineTagsTriggers:Jodit.atom(this.splitList(this.options.lineBreakerTags,DEFAULT_LINE_BREAKER_TAGS)),wrapNodes:{exclude:new Set(['br','hr'].concat(this.splitList(this.options.noWrapTags,DEFAULT_NO_WRAP_TAGS)))
+},popup:{img:Jodit.atom(this.listControls(Jodit.defaultOptions.popup.img)),cells:Jodit.atom(this.listControls(Jodit.defaultOptions.popup.cells).concat([this.tableStyleControl('tableStyle',trans('table_style'),'icon-paint-brush',this.options.tableStyles||DEFAULT_TABLE_STYLES,this.proxy(this.selectedTables)),this.tableStyleControl('tableCellStyle',trans('cell_style'),'icon-magic',this.options.tableCellStyles||DEFAULT_TABLE_CELL_STYLES,this.proxy(this.selectedCells))]))},enableDragAndDropFileToEditor:!readOnly,uploader:this.makeUploaderOptions(),video:{parseUrlToVideoEmbed:function(url){self.insertVideo(url,url.substring(url.lastIndexOf('/')+1))
+return''}},image:{availableClasses:Jodit.atom(this.styleList(this.options.imageStyles,{'oc-img-rounded':'Rounded','oc-img-bordered':'Bordered'}))},link:{modeClassName:'select',selectMultipleClassName:false,selectOptionsClassName:Jodit.atom($.map(this.options.linkStyles||{'oc-link-green':'Green','oc-link-strong':'Thick'},function(text,value){return{value:value,text:text}}))}}
+options.height=this.$el.hasClass('stretch')?'100%':$('.height-indicator',this.$el).height()||200
+if(this.$el.css('direction')==='rtl'){options.direction='rtl'}if(this.options.fullpage){options.iframe=true
+options.editHTMLDocumentMode=true
+var doctype=new DOMParser().parseFromString(this.$textarea.val(),'text/html').doctype
+if(doctype){options.iframeDoctype=this.doctypeHtml(doctype)}}return options}
+RichEditor.prototype.makeButtons=function(controls){var names=this.options.toolbarButtons?String(this.options.toolbarButtons).split(','):$.wn.richEditorButtons,buttons=[],seen=[]
+$.each(names,function(index,name){name=$.trim(name)
+if(name===''){return}if(name!=='|'&&name!=='-'&&seen.indexOf(name)!==-1){return}seen.push(name)
+var button=!FE.COMMANDS[name]&&BUTTONS.hasOwnProperty(name)?BUTTONS[name]:name
+if(button!=='|'&&button!=='\n'&&!controls[button]&&!Jodit.defaultOptions.controls[button]){warn('The toolbar button "'+name+'" is not available in the Jodit editor.')
+return}buttons.push(button)
+if(button==='link'){buttons.push('pageLinks')}})
+return buttons}
+RichEditor.prototype.makeControls=function(){var self=this,defaults=Jodit.defaultOptions.controls,controls={paragraph:{list:Jodit.atom(this.paragraphFormats())},paragraphStyle:{icon:this.defineIcon('paragraphStyle','icon-magic'),tooltip:trans('paragraph_style'),list:Jodit.atom(this.options.paragraphStyles||{'oc-text-gray':'Gray','oc-text-bordered':'Bordered','oc-text-spaced':'Spaced','oc-text-uppercase':'Uppercase'}),childExec:function(jodit,current,options){self.toggleBlockClass(options.control.args[0])}},quote:{icon:this.defineIcon('quote','icon-quote-left'),tooltip:trans('quote'),list:Jodit.atom({increase:trans('quote_increase'),decrease:trans('quote_decrease')}),childExec:function(jodit,current,options){self.changeQuoteLevel(options.control.args[0])}},classSpan:{list:Jodit.atom(FE.DEFAULTS.inlineClasses||DEFAULT_INLINE_CLASSES),childExec:defaults.classSpan.exec,exec:null},brush:{exec:function(){return false}},inlineStyle:{icon:this.defineIcon('inlineStyle','icon-paint-brush'),
+tooltip:trans('inline_style'),list:Jodit.atom($.map(FE.DEFAULTS.inlineStyles||DEFAULT_INLINE_STYLES,function(css,label){return label})),childTemplate:function(jodit,key,label){var styles=FE.DEFAULTS.inlineStyles||DEFAULT_INLINE_STYLES
+return $('<div />').append($('<span />').attr('style',styles[label]).text(label)).html()},childExec:function(jodit,current,options){var args=options.control.args,styles=FE.DEFAULTS.inlineStyles||DEFAULT_INLINE_STYLES
+if(styles[args[0]]){jodit.s.commitStyle({attributes:{style:self.parseCss(styles[args[0]])}})
+jodit.synchronizeValues()}}},emoticons:{icon:this.defineIcon('emoticons','icon-smile-o'),tooltip:trans('emoticons'),popup:function(jodit,current,close){return self.emoticonsPopup(close)}},pageLinks:{icon:this.defineIcon('pageLinks','icon-search'),tooltip:trans('choose_link'),exec:function(){self.openPageLinks()}},image:this.browsePopupControl('image',this.browseImages),file:this.browsePopupControl('file',this.browseFiles),video:$.extend(this.browsePopupControl('video',this.browseVideos,true),{icon:this.defineIcon('video','icon-video-camera'),tooltip:trans('insert_video')}),audio:{icon:this.defineIcon('audio','icon-volume-up'),tooltip:trans('insert_audio'),exec:function(){if(self.options.useMediaManager){self.browseAudio()}else{self.promptAudio()}}}}
+$.each(FE.COMMANDS,function(name,command){if(!controls[name]){controls[name]=Jodit.atom(self.commandControl(name,command))}})
+return controls}
+RichEditor.prototype.browsePopupControl=function(name,browse,withoutUpload){var self=this,popup=Jodit.defaultOptions.controls[name].popup
+return{popup:function(jodit,current,close){var uploader=jodit.o.uploader,showUploadTab=uploader.showTabInFileSelector
+if(withoutUpload){uploader.showTabInFileSelector=false}try{var box=popup.apply(this,arguments)}finally{uploader.showTabInFileSelector=showUploadTab}if(self.options.useMediaManager){self.addBrowseTab(jodit,box,function(){close()
+browse.call(self)})}return box}}}
+RichEditor.prototype.addBrowseTab=function(jodit,box,onClick){var $buttons=$(box).find('.jodit-tabs__buttons').first(),button=new Jodit.modules.UIButton(jodit,{icon:{name:'folder'},text:trans('browse')}),count=$buttons.children().length+1
+button.state.role='tab'
+button.onAction(onClick)
+$buttons.append(button.container).children().each(function(){this.className=this.className.replace(/jodit-tabs__button_columns_\d+/,'')
+this.classList.add('jodit-tabs__button','jodit-tabs__button_columns_'+count)})}
+RichEditor.prototype.commandControl=function(name,command){var self=this,icon=FE.iconHtml(name,command),control={tooltip:command.title||name}
+if(icon){control.icon=this.defineIcon(name,null,icon)}else{control.text=command.title||name}if(command.type==='dropdown'){control.popup=function(jodit,current,close,button){return self.commandDropdown(name,command,close,button)}}else{control.exec=function(){self.runCommand(name,command,[])}}return control}
+RichEditor.prototype.runCommand=function(name,command,params){if(command&&typeof command.callback==='function'){command.callback.apply(this.editor,[name].concat(params))}this.jodit.synchronizeValues()}
+RichEditor.prototype.commandDropdown=function(name,command,close,button){var self=this,$dropdown=$('<div class="fr-dropdown-menu"><div class="fr-dropdown-wrapper"><div class="fr-dropdown-content"></div></div></div>'),$content=$dropdown.find('.fr-dropdown-content')
+this.saveSelection()
+try{$content.html(this.commandDropdownHtml(name,command))
+if(typeof command.refreshOnShow==='function'){command.refreshOnShow.call(this.editor,$(button&&button.container),$dropdown)}}catch(e){console.error('Rich editor: the "'+name+'" dropdown could not list its options.',e)}$dropdown.on('mousedown',function(ev){ev.preventDefault()})
+$dropdown.on('click','.fr-command[data-cmd]',function(ev){ev.preventDefault()
+close()
+self.restoreSelection()
+var cmd=$(this).attr('data-cmd'),params=[]
+for(var i=1;this.hasAttribute('data-param'+i);i++){params.push(this.getAttribute('data-param'+i))}self.runCommand(cmd,cmd===name?command:FE.COMMANDS[cmd],params)})
+return $dropdown.get(0)}
+RichEditor.prototype.commandDropdownHtml=function(name,command){if(typeof command.html==='function'){return command.html.call(this.editor)}var options=typeof command.options==='function'?command.options.call(this.editor):command.options,$list=$('<ul class="fr-dropdown-list" role="presentation"></ul>')
+$.each(options||{},function(value,label){$('<a class="fr-command" role="option" href="#"></a>').attr({'data-cmd':name,'data-param1':value,title:label}).text(label).appendTo($('<li role="presentation"></li>').appendTo($list))})
+return $list}
+RichEditor.prototype.defineIcon=function(name,iconClass,html){var iconName='winter-'+String(name).replace(/[^A-Za-z0-9-]/g,'-')
+Jodit.modules.Icon.set(iconName,html||'<i class="'+iconClass+'"></i>')
+return iconName}
+RichEditor.prototype.paragraphFormats=function(){var formats=this.options.paragraphFormat||{'N':'Normal','H1':'Heading 1','H2':'Heading 2','H3':'Heading 3','H4':'Heading 4','PRE':'Code'},list={}
+$.each(formats,function(tag,label){list[tag==='N'?'p':String(tag).toLowerCase()]=label})
+return list}
+RichEditor.prototype.styleList=function(styles,defaults){return $.map(styles||defaults,function(label,className){return[[className,label]]})}
+RichEditor.prototype.splitList=function(value,defaults){if(!value){return defaults.slice()}return $.grep(String(value).toLowerCase().split(/[\s,]+/),function(item){return item!==''})}
+RichEditor.prototype.makeUploaderOptions=function(){var self=this
+var headers={'X-CSRF-TOKEN':$('meta[name="csrf-token"]').attr('content'),'X-Requested-With':'XMLHttpRequest'}
+return{url:window.location.href,headers:headers,filesVariableName:function(){return'file_data'},prepareData:function(formData){if(self.$form.length){$.each(self.$form.serializeArray(),function(index,field){formData.append(field.name,field.value)})}formData.append('_handler',self.options.uploadHandler)
+return formData},beforeUpload:function(files){return files.filter(function(file){return self.editor.events.trigger(/^image\//.test(file.type)?'image.beforeUpload':'file.beforeUpload',[[file]])!==false})},isSuccess:function(response){return response.links.length>0},getMessage:function(response){return response.error||''},customUploadFunction:function(data,showProgress){var files=data.getAll('file_data'),fields=[],response={links:[],error:null}
+data.forEach(function(value,name){if(name!=='file_data'){fields.push([name,value])}})
+return files.reduce(function(previous,file,index){return previous.then(function(){var single=new FormData()
+$.each(fields,function(i,field){single.append(field[0],field[1])})
+single.append('file_data',file,file.name)
+return self.sendUpload(single,headers,function(percent){showProgress((index+percent/100)/files.length*100)}).then(function(result){if(result.link){response.links.push(result.link)}else{response.error=response.error||result.error}})})},Promise.resolve()).then(function(){showProgress(100)
+if(response.error&&response.links.length){self.jodit.message.error(response.error)}return response})},process:function(response){return{files:response.links,isImages:$.map(response.links,function(link){return IMAGE_EXTENSIONS.test(link)}),baseurl:'',error:response.error}}}}
+RichEditor.prototype.sendUpload=function(data,headers,onProgress){return new Promise(function(resolve){$.ajax({url:window.location.href,type:'POST',data:data,dataType:'json',processData:false,contentType:false,headers:headers,xhr:function(){var xhr=$.ajaxSettings.xhr()
+if(xhr.upload){xhr.upload.addEventListener('progress',function(ev){if(ev.lengthComputable){onProgress(ev.loaded/ev.total*100)}})}return xhr}}).then(function(result){resolve(result&&result.link?result:{error:result&&result.error||trans('upload_failed')})},function(xhr,textStatus){var text=$.trim(xhr.responseText||'')
+if(textStatus==='parsererror'||text.charAt(0)==='<'){text=''}resolve({error:text||trans('upload_failed')})})})}
+RichEditor.prototype.makeCleanRules=function(){var patterns=$.map(this.splitList(this.options.allowAttributes,DEFAULT_ALLOW_ATTRIBUTES),function(pattern){try{return new RegExp('^(?:'+pattern+')$','i')}catch(e){warn('The allowed attribute "'+pattern+'" is not a valid pattern and is ignored.')
+return null}})
+return{allowEmptyTags:this.emptyTagsSelector(),allowTags:this.splitList(this.options.allowTags,DEFAULT_ALLOW_TAGS),allowAttributes:patterns,removeTags:$.grep(this.splitList(this.options.removeTags,DEFAULT_REMOVE_TAGS),function(tag){return/^[a-z][a-z0-9-]*$/.test(tag)})}}
+RichEditor.prototype.cleanHtml=function(html){if(!html){return html||''}return this.mapBody(html,this.proxy(this.cleanFragment))}
+RichEditor.prototype.mapBody=function(html,fn){if(!this.options.fullpage||!this.isDocument(html)){return fn(html)}var doc=new DOMParser().parseFromString(html,'text/html'),$body=$(doc.body)
+doc.body.innerHTML=fn(doc.body.innerHTML)
+$body.removeClass('fr-view fr-element').removeAttr('spellcheck')
+if(!$body.attr('class')){$body.removeAttr('class')}$(doc.head).find('script, base, noscript').remove()
+$.each([doc.documentElement,doc.head,doc.body].concat($.makeArray(doc.head.querySelectorAll('*'))),this.proxy(function(index,element){this.cleanAttributes(element)}))
+return this.doctypeHtml(doc.doctype)+doc.documentElement.outerHTML}
+RichEditor.prototype.isDocument=function(html){return/^\s*(<!--[\s\S]*?-->\s*)*<(!doctype|html|head|body)[\s>]/i.test(html)}
+RichEditor.prototype.doctypeHtml=function(doctype){return doctype?new XMLSerializer().serializeToString(doctype):''}
+RichEditor.prototype.cleanAttributes=function(element){var patterns=this.cleanRules.allowAttributes
+$.each($.makeArray(element.attributes),function(index,attribute){var allowed=$.grep(patterns,function(pattern){return pattern.test(attribute.name)}).length>0
+if(!allowed){element.removeAttribute(attribute.name)}})}
+RichEditor.prototype.cleanFragment=function(html){var self=this,rules=this.cleanRules,template=document.createElement('template')
+template.innerHTML=html
+$(template.content.querySelectorAll('noscript')).remove()
+if(rules.removeTags.length){$(template.content.querySelectorAll(rules.removeTags.join(','))).remove()}$.each($.makeArray(template.content.querySelectorAll('*')),function(index,element){if(rules.allowTags.indexOf(element.tagName.toLowerCase())===-1){while(element.firstChild){element.parentNode.insertBefore(element.firstChild,element)}element.parentNode.removeChild(element)
+return}self.cleanAttributes(element)})
+this.replaceOldTags(template.content)
+this.removeEmptyElements(template.content)
+return template.innerHTML}
+RichEditor.prototype.replaceOldTags=function(root){$.each($.makeArray(root.querySelectorAll('b, i')),function(index,element){if(element.attributes.length){return}var replacement=document.createElement(element.tagName.toLowerCase()==='b'?'strong':'em')
+while(element.firstChild){replacement.appendChild(element.firstChild)}element.parentNode.replaceChild(replacement,element)})}
+RichEditor.prototype.emptyTagsSelector=function(){var items=this.options.allowEmptyTags?$.grep(String(this.options.allowEmptyTags).split(/[\s,]+/),function(item){return item!==''}):DEFAULT_ALLOW_EMPTY_TAGS,probe=document.createElement('div')
+return $.grep(items,function(selector){try{probe.matches(selector)
+return true}catch(e){warn('The allowed empty tag "'+selector+'" is not a valid selector and is ignored.')
+return false}}).join(',')}
+RichEditor.prototype.removeEmptyElements=function(root){var selector=this.cleanRules.allowEmptyTags
+$.makeArray(root.querySelectorAll('*')).reverse().forEach(function(element){if(element.firstChild||ALWAYS_EMPTY_TAGS.indexOf(element.tagName.toLowerCase())!==-1||element.matches(UI_BLOCKS)||(selector&&element.matches(selector))){return}element.remove()})}
+RichEditor.prototype.initUiBlocks=function(){$('[data-video], [data-audio]',this.jodit.editor).each(function(){$(this).addClass('fr-draggable').attr({'data-ui-block':'true','draggable':'true','tabindex':'0'}).html('&nbsp;')
+this.setAttribute('contenteditable','false')})}
+RichEditor.prototype.stripUiBlocks=function(html){return this.mapBody(html,this.proxy(this.stripUiBlocksFragment))}
+RichEditor.prototype.stripUiBlocksFragment=function(html){var template=document.createElement('template')
+template.innerHTML=html
+$(template.content.querySelectorAll('figure[contenteditable="false"] > br, figure[data-ui-block] > br')).remove()
+var last=template.content.lastElementChild
+if(last&&!last.nextSibling&&$(last).is('p')&&$(last).prev().is('figure')&&this.isEmptyParagraph($(last))){$(last).remove()}$(template.content.querySelectorAll('[data-video], [data-audio]')).each(function(){$(this).removeAttr('contenteditable data-ui-block tabindex draggable').removeClass('fr-draggable fr-dragging')
+if(!this.getAttribute('class')){this.removeAttribute('class')}})
+return template.innerHTML}
+RichEditor.prototype.makeUiBlockElement=function(){return $('<figure contenteditable="false" tabindex="0" data-ui-block="true">&nbsp;</figure>')}
+RichEditor.prototype.handleUiBlocksKeydown=function(ev){if(ev.key!=='ArrowDown'&&ev.key!=='ArrowUp'&&ev.key!=='Backspace'&&ev.key!=='Delete'){return}var $block=this.currentBlock()
+if(!$block.length){return}switch(ev.key){case'ArrowUp':if(this.focusUiBlock($block.prev())){ev.preventDefault()}break
+case'ArrowDown':if(this.focusUiBlock($block.next())){ev.preventDefault()}break
+case'Delete':this.clearEmptyBesideUiBlock($block.next(),$block,ev)
+break
+case'Backspace':this.clearEmptyBesideUiBlock($block.prev(),$block,ev)
+break}}
+RichEditor.prototype.clearEmptyBesideUiBlock=function($block,$paragraph,ev){if($block.attr('data-ui-block')!==undefined&&this.isEmptyParagraph($paragraph)){$paragraph.remove()
+this.focusUiBlock($block)
+this.jodit.synchronizeValues()
+ev.preventDefault()}}
+RichEditor.prototype.focusUiBlock=function($block){if($block.attr('data-ui-block')!==undefined){$block.focus()
+return true}return false}
+RichEditor.prototype.focusUiBlockOrText=function($block,atStart){if(!$block.length||this.focusUiBlock($block)){return}this.jodit.s.setCursorIn($block.get(0),atStart)}
+RichEditor.prototype.onUiBlockKeydown=function(ev,block){switch(ev.key){case'ArrowDown':this.focusUiBlockOrText($(block).next(),true)
+break
+case'ArrowUp':this.focusUiBlockOrText($(block).prev(),false)
+break
+case'Enter':var $paragraph=$('<p><br/></p>')
+$paragraph.insertAfter(block)
+this.jodit.s.setCursorIn($paragraph.get(0),true)
+this.jodit.synchronizeValues()
+break
+case'Backspace':case'Delete':var $next=$(block).next(),atStart=true
+if($next.length==0){$next=$(block).prev()
+atStart=false}this.focusUiBlockOrText($next,atStart)
+$(block).remove()
+this.jodit.synchronizeValues()
+break
+default:return}ev.preventDefault()}
+RichEditor.prototype.saveSelection=function(){if(this.jodit.s.isFocused()){this.jodit.s.save()}}
+RichEditor.prototype.restoreSelection=function(){if(this.jodit.s.hasMarkers){this.jodit.s.restore()}else if(!this.jodit.s.isFocused()){this.jodit.s.focus()}}
+RichEditor.prototype.tableStyleControl=function(name,tooltip,iconClass,styles,getTargets){var hasClass=function(targets,className){return targets.length>0&&targets.every(function(target){return target.classList.contains(className)})}
+return{name:name,tooltip:tooltip,icon:this.defineIcon(name,iconClass),list:Jodit.atom(styles),childTemplate:function(editor,key,value){return value},isChildActive:function(editor,button){var args=button&&button.control&&button.control.args
+return!!(args&&hasClass(getTargets(editor),args[0]))},childExec:function(editor,current,options){var args=options.control.args,targets=getTargets(editor)
+if(!targets.length){return}var add=!hasClass(targets,args[0])
+targets.forEach(function(target){target.classList.toggle(args[0],add)
+if(!target.classList.length){target.removeAttribute('class')}})
+editor.synchronizeValues()}}}
+RichEditor.prototype.listControls=function(controls){return controls.map(function(control){return control.list&&typeof control.exec==='function'?$.extend({},control,{childExec:control.exec,exec:null}):control})}
+RichEditor.prototype.selectedCells=function(editor){return editor.getInstance('Table',editor.o).getAllSelectedCells()}
+RichEditor.prototype.selectedTables=function(editor){var tables=[]
+this.selectedCells(editor).forEach(function(cell){var table=$(cell).closest('table').get(0)
+if(table&&tables.indexOf(table)===-1){tables.push(table)}})
+return tables}
+RichEditor.prototype.changeQuoteLevel=function(change){var $block=this.currentBlock()
+if(!$block.length){return}if($block.is('li')){$block=$block.closest('ul, ol')}this.jodit.s.save()
+if(change==='decrease'){var $quote=$block.closest('blockquote')
+if($quote.length&&$.contains(this.jodit.editor,$quote.get(0))){$quote.replaceWith($quote.contents())}}else{$block.wrap('<blockquote></blockquote>')}this.jodit.s.restore()
+this.jodit.synchronizeValues()}
+RichEditor.prototype.parseCss=function(css){var style={}
+$.each(String(css).split(';'),function(index,declaration){var colon=declaration.indexOf(':')
+if(colon>0){var property=$.trim(declaration.substring(0,colon)).replace(/-([a-z])/g,function(match,letter){return letter.toUpperCase()})
+style[property]=$.trim(declaration.substring(colon+1))}})
+return style}
+RichEditor.prototype.emoticonsPopup=function(close){var self=this,$popup=$('<div class="richeditor-emoticons"></div>')
+$.each(EMOTICONS,function(index,emoticon){$('<button type="button" class="richeditor-emoticon"></button>').text(emoticon).appendTo($popup)})
+$popup.on('mousedown',function(ev){ev.preventDefault()})
+$popup.on('click','.richeditor-emoticon',function(){close()
+self.jodit.s.insertHTML(document.createTextNode($(this).text()))
+self.jodit.synchronizeValues()})
+return $popup.get(0)}
+RichEditor.prototype.toggleBlockClass=function(className){var $block=this.currentBlock()
+if($block.length){$block.toggleClass(className)
+this.jodit.synchronizeValues()}}
+RichEditor.prototype.currentBlock=function(){var $block=$(this.jodit.s.current()).closest(BLOCKS)
+return $block.length&&$.contains(this.jodit.editor,$block.get(0))?$block:$()}
+RichEditor.prototype.openMediaManager=function(cropAndInsertButton,onInsert){var self=this
+this.saveSelection()
+new $.wn.mediaManager.popup({alias:'ocmediamanager',cropAndInsertButton:cropAndInsertButton,onInsert:function(items){if(onInsert.call(self,items)!==false){this.hide()}}})}
+RichEditor.prototype.browseImages=function(){this.openMediaManager(true,function(items){if(!items.length){$.wn.alert($.wn.lang.get('mediamanager.invalid_image_empty_insert'))
+return false}var html=''
+$.each(items,function(index,item){if(item.documentType!=='image'){$.wn.alert($.wn.lang.get('mediamanager.invalid_image_invalid_insert'))
+return}html+=$('<div />').append($('<img />').attr('src',item.publicUrl)).html()})
+if(html===''){return false}this.insertHtml(html)})}
+RichEditor.prototype.browseFiles=function(){this.openMediaManager(false,function(items){if(!this.checkSingleItem(items,'file')){return false}var selected=this.restoreAndGetSelectedText(),$link=$('<a />').attr('href',items[0].publicUrl).text($.trim(selected)===''?items[0].title:selected)
+this.insertHtml($('<div />').append($link).html())})}
+RichEditor.prototype.browseVideos=function(){this.openMediaManager(false,function(items){if(!this.checkSingleItem(items,'video')){return false}this.insertVideo(items[0].publicUrl,items[0].title)})}
+RichEditor.prototype.browseAudio=function(){this.openMediaManager(false,function(items){if(!this.checkSingleItem(items,'audio')){return false}this.insertAudio(items[0].publicUrl,items[0].title)})}
+RichEditor.prototype.checkSingleItem=function(items,type){if(!items.length){$.wn.alert($.wn.lang.get('mediamanager.invalid_'+type+'_empty_insert'))
+return false}if(items.length>1){$.wn.alert($.wn.lang.get('mediamanager.invalid_file_single_insert'))
+return false}if(type!=='file'&&items[0].documentType!==type){$.wn.alert($.wn.lang.get('mediamanager.invalid_'+type+'_invalid_insert'))
+return false}return true}
+RichEditor.prototype.promptAudio=function(){var self=this
+this.saveSelection()
+this.jodit.prompt('URL',trans('insert_audio'),function(url){if(url){self.insertAudio(url,url.substring(url.lastIndexOf('/')+1))}})}
+RichEditor.prototype.restoreAndGetSelectedText=function(){this.restoreSelection()
+return this.jodit.s.sel?this.jodit.s.sel.toString():''}
+RichEditor.prototype.openPageLinks=function(){this.saveSelection()
+pageLinksEditor=this
+$(this.jodit.editor).popup({handler:this.options.linksHandler})}
+RichEditor.prototype.setLinkFromPopup=function($form){var $select=$('select[name=pagelink]',$form),href=$select.val(),text=$.trim($('option:selected',$select).text())
+if(!href){return}var selected=this.restoreAndGetSelectedText()
+if($.trim(selected)!==''&&!this.jodit.s.isCollapsed()){this.jodit.s.wrapInTag('a').forEach(function(link){link.setAttribute('href',href)})
+this.jodit.synchronizeValues()
+return}this.insertHtml($('<div />').append($('<a />').attr('href',href).text(text)).html())}
+RichEditor.prototype.dispose=function(){this.editor.events.trigger('destroy')
+this.unregisterHandlers()
+if(pageLinksEditor===this){pageLinksEditor=null}this.jodit.destruct()
+this.$textarea.removeData('froala.editor')
+this.$el.removeData('oc.richEditor oc.richeditor')
 this.options=null
 this.$el=null
 this.$textarea=null
 this.$form=null
 this.editor=null
+this.jodit=null
 BaseProto.dispose.call(this)}
-RichEditor.prototype.unregisterHandlers=function(){this.$el.off('keydown','.fr-view figure',this.proxy(this.onFigureKeydown))
-this.$textarea.off('froalaEditor.initialized',this.proxy(this.build))
-this.$textarea.off('froalaEditor.contentChanged',this.proxy(this.onChange))
-this.$textarea.off('froalaEditor.html.get',this.proxy(this.onSyncContent))
-this.$textarea.off('froalaEditor.html.set',this.proxy(this.onSetContent))
-this.$textarea.off('froalaEditor.paste.beforeCleanup',this.proxy(this.beforeCleanupPaste))
+RichEditor.prototype.unregisterHandlers=function(){this.$el.off('focusin',this.proxy(this.onFocusIn))
+$(this.jodit.container).off('change',this.proxy(this.onEditorChange))
 this.$form.off('oc.beforeRequest',this.proxy(this.onFormBeforeRequest))
-$(window).off('resize',this.proxy(this.updateLayout))
-$(window).off('oc.updateUi',this.proxy(this.updateLayout))
 this.$el.off('dispose-control',this.proxy(this.dispose))}
-RichEditor.prototype.build=function(event,editor){this.updateLayout()
-$(window).on('resize',this.proxy(this.updateLayout))
-$(window).on('oc.updateUi',this.proxy(this.updateLayout))
-editor.events.on('keydown',this.proxy(this.onKeydown),true)
-this.$textarea.trigger('init.oc.richeditor',[this])}
-RichEditor.prototype.isCodeViewActive=function(){return this.editor&&this.editor.codeView&&this.editor.codeView.isActive()}
+RichEditor.prototype.makeSourceEditor=function(jodit){var self=this,config=this.options.codeEditor,$el=$('<div class="field-codeeditor richeditor-source" data-language="html"></div>'),bag=$('<input type="hidden" data-value-bag>').get(0),widget=null,loading=false,ready=false,readyCallbacks=[],readOnly=false,receiving=false,sending=false
+$.each(config.options,function(name,value){$el.attr('data-'+name.replace(/([A-Z])/g,'-$1').toLowerCase(),String(value))})
+$el.append('<div class="editor-container"></div>',bag)
+function editor(){return widget&&widget.getEditor()}function offset(position){return editor()?widget.getModel().getOffsetAt(position):0}function load(){if(loading||jodit.getRealMode()!==MODE_SOURCE){return}loading=true
+$el.appendTo(jodit.workplace.querySelector('.jodit-source'))
+var assets=Snowboard.hasPlugin('backend.formwidgets.codeeditor')?{}:{js:[config.js],css:[config.css]}
+Snowboard.assetLoader().load(assets).then(function(){widget=Snowboard['backend.formwidgets.codeeditor']($el.get(0))
+widget.events.on('create',function(){if(widget.getModel().getValue()!==bag.value){receiving=true
+widget.setValue(bag.value)
+receiving=false}editor().updateOptions({readOnly:readOnly})
+if(!ready){ready=true
+$.each(readyCallbacks.splice(0),function(index,callback){callback()})}})
+widget.events.on('input',function(value){if(receiving){return}sending=true
+jodit.value=value
+sending=false})})}return this.sourceEditor={get isReady(){return ready},get isFocused(){return!!editor()&&editor().hasTextFocus()},init:function(){jodit.e.on('afterSetMode',load)
+load()},onReadyAlways:function(callback){ready?callback():readyCallbacks.push(callback)},getValue:function(){return editor()?widget.getValue():bag.value},setValue:function(value){if(sending){return}bag.value=value
+if(editor()&&widget.getValue()!==value){receiving=true
+widget.setValue(value)
+receiving=false}},insertRaw:function(html){editor()&&widget.insert(html)},getSelectionStart:function(){return editor()?offset(widget.getSelection().getStartPosition()):0},getSelectionEnd:function(){return editor()?offset(widget.getSelection().getEndPosition()):0},setSelectionRange:function(start,end){if(!editor()){return}var model=widget.getModel(),from=model.getPositionAt(start),to=model.getPositionAt(end)
+editor().setSelection({startLineNumber:from.lineNumber,startColumn:from.column,endLineNumber:to.lineNumber,endColumn:to.column})},selectAll:function(){editor()&&editor().setSelection(widget.getModel().getFullModelRange())},focus:function(){editor()&&widget.focus()},blur:function(){if(this.isFocused){document.activeElement.blur()}},setReadOnly:function(value){readOnly=value
+editor()&&editor().updateOptions({readOnly:value})},setPlaceHolder:function(){},destruct:function(){jodit.e.off('afterSetMode',load)
+widget&&widget.destruct()
+$el.remove()
+self.sourceEditor=null}}}
+RichEditor.prototype.getSourceCode=function(){if(this.sourceEditor&&this.sourceEditor.isReady){return this.sourceEditor.getValue()}return $('.jodit-source textarea',this.$el).val()}
+RichEditor.prototype.isCodeViewActive=function(){return this.jodit.getRealMode()===MODE_SOURCE}
 RichEditor.prototype.getElement=function(){return this.$el}
 RichEditor.prototype.getEditor=function(){return this.editor}
 RichEditor.prototype.getTextarea=function(){return this.$textarea}
-RichEditor.prototype.getContent=function(){return this.editor.html.get()}
-RichEditor.prototype.setContent=function(html){this.editor.html.set(html)}
-RichEditor.prototype.syncContent=function(){this.editor.events.trigger('contentChanged')}
-RichEditor.prototype.updateLayout=function(){var $editor=$('.fr-wrapper',this.$el),$codeEditor=$('.fr-code',this.$el),$toolbar=$('.fr-toolbar',this.$el),$box=$('.fr-box',this.$el)
-if(!$editor.length){return}if(this.$el.hasClass('stretch')&&!$box.hasClass('fr-fullscreen')){var height=$toolbar.outerHeight(true)
-$editor.css('top',height+1)
-$codeEditor.css('top',height)}else{$editor.css('top','')
-$codeEditor.css('top','')}}
-RichEditor.prototype.insertHtml=function(html){this.editor.html.insert(html)
-this.editor.selection.restore()}
+RichEditor.prototype.getContent=function(){return this.jodit.value}
+RichEditor.prototype.setContent=function(html){this.settingContent=true
+if(this.options.fullpage&&this.isDocument(html)){this.jodit.o.iframeDoctype=this.doctypeHtml(new DOMParser().parseFromString(html,'text/html').doctype)||'<!DOCTYPE html>'}try{this.jodit.value=this.cleanHtml(html)}finally{this.settingContent=false}this.onSetContent()}
+RichEditor.prototype.syncContent=function(){this.$textarea.val(this.getContent())
+this.onChange()}
+RichEditor.prototype.updateLayout=function(){}
+RichEditor.prototype.insertHtml=function(html){this.restoreSelection()
+this.jodit.s.insertHTML(this.cleanFragment(html))
+this.jodit.synchronizeValues()}
 RichEditor.prototype.insertElement=function($el){this.insertHtml($('<div />').append($el.clone()).remove().html())}
-RichEditor.prototype.insertUiBlock=function($node){this.$textarea.froalaEditor('figures.insert',$node)}
-RichEditor.prototype.insertVideo=function(url,title){this.$textarea.froalaEditor('figures.insertVideo',url,title)}
-RichEditor.prototype.insertAudio=function(url,title){this.$textarea.froalaEditor('figures.insertAudio',url,title)}
-RichEditor.prototype.onSetContent=function(ev,editor){this.$textarea.trigger('setContent.oc.richeditor',[this])}
-RichEditor.prototype.beforeCleanupPaste=function(ev,editor,clipboard_html){return ocSanitize(clipboard_html)}
-RichEditor.prototype.onSyncContent=function(ev,editor,html){if(editor.codeBeautifier){html=editor.codeBeautifier.run(html,editor.opts.codeBeautifierOptions)}var container={html:html}
+RichEditor.prototype.insertUiBlock=function($node){var node=$node.clone().get(0)
+this.restoreSelection()
+this.jodit.s.insertNode(node,false,false)
+var $block=$(node),$parent=$block.parent('p')
+if(!!$parent.length){$block.insertAfter($parent)
+if(this.isEmptyParagraph($parent)){$parent.remove()}}var $next=$block.next()
+if(!$next.is('p')){$next=$('<p><br></p>').insertAfter($block)}this.initUiBlocks()
+this.jodit.s.setCursorIn($next.get(0),true)
+this.jodit.synchronizeValues()}
+RichEditor.prototype.isEmptyParagraph=function($paragraph){return $.trim($paragraph.text()).length==0&&!$paragraph.children().not('br').length}
+RichEditor.prototype.insertVideo=function(url,title){var $node=this.makeUiBlockElement()
+$node.attr('data-video',url)
+$node.attr('data-label',title)
+this.insertUiBlock($node)}
+RichEditor.prototype.insertAudio=function(url,title){var $node=this.makeUiBlockElement()
+$node.attr('data-audio',url)
+$node.attr('data-label',title)
+this.insertUiBlock($node)}
+RichEditor.prototype.onGetValue=function(data){var html=this.stripUiBlocks(data.value)
+html=this.editor.events.chainTrigger('html.get',html)
+html=this.onSyncContent(html)
+data.value=this.cleanHtml(html)}
+RichEditor.prototype.onSyncContent=function(html){var container={html:html}
 this.$textarea.trigger('syncContent.oc.richeditor',[this,container])
 return container.html}
+RichEditor.prototype.onSetContent=function(){this.initUiBlocks()
+this.editor.events.trigger('html.set')
+this.$textarea.trigger('setContent.oc.richeditor',[this])}
+RichEditor.prototype.onSetMode=function(){if(this.jodit.getRealMode()===MODE_WYSIWYG){this.onSetContent()}}
+RichEditor.prototype.onPaste=function(html){if(typeof html!=='string'){return}html=this.editor.events.chainTrigger('paste.beforeCleanup',html)
+return this.cleanFragment(ocSanitize(html))}
+RichEditor.prototype.onEditorChange=function(ev){ev.stopPropagation()}
+RichEditor.prototype.onChange=function(){if(this.settingContent){return}this.editor.events.trigger('contentChanged')
+this.$textarea.trigger('change')}
 RichEditor.prototype.onFocus=function(){this.$el.addClass('editor-focus')}
 RichEditor.prototype.onBlur=function(){this.$el.removeClass('editor-focus')}
-RichEditor.prototype.onFigureKeydown=function(ev){this.$textarea.trigger('figureKeydown.oc.richeditor',[ev,this])}
-RichEditor.prototype.onKeydown=function(ev,editor,keyEv){this.$textarea.trigger('keydown.oc.richeditor',[keyEv,this])
-if(ev.isDefaultPrevented()){return false}}
-RichEditor.prototype.onChange=function(ev){this.$textarea.trigger('change')}
-RichEditor.prototype.onFormBeforeRequest=function(ev){if(!this.editor){return}if(this.isCodeViewActive()){this.editor.html.set(this.editor.codeView.get())}this.$textarea.val(this.editor.html.get())}
+RichEditor.prototype.onKeydown=function(ev){var keyEv=$.Event(ev),$figure=$(ev.target).closest('figure')
+this.$textarea.trigger('keydown.oc.richeditor',[keyEv,this])
+if(this.editor.events.trigger('keydown',[keyEv])===false){keyEv.preventDefault()}if(!keyEv.isDefaultPrevented()){if($figure.length&&$.contains(this.jodit.editor,$figure.get(0))){this.onFigureKeydown(keyEv)}else{this.handleUiBlocksKeydown(ev)}}if(ev.defaultPrevented||keyEv.isDefaultPrevented()){ev.preventDefault()
+this.jodit.e.stopPropagation('keydown')
+return false}}
+RichEditor.prototype.onFigureKeydown=function(keyEv){this.$textarea.trigger('figureKeydown.oc.richeditor',[keyEv,this])
+if(!keyEv.isDefaultPrevented()&&$(keyEv.target).attr('data-ui-block')!==undefined){this.onUiBlockKeydown(keyEv,keyEv.target)}}
+RichEditor.prototype.onFocusIn=function(ev){var $modal=$('.modal.in').last()
+if($modal.length&&!$modal.has(this.$el).length){ev.stopPropagation()}}
+RichEditor.prototype.onFormBeforeRequest=function(ev){var source=this.isCodeViewActive()?this.getSourceCode():null
+if(typeof source==='string'){this.jodit.value=source}this.$textarea.val(this.getContent())}
+var FroalaStyleEditor=function(widget){var self=this
+this.widget=widget
+this.jodit=null
+this.handlers={}
+this.id=widget.$textarea.attr('id')
+this.$oel=widget.$textarea
+this.opts=$.extend({},FE.DEFAULTS,widget.options)
+this.o_win=window
+this.o_doc=document
+this.html={get:function(){return widget.getContent()},set:function(html){widget.setContent(html)},insert:function(html){widget.insertHtml(html)},cleanEmptyTags:function(){}}
+this.events={on:function(names,handler,first){$.each(String(names).split(' '),function(index,name){if(name===''){return}self.handlers[name]=self.handlers[name]||[]
+if(first){self.handlers[name].unshift(handler)}else{self.handlers[name].push(handler)}})},off:function(names,handler){$.each(String(names).split(' '),function(index,name){self.handlers[name]=$.grep(self.handlers[name]||[],function(registered){return handler&&registered!==handler})})},trigger:function(name,args){args=args||[]
+var handlers=(self.handlers[name]||[]).slice()
+for(var i=0;i<handlers.length;i++){if(handlers[i].apply(self,args)===false){return false}}if(self.$oel.triggerHandler('froalaEditor.'+name,[self].concat(args))===false){return false}return true},chainTrigger:function(name,value){var handlers=(self.handlers[name]||[]).slice(),result
+for(var i=0;i<handlers.length;i++){result=handlers[i].call(self,value)
+if(typeof result!=='undefined'){value=result}}result=self.$oel.triggerHandler('froalaEditor.'+name,[self,value])
+return typeof result==='undefined'?value:result},focus:function(){self.jodit.s.focus()}}
+this.selection={save:function(){widget.saveSelection()},restore:function(){widget.restoreSelection()},text:function(){return self.jodit.s.sel?self.jodit.s.sel.toString():''},element:function(){return self.jodit.s.current()||self.jodit.editor},get:function(){return self.jodit.s.sel},ranges:function(index){return typeof index==='undefined'?[self.jodit.s.range]:self.jodit.s.range},clear:function(){self.jodit.s.removeMarkers()
+if(self.jodit.s.sel){self.jodit.s.sel.removeAllRanges()}},setAtStart:function(element){self.jodit.s.setCursorIn(element,true)},setAtEnd:function(element){self.jodit.s.setCursorIn(element,false)},setAfter:function(element){self.jodit.s.setCursorAfter(element)}}
+this.undo={saveStep:function(){self.jodit.synchronizeValues()}}
+this.edit={on:function(){self.jodit.setReadOnly(false)},off:function(){self.jodit.setReadOnly(true)},isDisabled:function(){return self.jodit.getReadOnly()}}
+this.codeView={isActive:function(){return widget.isCodeViewActive()},get:function(){return widget.getSourceCode()}}
+this.figures={insert:function($node){widget.insertUiBlock($node)},insertVideo:function(url,title){widget.insertVideo(url,title)},insertAudio:function(url,title){widget.insertAudio(url,title)}}
+this.language={translate:function(text){return self.jodit.i18n(text)}}
+this.commands={exec:function(name,args){if(FE.COMMANDS[name]){widget.runCommand(name,FE.COMMANDS[name],args||[])}}}
+this.popups={show:function(){},hide:function(){},get:function(){return $()},isVisible:function(){return false}}}
+FroalaStyleEditor.prototype.attach=function(jodit){this.jodit=jodit
+this.el=jodit.editor
+this.$el=$(jodit.editor)
+this.$box=$(jodit.container)
+this.$wp=$(jodit.workplace)
+this.$tb=$(jodit.toolbarContainer)}
+FroalaStyleEditor.prototype.bridgeEvents=function(names){var self=this
+$.each(names,function(index,name){self.jodit.e.on(name,function(ev){return self.events.trigger(name,ev?[$.Event(ev)]:[])})})}
+FroalaStyleEditor.prototype.startPlugins=function(){var self=this
+$.each(FE.PLUGINS,function(name,plugin){if(typeof plugin!=='function'){return}try{self[name]=plugin(self)
+if(self[name]&&typeof self[name]._init==='function'){self[name]._init()}}catch(e){console.error('Rich editor: the "'+name+'" plugin failed to start.',e)}})}
 var old=$.fn.richEditor
 $.fn.richEditor=function(option){var args=Array.prototype.slice.call(arguments,1),result
 this.each(function(){var $this=$(this)
 var data=$this.data('oc.richEditor')
 var options=$.extend({},RichEditor.DEFAULTS,$this.data(),typeof option=='object'&&option)
-if(!data)$this.data('oc.richEditor',(data=new RichEditor(this,options)))
-if(typeof option=='string')result=data[option].apply(data,args)
+if(!data){data=new RichEditor(this,options)
+$this.data('oc.richEditor',data).data('oc.richeditor',data)}if(typeof option=='string')result=data[option].apply(data,args)
 if(typeof result!='undefined')return false})
 return result?result:this}
 $.fn.richEditor.Constructor=RichEditor
 $.fn.richEditor.noConflict=function(){$.fn.richEditor=old
 return this}
 $(document).render(function(){$('[data-control="richeditor"]').richEditor()})
-if($.wn===undefined)$.wn={}
+window.richeditorPageLinksSelectPage=function($form){var editor=pageLinksEditor
+if(!editor){return}$(editor.jodit.editor).one('hidden.oc.popup',function(){editor.setLinkFromPopup($form)})}
 if($.oc===undefined)$.oc=$.wn
-$.wn.richEditorButtons=['paragraphFormat','paragraphStyle','quote','bold','italic','align','formatOL','formatUL','insertTable','insertLink','insertImage','insertVideo','insertAudio','insertFile','insertHR','fullscreen','html']}(window.jQuery);
+$.wn.richEditorButtons=['paragraph','paragraphStyle','quote','bold','italic','align','ol','ul','table','link','image','video','audio','file','hr','fullsize','source']}(window.jQuery);

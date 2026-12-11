@@ -7,11 +7,11 @@ use Backend\Facades\Backend;
 use Backend\Facades\BackendAuth;
 use Backend\Models\EditorSetting;
 use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Request;
-use Winter\Storm\Support\Facades\Config;
+use System\Models\Parameter;
 use Winter\Storm\Support\Facades\Event;
-use Winter\Storm\Support\Facades\File;
 
 /**
  * Rich Editor
@@ -112,6 +112,26 @@ class RichEditor extends FormWidgetBase
         $this->vars['paragraphFormats'] = EditorSetting::getConfiguredFormats('html_paragraph_formats');
         $this->vars['tableStyles'] = EditorSetting::getConfiguredStyles('html_style_table');
         $this->vars['tableCellStyles'] = EditorSetting::getConfiguredStyles('html_style_table_cell');
+
+        $this->vars['codeEditor'] = $this->getCodeEditorConfig();
+    }
+
+    /**
+     * Returns what the source view needs to show the code editor: its assets, which are only loaded when the source
+     * view is first opened, and the user's code editor preferences, by the code editor's data attribute names.
+     */
+    protected function getCodeEditorConfig(): array
+    {
+        $build = '?v' . Parameter::get('system::core.build', 1);
+        $options = CodeEditor::getEditorPreferences();
+        $options['autoCloseTags'] = $options['autoClosing'];
+        unset($options['autoClosing']);
+
+        return [
+            'js' => $this->getAssetPath('/modules/backend/formwidgets/codeeditor/assets/js/build/codeeditor.bundle.js') . $build,
+            'css' => $this->getAssetPath('/modules/backend/formwidgets/codeeditor/assets/css/codeeditor.css') . $build,
+            'options' => $options,
+        ];
     }
 
     /**
@@ -142,42 +162,57 @@ class RichEditor extends FormWidgetBase
      */
     protected function loadAssets()
     {
+        // build-min.js is Jodit and build-plugins-min.js is Winter's code for it
         $this->addCss('css/richeditor.css', 'core');
         $this->addJs('js/build-min.js', 'core');
 
         if (Config::get('develop.decompileBackendAssets', false)) {
-            $scripts = Backend::decompileAsset($this->getAssetPath('js/build-plugins.js'));
-            foreach ($scripts as $script) {
+            foreach (Backend::decompileAsset($this->getAssetPath('js/build-plugins.js')) as $script) {
                 $this->addJs($script, 'core');
             }
         } else {
             $this->addJs('js/build-plugins-min.js', 'core');
         }
-
-        $this->addJs('/modules/backend/assets/vendor/ace-codeeditor/build-min.js', 'core');
-
-        if ($lang = $this->getValidEditorLang()) {
-            $this->addJs('vendor/froala/js/languages/'.$lang.'.js', 'core');
-        }
     }
 
     /**
-     * Returns a valid language code for Redactor.
-     * @return string|mixed
+     * The languages that Jodit includes, by their Jodit code.
+     */
+    protected const EDITOR_LANGUAGES = [
+        'ar', 'az', 'cs_cz', 'de', 'en', 'es', 'fa', 'fi', 'fr', 'he', 'hu', 'id', 'it', 'ja', 'ko', 'mn', 'nl', 'no',
+        'pl', 'pt_br', 'ru', 'sk', 'sv', 'tr', 'ua', 'zh_cn', 'zh_tw',
+    ];
+
+    /**
+     * Winter locales whose Jodit language has a different code.
+     */
+    protected const EDITOR_LANGUAGE_ALIASES = [
+        'cs' => 'cs_cz',
+        'kr' => 'ko',
+        'nb_no' => 'no',
+        'pt_pt' => 'pt_br',
+        'uk' => 'ua',
+    ];
+
+    /**
+     * Returns the Jodit language for the backend locale, or null when that is English or Jodit does not have it,
+     * in which case the editor shows English. A regional locale without its own translation, such as fr-ca,
+     * uses its base language.
+     * @return string|null
      */
     protected function getValidEditorLang()
     {
-        $locale = App::getLocale();
+        $locale = str_replace('-', '_', strtolower(App::getLocale()));
 
-        // English is baked in
-        if ($locale == 'en') {
-            return null;
+        foreach ([$locale, strtok($locale, '_')] as $code) {
+            $code = static::EDITOR_LANGUAGE_ALIASES[$code] ?? $code;
+
+            if (in_array($code, static::EDITOR_LANGUAGES, true)) {
+                return $code === 'en' ? null : $code;
+            }
         }
 
-        $locale = str_replace('-', '_', strtolower($locale));
-        $path = base_path('modules/backend/formwidgets/richeditor/assets/vendor/froala/js/languages/'.$locale.'.js');
-
-        return File::exists($path) ? $locale : false;
+        return null;
     }
 
     /**

@@ -88,5 +88,19 @@ return [
             'open' => '打开',
             'cancel' => '取消'
         ]
-    ]
+    ],
+    'richeditor' => [
+        'paragraph_style' => '段落样式',
+        'quote' => '引用',
+        'quote_increase' => '增加引用级别',
+        'quote_decrease' => '减少引用级别',
+        'choose_link' => '选择超链接',
+        'browse' => '浏览',
+        'table_style' => '表格样式',
+        'cell_style' => '单元格样式',
+        'upload_failed' => '发生错误，请重试。',
+        'inline_style' => '内联样式',
+        'emoticons' => '表情符号',
+        'insert_video' => '插入视频',
+    ],
 ];

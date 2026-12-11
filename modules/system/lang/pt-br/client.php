@@ -98,5 +98,19 @@ return [
             'open' => 'Abrir',
             'cancel' => 'Cancelar'
         ]
-    ]
+    ],
+    'richeditor' => [
+        'paragraph_style' => 'Estilo de parágrafo',
+        'quote' => 'Citação',
+        'quote_increase' => 'Aumentar',
+        'quote_decrease' => 'Diminuir',
+        'choose_link' => 'Escolha o link',
+        'browse' => 'Procurar',
+        'table_style' => 'Estilo de tabela',
+        'cell_style' => 'Estilo de célula',
+        'upload_failed' => 'Algo deu errado. Por favor, tente novamente.',
+        'inline_style' => 'Estilo embutido',
+        'emoticons' => 'Emoticons',
+        'insert_video' => 'Inserir vídeo',
+    ],
 ];
