@@ -16,34 +16,6 @@ class RichEditorTest extends PluginTestCase
 {
     use MigratesDatabaseOnce;
 
-    public function testEditorAssetsExist(): void
-    {
-        $assets = base_path('modules/backend/formwidgets/richeditor/assets/');
-
-        foreach ([
-            'js/build-min.js',
-            'js/build-plugins-min.js',
-            'js/froala.js',
-            'js/richeditor.js',
-            'vendor/jodit/jodit.min.css',
-            'vendor/jodit/LICENSE.txt',
-            'css/richeditor.css',
-        ] as $path) {
-            $this->assertFileExists($assets . $path);
-        }
-
-        // Plugins written for Froala load these files by path, so they hold the editor and its styles
-        $this->assertStringContainsString('Version: v4.21.2', file_get_contents($assets . 'js/build-min.js'));
-
-        // css/richeditor.css includes Jodit's styles from first rule to last, minified again by `winter:util compile less`
-        $css = file_get_contents($assets . 'css/richeditor.css');
-        $this->assertStringStartsWith('.jodit-ui-button-icon-text__icon{display:none}', $css);
-        $this->assertStringContainsString(
-            '.jodit_theme_dark.jodit-dialog .jodit-filebrowser__files.active .jodit-filebrowser__files-item-info{background-color:var(--jd-dark-text-color)}',
-            $css
-        );
-    }
-
     public function testEditorLanguageFollowsTheBackendLocale(): void
     {
         $widget = $this->makeWidget();

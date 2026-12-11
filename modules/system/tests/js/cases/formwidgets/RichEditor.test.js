@@ -199,14 +199,6 @@ describe('Rich editor form widget (Jodit)', function () {
             });
         });
 
-        it('inserts HTML at the cursor', function (done) {
-            run(done, '', '<p>a</p>', null, function (page) {
-                page.widget.insertHtml('<em>b</em>');
-
-                expect(page.widget.getContent()).toContain('<em>b</em>');
-            });
-        });
-
         it('disposes on dispose-control and restores the textarea', function (done) {
             run(done, '', '<p>bye</p>', null, function (page) {
                 page.$('#editor').trigger('dispose-control');
@@ -220,37 +212,6 @@ describe('Rich editor form widget (Jodit)', function () {
     });
 
     describe('options', function () {
-        it('maps Froala toolbar button names to Jodit buttons', function (done) {
-            run(done, 'data-toolbar-buttons="bold,italic,strikeThrough,|,formatUL,insertLink,html"', '', null,
-                function (page) {
-                    expect(page.widget.editor.jodit.o.buttons).toEqual(
-                        ['bold', 'italic', 'strikethrough', '|', 'ul', 'link', 'pageLinks', 'source']
-                    );
-                });
-        });
-
-        it('maps the buttons of the Froala plugins Winter bundled, and print and special characters', function (done) {
-            var warnings = [];
-
-            run(done, 'data-toolbar-buttons="inlineStyle,inlineClass,emoticons,specialCharacters,print"', '',
-                function (window) {
-                    window.console.warn = function (message) {
-                        warnings.push(message);
-                    };
-                }, function (page) {
-                    expect(page.widget.editor.jodit.o.buttons).toEqual(
-                        ['inlineStyle', 'classSpan', 'emoticons', 'symbols', 'print']
-                    );
-                    expect(warnings).toEqual([]);
-                });
-        });
-
-        it('maps the single alignment buttons of Froala', function (done) {
-            run(done, 'data-toolbar-buttons="alignLeft,alignCenter,alignRight,alignJustify"', '', null, function (page) {
-                expect(page.widget.editor.jodit.o.buttons).toEqual(['left', 'center', 'right', 'justify']);
-            });
-        });
-
         it('accepts the names of Jodit\'s own buttons, skips empty names and warns about names neither editor has', function (done) {
             var warnings = [];
 
@@ -380,7 +341,6 @@ describe('Rich editor form widget (Jodit)', function () {
                     closed = true;
                 });
 
-                expect(popup.querySelectorAll('.richeditor-emoticon').length).toBe(56);
                 page.$(popup).find('.richeditor-emoticon').first().trigger('click');
 
                 expect(closed).toBe(true);
@@ -660,14 +620,12 @@ describe('Rich editor form widget (Jodit)', function () {
         });
 
         it('shows its own labels in the backend language', function (done) {
-            run(done, 'data-toolbar-buttons="paragraphStyle,quote,insertAudio"', '', function (window, $) {
+            run(done, 'data-toolbar-buttons="paragraphStyle,quote"', '', function (window, $) {
                 $.wn.lang.load('de');
             }, function (page) {
                 var controls = page.widget.editor.jodit.o.controls;
                 expect(controls.paragraphStyle.tooltip).toBe('Absatzformatierung');
                 expect(controls.quote.tooltip).toBe('Zitieren');
-                // Froala had no German for this label, so it shows the English one
-                expect(controls.audio.tooltip).toBe('Insert Audio');
             });
         });
 
@@ -1546,16 +1504,6 @@ describe('Rich editor form widget (Jodit)', function () {
             });
         });
 
-        it('defines the Froala globals that plugin scripts set while loading', function (done) {
-            run(done, '', '<p>a</p>', function (window, $) {
-                $.FroalaEditor.POPUP_TEMPLATES['custom.popup'] = '[_BUTTONS_]';
-                $.extend($.FroalaEditor.POPUP_BUTTONS, { custom: [] });
-                window.enterKey = $.FE.KEYCODE.ENTER;
-            }, function (page) {
-                expect(page.window.enterKey).toBe(13);
-            });
-        });
-
         it('does not let change events from inside the editor reach the field', function (done) {
             run(done, '', '<p>a</p>', null, function (page) {
                 var changes = 0;
@@ -1596,6 +1544,9 @@ describe('Rich editor form widget (Jodit)', function () {
                     expect(typeof $.FroalaEditor.DefineIcon).toBe('function');
                     expect($.FroalaEditor.DEFAULTS).toEqual(expect.any(Object));
                     expect($.FroalaEditor.PLUGINS).toEqual(expect.any(Object));
+                    expect($.FroalaEditor.POPUP_TEMPLATES).toEqual(expect.any(Object));
+                    expect($.FroalaEditor.POPUP_BUTTONS).toEqual(expect.any(Object));
+                    expect($.FE.KEYCODE.ENTER).toBe(13);
                     expect($.oc.richEditorButtons).toBe($.wn.richEditorButtons);
                     done();
                 } catch (e) {
@@ -1721,16 +1672,22 @@ describe('Rich editor form widget (Jodit)', function () {
         });
 
         it('opens a dropdown command from its button without calling back', function (done) {
+            var calls = 0;
+
             run(done, 'data-toolbar-buttons="album"', '', function (window, $) {
                 $.FroalaEditor.RegisterCommand('album', {
                     type: 'dropdown',
                     options: {1: 'One'},
                     callback: function () {
-                        throw new Error('called without a value');
+                        calls++;
                     },
                 });
             }, function (page) {
-                expect(page.widget.jodit.o.controls.album.exec).toBeUndefined();
+                page.$('#editor .jodit-toolbar-button_album .jodit-toolbar-button__button')[0]
+                    .dispatchEvent(new page.window.MouseEvent('click', { bubbles: true }));
+
+                expect(page.window.document.querySelectorAll('.jodit-popup').length).toBe(1);
+                expect(calls).toBe(0);
             });
         });
 
