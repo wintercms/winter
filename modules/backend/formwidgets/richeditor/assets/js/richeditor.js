@@ -11,7 +11,7 @@
  * $('textarea').richEditor()
  *
  * Dependencies:
- * - Jodit (jodit.min.js)
+ * - Jodit (build-min.js)
  * - Froala API for plugins (froala.js)
  */
 +function ($) { "use strict";
