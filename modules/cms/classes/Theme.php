@@ -214,7 +214,7 @@ class Theme extends CmsObject
             }
         }
 
-        if (!strlen($activeTheme)) {
+        if (!strlen((string) $activeTheme)) {
             throw new SystemException(Lang::get('cms::lang.theme.active.not_set'));
         }
 

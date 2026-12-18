@@ -55,7 +55,6 @@ class HandlerDispatchSecurityTest extends PluginTestCase
     {
         $controller = new BackendController();
         $method = new \ReflectionMethod($controller, 'parseAction');
-        $method->setAccessible(true);
 
         return $method->invoke($controller, $segment);
     }

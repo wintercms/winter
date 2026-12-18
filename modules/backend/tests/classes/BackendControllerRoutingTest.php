@@ -96,7 +96,6 @@ class BackendControllerRoutingTest extends PluginTestCase
     {
         $controller = new BackendController();
         $method = new \ReflectionMethod($controller, 'getRequestedController');
-        $method->setAccessible(true);
 
         return $method->invoke($controller, $url);
     }

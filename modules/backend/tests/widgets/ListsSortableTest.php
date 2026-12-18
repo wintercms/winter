@@ -84,7 +84,6 @@ class ListsSortableTest extends PluginTestCase
         $plain = $this->makeList(['sortable' => false]);
 
         $method = new \ReflectionMethod(Lists::class, 'getTotalColumns');
-        $method->setAccessible(true);
 
         $this->assertSame(
             $method->invoke($plain) + 1,

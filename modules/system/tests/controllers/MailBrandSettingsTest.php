@@ -49,7 +49,6 @@ class MailBrandSettingsTest extends PluginTestCase
     protected function invokeProviderMethod($provider, string $method): void
     {
         $reflection = new \ReflectionMethod($provider, $method);
-        $reflection->setAccessible(true);
         $reflection->invoke($provider);
     }
 

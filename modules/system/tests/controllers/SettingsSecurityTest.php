@@ -66,7 +66,6 @@ class SettingsSecurityTest extends PluginTestCase
     {
         $provider = new \System\ServiceProvider($this->app);
         $method = new \ReflectionMethod($provider, 'registerBackendSettings');
-        $method->setAccessible(true);
         $method->invoke($provider);
     }
 

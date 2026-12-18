@@ -82,7 +82,7 @@ class MyAccount extends Controller
          * If the password or login name has been updated, reauthenticate the user
          */
         $loginChanged = $this->user->login != post('User[login]');
-        $passwordChanged = strlen(post('User[password]'));
+        $passwordChanged = strlen((string) post('User[password]'));
         if ($loginChanged || $passwordChanged) {
             BackendAuth::login($this->user->reload(), true);
         }
