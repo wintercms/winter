@@ -38,6 +38,17 @@ class CodeEditorTest extends BackendTestCase
         $this->assertReadOnly(true, $this->makeWidget([], ['readOnly' => true]));
     }
 
+    public function testReadOnlyWidgetConfigOverridesEditableField(): void
+    {
+        $field = new FormField('code', 'Code');
+        $field->displayAs('widget', ['readOnly' => false]);
+
+        $this->assertReadOnly(
+            true,
+            new CodeEditor(new Controller, $field, ['readOnly' => true, 'model' => new Model])
+        );
+    }
+
     /**
      * @dataProvider fieldFlagProvider
      */

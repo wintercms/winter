@@ -149,7 +149,7 @@ class CodeEditor extends FormWidgetBase
             'showColors',
         ]);
 
-        if (!isset($this->formField->config['readOnly'])) {
+        if ($this->getConfig('readOnly') !== ($this->formField->config['readOnly'] ?? null)) {
             $this->fillFromConfig(['readOnly']);
         }
     }
