@@ -128,10 +128,6 @@ class CodeEditor extends FormWidgetBase
     {
         $this->applyEditorPreferences();
 
-        if ($this->formField->disabled) {
-            $this->readOnly = true;
-        }
-
         $this->fillFromConfig([
             'language',
             'showGutter',
@@ -146,13 +142,16 @@ class CodeEditor extends FormWidgetBase
             'theme',
             'showInvisibles',
             'highlightActiveLine',
-            'readOnly',
             'displayIndentGuides',
             'showPrintMargin',
             'showMinimap',
             'bracketColors',
             'showColors',
         ]);
+
+        if ($this->getConfig('readOnly') !== ($this->formField->config['readOnly'] ?? null)) {
+            $this->fillFromConfig(['readOnly']);
+        }
     }
 
     /**
@@ -184,7 +183,7 @@ class CodeEditor extends FormWidgetBase
         $this->vars['scrollPastEnd'] = $this->scrollPastEnd;
         $this->vars['stretch'] = $this->formField->stretch;
         $this->vars['size'] = $this->formField->size;
-        $this->vars['readOnly'] = $this->readOnly;
+        $this->vars['readOnly'] = $this->readOnly || $this->formField->readOnly || $this->formField->disabled;
         $this->vars['displayIndentGuides'] = $this->displayIndentGuides;
         $this->vars['showPrintMargin'] = $this->showPrintMargin;
         $this->vars['showMinimap'] = $this->showMinimap;
