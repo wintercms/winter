@@ -524,6 +524,10 @@ registerHTMLLanguageService('twig', undefined, {
                 event.preventDefault();
                 event.stopPropagation();
 
+                if (this.config.get('readOnly')) {
+                    return;
+                }
+
                 const target = this.editor.getTargetAtClientPoint(event.clientX, event.clientY);
                 if (target && target.position) {
                     this.editor.setPosition(target.position);
@@ -1645,6 +1649,10 @@ registerHTMLLanguageService('twig', undefined, {
             this.editor.addCommand(
                 monaco.KeyMod.CtrlCmd | monaco.KeyMod.Shift | monaco.KeyCode.KeyD,
                 () => {
+                    if (this.config.get('readOnly')) {
+                        return;
+                    }
+
                     const selection = this.editor.getSelection();
                     const model = this.editor.getModel();
                     const startLine = selection.startLineNumber;

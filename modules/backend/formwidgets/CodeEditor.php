@@ -128,10 +128,6 @@ class CodeEditor extends FormWidgetBase
     {
         $this->applyEditorPreferences();
 
-        if ($this->formField->disabled) {
-            $this->readOnly = true;
-        }
-
         $this->fillFromConfig([
             'language',
             'showGutter',
@@ -146,13 +142,16 @@ class CodeEditor extends FormWidgetBase
             'theme',
             'showInvisibles',
             'highlightActiveLine',
-            'readOnly',
             'displayIndentGuides',
             'showPrintMargin',
             'showMinimap',
             'bracketColors',
             'showColors',
         ]);
+
+        if (!isset($this->formField->config['readOnly'])) {
+            $this->fillFromConfig(['readOnly']);
+        }
     }
 
     /**
