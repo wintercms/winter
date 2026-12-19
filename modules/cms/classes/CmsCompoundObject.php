@@ -96,7 +96,7 @@ class CmsCompoundObject extends CmsObject
         // when no changes actually occurred, it was just the browser reformatting line endings
         if ($this->isDirty('code')) {
             $oldCode = str_replace("\n", "\r\n", str_replace("\r", '', $this->getOriginal('code')));
-            $newCode = str_replace("\n", "\r\n", str_replace("\r", '', $this->code));
+            $newCode = str_replace("\n", "\r\n", str_replace("\r", '', $this->getAttribute('code')));
             if ($oldCode === $newCode) {
                 $this->code = $this->getOriginal('code');
             }
