@@ -242,7 +242,7 @@ class Repeater extends FormWidgetBase
         foreach ($value as $index => $data) {
             if (isset($this->formWidgets[$index])) {
                 if ($this->useGroups) {
-                    $value[$index] = array_merge($this->formWidgets[$index]->getSaveData(), ['_group' => $data['_group']]);
+                    $value[$index] = array_merge($this->formWidgets[$index]->getSaveData(), ['_group' => $this->normalizeGroupCode($data['_group'] ?? null)]);
                 } else {
                     $value[$index] = $this->formWidgets[$index]->getSaveData();
                 }
@@ -319,6 +319,10 @@ class Repeater extends FormWidgetBase
      */
     protected function makeItemFormWidget($index = 0, $groupCode = null)
     {
+        if ($this->useGroups) {
+            $groupCode = $this->normalizeGroupCode($groupCode);
+        }
+
         $configDefinition = $this->useGroups
             ? $this->getGroupFormFieldConfig($groupCode)
             : $this->form;
@@ -515,6 +519,21 @@ class Repeater extends FormWidgetBase
 
         $this->groupDefinitions = $palette;
         $this->useGroups = true;
+    }
+
+    /**
+     * Returns the group code if the repeater defines that group, otherwise null.
+     * Group codes arrive with posted and stored data, so only the configured ones are kept.
+     * @param mixed $code
+     * @return string|null
+     */
+    protected function normalizeGroupCode($code): ?string
+    {
+        if (!is_string($code) && !is_int($code)) {
+            return null;
+        }
+
+        return array_key_exists((string) $code, $this->groupDefinitions) ? (string) $code : null;
     }
 
     /**
