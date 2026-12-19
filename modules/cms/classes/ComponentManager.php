@@ -207,14 +207,14 @@ class ComponentManager
             ));
         }
 
-        if (!class_exists($className) && !$isSoftComponent) {
+        if (!class_exists((string) $className) && !$isSoftComponent) {
             throw new SystemException(sprintf(
                 'Component class not found "%s". Check the component plugin.',
                 $className
             ));
         }
 
-        if (class_exists($className)) {
+        if (class_exists((string) $className)) {
             $component = App::make($className, ['cmsObject' => $cmsObject, 'properties' => $properties]);
             $component->name = $name;
 

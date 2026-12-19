@@ -95,8 +95,8 @@ class CmsCompoundObject extends CmsObject
         // Ignore line-ending only changes to the code property, so the file is not rewritten
         // when no changes actually occurred, it was just the browser reformatting line endings
         if ($this->isDirty('code')) {
-            $oldCode = str_replace("\n", "\r\n", str_replace("\r", '', $this->getOriginal('code')));
-            $newCode = str_replace("\n", "\r\n", str_replace("\r", '', $this->getAttribute('code')));
+            $oldCode = str_replace("\n", "\r\n", str_replace("\r", '', (string) $this->getOriginal('code')));
+            $newCode = str_replace("\n", "\r\n", str_replace("\r", '', (string) $this->getAttribute('code')));
             if ($oldCode === $newCode) {
                 $this->code = $this->getOriginal('code');
             }

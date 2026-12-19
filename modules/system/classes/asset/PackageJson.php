@@ -28,7 +28,7 @@ class PackageJson
     public function __construct(
         protected ?string $path = null
     ) {
-        if (File::exists($this->path)) {
+        if ($this->path && File::exists($this->path)) {
             // Test the json to insure it's valid
             $json = json_decode(File::get($this->path), JSON_OBJECT_AS_ARRAY);
             if (json_last_error() !== JSON_ERROR_NONE) {

@@ -206,7 +206,7 @@ class FormController extends ControllerBehavior
     public function create($context = null)
     {
         try {
-            $this->context = strlen($context) ? $context : $this->getConfig('create[context]', self::CONTEXT_CREATE);
+            $this->context = strlen((string) $context) ? $context : $this->getConfig('create[context]', self::CONTEXT_CREATE);
             $this->controller->pageTitle = $this->controller->pageTitle ?: $this->getLang(
                 "{$this->context}[title]",
                 'backend::lang.form.create_title'
@@ -234,7 +234,7 @@ class FormController extends ControllerBehavior
      */
     public function create_onSave($context = null)
     {
-        $this->context = strlen($context) ? $context : $this->getConfig('create[context]', self::CONTEXT_CREATE);
+        $this->context = strlen((string) $context) ? $context : $this->getConfig('create[context]', self::CONTEXT_CREATE);
 
         $model = $this->controller->formCreateModelObject();
         $model = $this->controller->formExtendModel($model) ?: $model;
@@ -277,7 +277,7 @@ class FormController extends ControllerBehavior
     public function update($recordId = null, $context = null)
     {
         try {
-            $this->context = strlen($context) ? $context : $this->getConfig('update[context]', self::CONTEXT_UPDATE);
+            $this->context = strlen((string) $context) ? $context : $this->getConfig('update[context]', self::CONTEXT_UPDATE);
             $this->controller->pageTitle = $this->controller->pageTitle ?: $this->getLang(
                 "{$this->context}[title]",
                 'backend::lang.form.update_title'
@@ -305,7 +305,7 @@ class FormController extends ControllerBehavior
      */
     public function update_onSave($recordId = null, $context = null)
     {
-        $this->context = strlen($context) ? $context : $this->getConfig('update[context]', self::CONTEXT_UPDATE);
+        $this->context = strlen((string) $context) ? $context : $this->getConfig('update[context]', self::CONTEXT_UPDATE);
         $model = $this->controller->formFindModelObject($recordId);
         $this->initForm($model);
 
@@ -374,7 +374,7 @@ class FormController extends ControllerBehavior
     public function preview($recordId = null, $context = null)
     {
         try {
-            $this->context = strlen($context) ? $context : $this->getConfig('preview[context]', self::CONTEXT_PREVIEW);
+            $this->context = strlen((string) $context) ? $context : $this->getConfig('preview[context]', self::CONTEXT_PREVIEW);
             $this->controller->pageTitle = $this->controller->pageTitle ?: $this->getLang(
                 "{$this->context}[title]",
                 'backend::lang.form.preview_title'
@@ -690,11 +690,11 @@ class FormController extends ControllerBehavior
      * Resolves the position of the current record within the controller's list
      * and the neighboring record keys used for previous/next navigation.
      *
-     * The sibling set comes from the ListController's prepared query, so it
+     * The sibling set comes from the ListController's list widget, so it
      * reflects the active filters, search and sorting exactly as the user left
-     * the list. Ordered keys are read with a single portable `pluck` and the
-     * position is resolved in PHP — no driver-specific SQL — so it behaves
-     * identically across every database Winter supports.
+     * the list. Ordered keys are read with a single portable, key-only query
+     * and the position is resolved in PHP — no driver-specific SQL — so it
+     * behaves identically across every database Winter supports.
      *
      * `recordNavigation` accepts `false` to disable navigation, or the name of a
      * list definition to navigate that list instead of the primary one, and may be
@@ -735,9 +735,7 @@ class FormController extends ControllerBehavior
             return null;
         }
 
-        $keys = $listWidget->prepareQuery()->pluck($model->getQualifiedKeyName())->all();
-
-        return static::resolveRecordPosition($keys, $model->getKey());
+        return static::resolveRecordPosition($listWidget->getRecordKeys(), $model->getKey());
     }
 
     /**
