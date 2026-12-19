@@ -524,6 +524,7 @@ class ServiceProvider extends ModuleServiceProvider
                 ],
                 'system.manage_mail_settings' => [
                     'label' => 'system::lang.permissions.manage_mail_settings',
+                    'comment' => 'system::lang.permissions.manage_mail_settings_comment',
                     'tab' => 'system::lang.permissions.name',
                     'roles' => [UserRole::CODE_DEVELOPER],
                 ],

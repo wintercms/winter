@@ -6,13 +6,13 @@
     <?= $itemTitle ? 'data-collapse-title="'.e(trans($itemTitle)).'"' : '' ?>
     class="field-repeater-item"
     <?php if ($mode === 'grid'): ?>
-    style="min-height: <?= $rowHeight ?>px"
+    style="min-height: <?= (int) $rowHeight ?>px"
     <?php endif ?>
 >
 
     <?php if (!$this->previewMode): ?>
         <?php if ($sortable): ?>
-            <div class="repeater-item-handle <?= $this->getId('items') ?>-handle">
+            <div class="repeater-item-handle <?= e($this->getId('items')) ?>-handle">
                 <i class="icon-bars"></i>
             </div>
         <?php endif; ?>
@@ -23,8 +23,8 @@
                 class="close"
                 aria-label="Remove"
                 data-repeater-remove
-                data-request="<?= $this->getEventHandler('onRemoveItem') ?>"
-                data-request-data="'_repeater_index': '<?= $indexValue ?>', '_repeater_group': '<?= $groupCode ?>'"
+                data-request="<?= e($this->getEventHandler('onRemoveItem')) ?>"
+                data-request-data="'_repeater_index': '<?= e($indexValue) ?>', '_repeater_group': '<?= e($groupCode) ?>'"
                 data-request-confirm="<?= e(trans('backend::lang.form.action_confirm')) ?>">
                 <span aria-hidden="true">&times;</span>
             </button>
@@ -43,13 +43,13 @@
 
     <div class="field-repeater-form"
          data-control="formwidget"
-         data-refresh-handler="<?= $this->getEventHandler('onRefresh') ?>"
-         data-refresh-data="'_repeater_index': '<?= $indexValue ?>', '_repeater_group': '<?= $groupCode ?>'">
+         data-refresh-handler="<?= e($this->getEventHandler('onRefresh')) ?>"
+         data-refresh-data="'_repeater_index': '<?= e($indexValue) ?>', '_repeater_group': '<?= e($groupCode) ?>'">
         <?php foreach ($widget->getFields() as $field): ?>
             <?= $widget->renderField($field) ?>
         <?php endforeach ?>
         <?php if ($useGroups): ?>
-            <input type="hidden" name="<?= $widget->arrayName ?>[_group]" value="<?= $groupCode ?>" />
+            <input type="hidden" name="<?= e($widget->arrayName) ?>[_group]" value="<?= e($groupCode) ?>" />
         <?php endif ?>
     </div>
 
