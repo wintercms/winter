@@ -86,6 +86,16 @@
                         "on-audit": false,
                         "reason": "Winter CMS 1.2 requires Laravel 9"
                     }
+                },
+                "ignore-id": {
+                    "PKSA-f7y1-63y2-26n7": {
+                        "on-audit": false,
+                        "reason": "Fixed only in Carbon 3.15.2; Winter CMS 1.2 requires Laravel 9, which requires Carbon 2"
+                    },
+                    "PKSA-4m8w-st5d-6d84": {
+                        "on-audit": false,
+                        "reason": "Fixed only in Carbon 3.15.2; Winter CMS 1.2 requires Laravel 9, which requires Carbon 2"
+                    }
                 }
             }
         },
