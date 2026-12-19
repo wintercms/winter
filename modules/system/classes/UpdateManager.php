@@ -852,7 +852,12 @@ class UpdateManager
             $branch = implode('.', $branch);
         }
 
-        $result = Http::get($this->createServerUrl('changelog' . ((!is_null($branch)) ? '/' . $branch : '')));
+        $result = Http::get(
+            $this->createServerUrl('changelog' . ((!is_null($branch)) ? '/' . $branch : '')),
+            function ($http) {
+                $this->verifyGatewayCertificate($http);
+            }
+        );
 
         if ($result->code == 404) {
             throw new ApplicationException(Lang::get('system::lang.server.response_empty'));
@@ -1071,7 +1076,21 @@ class UpdateManager
         }
 
         $http->noRedirect();
+        $this->verifyGatewayCertificate($http);
         $http->data($postData);
+    }
+
+    /**
+     * Turns on TLS certificate and host name verification for a gateway request.
+     * Storm's Http client disables both by default, and the gateway's responses
+     * decide which archives are downloaded, extracted and run.
+     * @param Http $http Network object
+     * @return void
+     */
+    protected function verifyGatewayCertificate($http)
+    {
+        $http->setOption(CURLOPT_SSL_VERIFYPEER, true);
+        $http->setOption(CURLOPT_SSL_VERIFYHOST, 2);
     }
 
     /**
