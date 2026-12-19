@@ -75,4 +75,32 @@ class RepeaterEscapingTest extends PluginTestCase
         $this->assertStringNotContainsString(self::PAYLOAD, $html);
         $this->assertSame(1, substr_count($html, '<script'), 'only the group palette template is a script element');
     }
+
+    public function testSaveChecksTheGroupCodeOnRowsWithoutAnItemWidget()
+    {
+        // No stored rows and no loaded flag, so no item widget exists for the posted rows
+        $saved = $this->makeRepeater([])->getSaveValue([
+            ['note' => 'posted', '_group' => 'text' . self::PAYLOAD],
+            ['note' => 'posted', '_group' => 'text'],
+        ]);
+
+        $this->assertNull($saved[0]['_group']);
+        $this->assertSame('text', $saved[1]['_group']);
+    }
+
+    public function testScalarGroupCodesAreCastLikeTheOldLookup()
+    {
+        $html = $this->makeRepeater([['note' => 'kept', '_group' => true]], [
+            'groups' => [
+                '1' => [
+                    'name' => 'One',
+                    'description' => 'Group one',
+                    'fields' => ['note' => ['label' => 'Note', 'type' => 'text']],
+                ],
+            ],
+        ])->render();
+
+        $this->assertMatchesRegularExpression('/name="items\[0\]\[_group\]" value="1"/', $html);
+        $this->assertStringContainsString('value="kept"', $html);
+    }
 }

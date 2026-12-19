@@ -241,11 +241,15 @@ class Repeater extends FormWidgetBase
          */
         foreach ($value as $index => $data) {
             if (isset($this->formWidgets[$index])) {
-                if ($this->useGroups) {
-                    $value[$index] = array_merge($this->formWidgets[$index]->getSaveData(), ['_group' => $this->normalizeGroupCode($data['_group'] ?? null)]);
-                } else {
-                    $value[$index] = $this->formWidgets[$index]->getSaveData();
-                }
+                $value[$index] = $this->formWidgets[$index]->getSaveData();
+            }
+
+            /*
+             * Rows without an item widget (e.g. posted without the loaded flag) are saved as posted,
+             * so the group code is checked on every row, not only on those a widget processed.
+             */
+            if ($this->useGroups && is_array($value[$index])) {
+                $value[$index]['_group'] = $this->normalizeGroupCode(is_array($data) ? ($data['_group'] ?? null) : null);
             }
         }
 
@@ -529,11 +533,14 @@ class Repeater extends FormWidgetBase
      */
     protected function normalizeGroupCode($code): ?string
     {
-        if (!is_string($code) && !is_int($code)) {
+        if (!is_scalar($code)) {
             return null;
         }
 
-        return array_key_exists((string) $code, $this->groupDefinitions) ? (string) $code : null;
+        // Cast as the old array_get() lookup did, so a stored `true` or `1.0` still finds group "1"
+        $code = (string) $code;
+
+        return array_key_exists($code, $this->groupDefinitions) ? $code : null;
     }
 
     /**
