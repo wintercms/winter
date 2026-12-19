@@ -8,6 +8,7 @@ use Backend\Facades\Backend;
 use Backend\Facades\BackendAuth;
 use Backend\Traits\PreferenceMaker;
 use Carbon\Carbon;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Lang;
 use System\Classes\ImageResizer;
@@ -559,7 +560,7 @@ class Lists extends WidgetBase
         $primarySearchable = [];
         $relationSearchable = [];
         if (
-            strlen($this->searchTerm) !== 0
+            strlen((string) $this->searchTerm) !== 0
             && trim($this->searchTerm) !== ''
             && ($searchableColumns = $this->getSearchableColumns())
         ) {
@@ -771,6 +772,97 @@ class Lists extends WidgetBase
     }
 
     /**
+     * Returns the primary key of every record in the list, in the list's current
+     * order, honouring the active search, filters and sorting.
+     *
+     * Only the key is read: `prepareQuery()` selects every visible column, so on
+     * a list carrying `useRelationCount` or custom `select:` columns each row
+     * would evaluate a correlated subquery whose value is then thrown away. The
+     * select list is only reduced to the key when nothing in the final query -
+     * including clauses added by filters, query extensions and global scopes -
+     * can resolve against it; otherwise the query runs as built.
+     *
+     * @return array<int, mixed>
+     */
+    public function getRecordKeys(): array
+    {
+        $keyName = $this->model->getQualifiedKeyName();
+        $baseQuery = $this->prepareQuery()->toBase();
+
+        if (!$this->queryReliesOnSelectList($baseQuery)) {
+            $baseQuery->columns = [$keyName];
+
+            // The select bindings belong to the expressions just discarded.
+            $baseQuery->bindings['select'] = [];
+        }
+
+        return $baseQuery->pluck($keyName)->all();
+    }
+
+    /**
+     * Determines whether the query may refer to its select list, so that reducing
+     * it would break the query or silently change its result: any HAVING, GROUP BY,
+     * UNION or DISTINCT, a raw ORDER BY, or an ORDER BY on a selected alias.
+     */
+    protected function queryReliesOnSelectList(QueryBuilder $query): bool
+    {
+        if ($query->havings || $query->groups || $query->unions || $query->distinct) {
+            return true;
+        }
+
+        if (empty($query->orders)) {
+            return false;
+        }
+
+        $aliases = $this->getSelectAliases($query);
+
+        foreach ($query->orders as $order) {
+            $column = $order['column'] ?? null;
+
+            if (!is_string($column)) {
+                return true;
+            }
+
+            if (str_contains($column, '.')) {
+                continue;
+            }
+
+            if ($aliases === null || in_array(strtolower($column), $aliases, true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Returns the lowercased names the query's select list exposes besides the
+     * plain `table.*` columns, or null when an expression's name can't be read.
+     *
+     * @return array<int, string>|null
+     */
+    protected function getSelectAliases(QueryBuilder $query): ?array
+    {
+        $grammar = $query->getGrammar();
+        $aliases = [];
+
+        foreach ($query->columns ?? [] as $column) {
+            $isExpression = $grammar->isExpression($column);
+            $sql = trim((string) ($isExpression ? $grammar->getValue($column) : $column));
+
+            if (preg_match('/\sas\s+[`"\[]?(\w+)[`"\]]?$/i', $sql, $match)) {
+                $aliases[] = strtolower($match[1]);
+            } elseif ($isExpression) {
+                return null;
+            } elseif (!str_ends_with($sql, '*')) {
+                $aliases[] = strtolower(Str::afterLast($sql, '.'));
+            }
+        }
+
+        return $aliases;
+    }
+
+    /**
      * Returns a fingerprint of the records the list currently matches - the search term,
      * filter scopes and any query extensions, but neither the ordering nor the visible
      * columns, which change the presentation and not the set.
@@ -839,6 +931,12 @@ class Lists extends WidgetBase
      */
     public function getSelectionQuery()
     {
+        // A list that renders no checkboxes offers no selection, so a request to act on one is
+        // refused however the ids arrive. The checked_all branch below already said as much.
+        if (!$this->showCheckboxes) {
+            throw new ApplicationException(Lang::get('backend::lang.list.selection_not_supported'));
+        }
+
         $query = $this->prepareQuery()->reorder();
 
         if (!post('checked_all')) {
@@ -856,7 +954,7 @@ class Lists extends WidgetBase
          * checked_all is a client-supplied flag and the fingerprint is not a secret, so the
          * list's own configuration is what decides whether this mode is available at all.
          */
-        if (!$this->selectAllMatching || !$this->showCheckboxes || $this->showTree) {
+        if (!$this->selectAllMatching || $this->showTree) {
             throw new ApplicationException(Lang::get('backend::lang.list.selection_all_not_supported'));
         }
 
@@ -1638,7 +1736,7 @@ class Lists extends WidgetBase
             $value = sprintf($column->format, $value);
         }
 
-        return htmlentities($value, ENT_QUOTES, 'UTF-8', false);
+        return htmlentities((string) $value, ENT_QUOTES, 'UTF-8', false);
     }
 
     /**

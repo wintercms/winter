@@ -241,11 +241,15 @@ class Repeater extends FormWidgetBase
          */
         foreach ($value as $index => $data) {
             if (isset($this->formWidgets[$index])) {
-                if ($this->useGroups) {
-                    $value[$index] = array_merge($this->formWidgets[$index]->getSaveData(), ['_group' => $data['_group']]);
-                } else {
-                    $value[$index] = $this->formWidgets[$index]->getSaveData();
-                }
+                $value[$index] = $this->formWidgets[$index]->getSaveData();
+            }
+
+            /*
+             * Rows without an item widget (e.g. posted without the loaded flag) are saved as posted,
+             * so the group code is checked on every row, not only on those a widget processed.
+             */
+            if ($this->useGroups && is_array($value[$index])) {
+                $value[$index]['_group'] = $this->normalizeGroupCode(is_array($data) ? ($data['_group'] ?? null) : null);
             }
         }
 
@@ -266,7 +270,7 @@ class Repeater extends FormWidgetBase
         // outside of the form element that contains all the repeater
         // fields that would normally be used to identify that case
         $handler = $this->controller->getAjaxHandler();
-        if (!$this->loaded && starts_with($handler, $this->alias . 'Form')) {
+        if (!$this->loaded && starts_with((string) $handler, $this->alias . 'Form')) {
             // Attempt to get the index of the repeater
             $handler = str_after($handler, $this->alias . 'Form');
             preg_match("~^(\d+)~", $handler, $matches);
@@ -319,6 +323,10 @@ class Repeater extends FormWidgetBase
      */
     protected function makeItemFormWidget($index = 0, $groupCode = null)
     {
+        if ($this->useGroups) {
+            $groupCode = $this->normalizeGroupCode($groupCode);
+        }
+
         $configDefinition = $this->useGroups
             ? $this->getGroupFormFieldConfig($groupCode)
             : $this->form;
@@ -367,6 +375,8 @@ class Repeater extends FormWidgetBase
 
     public function onAddItem()
     {
+        $this->abortIfPreviewMode();
+
         $groupCode = post('_repeater_group');
 
         $index = $this->getNextIndex();
@@ -386,6 +396,8 @@ class Repeater extends FormWidgetBase
 
     public function onRemoveItem()
     {
+        $this->abortIfPreviewMode();
+
         // Useful for deleting relations
     }
 
@@ -511,6 +523,24 @@ class Repeater extends FormWidgetBase
 
         $this->groupDefinitions = $palette;
         $this->useGroups = true;
+    }
+
+    /**
+     * Returns the group code if the repeater defines that group, otherwise null.
+     * Group codes arrive with posted and stored data, so only the configured ones are kept.
+     * @param mixed $code
+     * @return string|null
+     */
+    protected function normalizeGroupCode($code): ?string
+    {
+        if (!is_scalar($code)) {
+            return null;
+        }
+
+        // Cast as the old array_get() lookup did, so a stored `true` or `1.0` still finds group "1"
+        $code = (string) $code;
+
+        return array_key_exists($code, $this->groupDefinitions) ? $code : null;
     }
 
     /**

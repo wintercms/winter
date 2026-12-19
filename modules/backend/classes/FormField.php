@@ -264,7 +264,7 @@ class FormField
             $this->size = 'large';
         }
 
-        $this->type = strtolower($type) ?: $this->type;
+        $this->type = strtolower((string) $type) ?: $this->type;
         $this->config = $this->evalConfig($config);
 
         return $this;
