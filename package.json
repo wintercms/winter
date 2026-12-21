@@ -6,6 +6,7 @@
         "packages": [
             "modules/backend",
             "modules/backend/formwidgets/codeeditor/assets",
+            "modules/backend/formwidgets/richeditor/assets",
             "modules/system"
         ],
         "ignoredPackages": []

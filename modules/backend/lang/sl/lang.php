@@ -419,7 +419,7 @@ return [
         'line_breaker_tags_comment'  => 'Seznam oznak, ki se uporabljajo za postavitev elementa prekinitve med vrstice.',
         'toolbar_options'            => 'Nastavitve orodne vrstice',
         'toolbar_buttons'            => 'Gumbi orodne vrstice',
-        'toolbar_buttons_comment'    => 'Gumbi orodne vrstice, ki se privzeto prikažejo v urejevalniku. [fullscreen, bold, italic, underline, strikeThrough, subscript, superscript, fontFamily, fontSize, |, color, emoticons, inlineStyle, paragraphStyle, |, paragraphFormat, align, formatOL, formatUL, outdent, indent, quote, insertHR, -, insertLink, insertImage, insertVideo, insertAudio, insertFile, insertTable, undo, redo, clearFormatting, selectAll, html]',
+        'toolbar_buttons_comment'    => 'Gumbi orodne vrstice, ki se privzeto prikažejo v urejevalniku. [undo, redo, cut, copy, paste, copyformat, bold, italic, underline, strikethrough, subscript, superscript, eraser, selectall, paragraph, paragraphStyle, inlineStyle, classSpan, font, fontsize, lineHeight, brush, emoticons, align, left, center, right, justify, ol, ul, outdent, indent, quote, hr, link, image, video, audio, file, table, symbols, find, spellcheck, print, preview, source, fullsize]',
         'toolbar_buttons_preset'     => 'Vstavite prednastavljeno konfiguracijo gumbov orodne vrstice:',
         'toolbar_buttons_presets'    => [
             'default' => 'Privzeto',

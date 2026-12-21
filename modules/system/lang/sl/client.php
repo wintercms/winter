@@ -112,4 +112,18 @@ return [
             'cancel'          => 'Prekliči',
         ],
     ],
+    'richeditor' => [
+        'paragraph_style' => 'Slog odstavka',
+        'quote' => 'Citat',
+        'quote_increase' => 'Povečaj',
+        'quote_decrease' => 'Zmanjšaj',
+        'choose_link' => 'Izberi povezavo',
+        'browse' => 'Prebrskaj',
+        'table_style' => 'Slog tabele',
+        'cell_style' => 'Slog celice',
+        'upload_failed' => 'Nekaj je šlo narobe. Prosimo, poskusite ponovno.',
+        'inline_style' => 'Vrstični slog',
+        'emoticons' => 'Emotikoni',
+        'insert_video' => 'Vstavi video posnetek',
+    ],
 ];

@@ -15,4 +15,18 @@ return [
     'markdowneditor' => [
         'formatting' => 'التنسيق',
     ],
+    'richeditor' => [
+        'paragraph_style' => 'نمط الفقرة',
+        'quote' => 'اقتبس',
+        'quote_increase' => 'زيادة',
+        'quote_decrease' => 'انخفاض',
+        'choose_link' => 'اختيار صلة',
+        'browse' => 'تصفح',
+        'table_style' => 'نمط الجدول',
+        'cell_style' => 'نمط الخلية',
+        'upload_failed' => '.حدث خطأ ما. حاول مرة اخرى',
+        'inline_style' => 'النمط المضمن',
+        'emoticons' => 'المشاعر',
+        'insert_video' => 'إدراج فيديو',
+    ],
 ];

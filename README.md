@@ -94,12 +94,6 @@ Winter CMS development is financially supported by the generosity of the followi
 
 Laravel provides [Laravel Vapor](https://vapor.laravel.com/?ref=wintercms) to the Winter CMS project which is used to power the serverless PHP hosting used for our [main website and documentation](https://wintercms.com/). 
 
-<a href="https://froala.com/wysiwyg-editor/" target="_blank">
-    <img src="https://froala.com/wp-content/uploads/2019/10/froala.svg" alt="Froala logo" width="300">
-</a>
-
-Froala provides a perpetual, Enterprise license to Winter CMS which allows us and our users to use the Froala WYSIWYG Editor in Winter CMS powered projects.
-
 ### Individuals
 
 Big thanks to our sponsors on OpenCollective:

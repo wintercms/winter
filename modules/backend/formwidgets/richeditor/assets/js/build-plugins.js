@@ -6,9 +6,7 @@
  * @see build-plugins-min.js
  *
 
-=require plugins/mediamanager.js
-=require plugins/pagelinks.js
-=require plugins/figures.js
+=require froala.js
 =require richeditor.js
 
 */

@@ -210,23 +210,35 @@ class CodeEditor extends FormWidgetBase
      */
     protected function applyEditorPreferences()
     {
-        // Load the editor system settings
+        foreach (static::getEditorPreferences() as $property => $value) {
+            $this->{$property} = $value;
+        }
+    }
+
+    /**
+     * Returns the code editor settings of the user's backend preferences, by the name of this widget's property for
+     * each. The rich editor uses them for its source view.
+     */
+    public static function getEditorPreferences(): array
+    {
         $preferences = BackendPreference::instance();
 
-        $this->fontSize = $preferences->editor_font_size;
-        $this->wordWrap = $preferences->editor_word_wrap;
-        $this->codeFolding = $preferences->editor_enable_folding ?? ($preferences->editor_code_folding !== 'manual');
-        $this->autoClosing = $preferences->editor_auto_closing;
-        $this->tabSize = $preferences->editor_tab_size;
-        $this->theme = $preferences->editor_theme;
-        $this->showInvisibles = $preferences->editor_show_invisibles;
-        $this->highlightActiveLine = $preferences->editor_highlight_active_line;
-        $this->useSoftTabs = !$preferences->editor_use_hard_tabs;
-        $this->showGutter = $preferences->editor_show_gutter;
-        $this->displayIndentGuides = $preferences->editor_display_indent_guides;
-        $this->showPrintMargin = $preferences->editor_show_print_margin;
-        $this->showMinimap = $preferences->editor_show_minimap;
-        $this->bracketColors = $preferences->editor_bracket_colors;
-        $this->showColors = $preferences->editor_show_colors;
+        return [
+            'fontSize' => $preferences->editor_font_size,
+            'wordWrap' => $preferences->editor_word_wrap,
+            'codeFolding' => $preferences->editor_enable_folding ?? ($preferences->editor_code_folding !== 'manual'),
+            'autoClosing' => $preferences->editor_auto_closing,
+            'tabSize' => $preferences->editor_tab_size,
+            'theme' => $preferences->editor_theme,
+            'showInvisibles' => $preferences->editor_show_invisibles,
+            'highlightActiveLine' => $preferences->editor_highlight_active_line,
+            'useSoftTabs' => !$preferences->editor_use_hard_tabs,
+            'showGutter' => $preferences->editor_show_gutter,
+            'displayIndentGuides' => $preferences->editor_display_indent_guides,
+            'showPrintMargin' => $preferences->editor_show_print_margin,
+            'showMinimap' => $preferences->editor_show_minimap,
+            'bracketColors' => $preferences->editor_bracket_colors,
+            'showColors' => $preferences->editor_show_colors,
+        ];
     }
 }
