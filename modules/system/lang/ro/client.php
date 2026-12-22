@@ -51,4 +51,18 @@ return [
         'cancel_button_text' => 'Anulează',
     ],
 
+    'richeditor' => [
+        'paragraph_style' => 'Stil paragraf',
+        'quote' => 'Citat',
+        'quote_increase' => 'Indentează',
+        'quote_decrease' => 'De-indentează',
+        'choose_link' => 'Alege link',
+        'browse' => 'Răsfoiește',
+        'table_style' => 'Stil tabel',
+        'cell_style' => 'Stil celulă',
+        'upload_failed' => 'Ceva n-a mers bine. Vă rugăm să încercați din nou.',
+        'inline_style' => 'Stil în linie',
+        'emoticons' => 'Emoticoane',
+        'insert_video' => 'Inserare video',
+    ],
 ];

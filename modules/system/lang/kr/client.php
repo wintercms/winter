@@ -84,5 +84,19 @@ return [
             'open' => '열기',
             'cancel' => '취소'
         ]
-    ]
+    ],
+    'richeditor' => [
+        'paragraph_style' => '단락 스타일',
+        'quote' => '인용',
+        'quote_increase' => '증가',
+        'quote_decrease' => '감소',
+        'choose_link' => '링크를 선택',
+        'browse' => '검색',
+        'table_style' => '표 스타일',
+        'cell_style' => '셀 스타일',
+        'upload_failed' => '문제가 발생했습니다. 다시 시도하십시오.',
+        'inline_style' => '인라인 스타일',
+        'emoticons' => '이모티콘',
+        'insert_video' => '동영상 삽입',
+    ],
 ];

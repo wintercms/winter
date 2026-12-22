@@ -7,6 +7,7 @@ use Backend\Classes\Controller;
 use Backend\Facades\BackendAuth;
 use Backend\Facades\BackendMenu;
 use System\Classes\SettingsManager;
+use Winter\Storm\Database\Builder;
 
 /**
  * My Account controller
@@ -26,6 +27,11 @@ class MyAccount extends Controller
     public $implement = [
         FormController::class,
     ];
+
+    /**
+     * @var array methods that are blocked from being called as actions
+     */
+    protected $guarded = ['create', 'update', 'preview'];
 
     /**
      * @var array Permissions required to view this page.
@@ -51,6 +57,11 @@ class MyAccount extends Controller
         SettingsManager::setContext('Winter.Backend', 'myaccount');
     }
 
+    public function formExtendQuery(Builder $query): void
+    {
+        $query->whereKey($this->user->getKey());
+    }
+
     /**
      * My Account page
      */
@@ -71,7 +82,7 @@ class MyAccount extends Controller
          * If the password or login name has been updated, reauthenticate the user
          */
         $loginChanged = $this->user->login != post('User[login]');
-        $passwordChanged = strlen(post('User[password]'));
+        $passwordChanged = strlen((string) post('User[password]'));
         if ($loginChanged || $passwordChanged) {
             BackendAuth::login($this->user->reload(), true);
         }

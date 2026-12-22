@@ -97,23 +97,18 @@ class ServiceProvider extends ModuleServiceProvider
             $combiner->registerBundle('~/modules/backend/widgets/reportcontainer/assets/less/reportcontainer.less');
             $combiner->registerBundle('~/modules/backend/widgets/table/assets/less/table.less');
             $combiner->registerBundle('~/modules/backend/formwidgets/repeater/assets/less/repeater.less');
+            $combiner->registerBundle('~/modules/backend/formwidgets/fieldset/assets/less/fieldset.less');
             $combiner->registerBundle('~/modules/backend/formwidgets/fileupload/assets/less/fileupload.less');
             $combiner->registerBundle('~/modules/backend/formwidgets/nestedform/assets/less/nestedform.less');
+            $combiner->registerBundle('~/modules/backend/formwidgets/richeditor/assets/less/richeditor.less');
             $combiner->registerBundle('~/modules/backend/formwidgets/richeditor/assets/js/build-plugins.js');
             $combiner->registerBundle('~/modules/backend/formwidgets/permissioneditor/assets/less/permissioneditor.less');
             $combiner->registerBundle('~/modules/backend/formwidgets/markdowneditor/assets/less/markdowneditor.less');
-
-            /*
-             * Rich Editor is protected by DRM
-             */
-            if (file_exists(base_path('modules/backend/formwidgets/richeditor/assets/vendor/froala_drm'))) {
-                $combiner->registerBundle('~/modules/backend/formwidgets/richeditor/assets/less/richeditor.less');
-                $combiner->registerBundle('~/modules/backend/formwidgets/richeditor/assets/js/build.js');
-            }
         });
 
         PackageManager::registerCallback(function ($mix) {
             $mix->registerPackage('module-backend.formwidgets.codeeditor', '~/modules/backend/formwidgets/codeeditor/assets/winter.mix.js');
+            $mix->registerPackage('module-backend.formwidgets.richeditor', '~/modules/backend/formwidgets/richeditor/assets/winter.mix.js');
         });
     }
 
@@ -173,6 +168,7 @@ class ServiceProvider extends ModuleServiceProvider
                 'backend.manage_default_dashboard' => [
                     'label' => 'system::lang.permissions.manage_default_dashboard',
                     'tab'   => 'system::lang.permissions.name',
+                    'comment' => 'system::lang.permissions.manage_default_dashboard_comment',
                     'roles' => [UserRole::CODE_DEVELOPER],
                 ],
                 'backend.manage_users' => [
@@ -195,6 +191,7 @@ class ServiceProvider extends ModuleServiceProvider
                 'backend.manage_editor' => [
                     'label' => 'system::lang.permissions.manage_editor',
                     'tab'   => 'system::lang.permissions.name',
+                    'comment' => 'system::lang.permissions.manage_editor_comment',
                     'roles' => [UserRole::CODE_DEVELOPER],
                 ],
                 'backend.manage_own_editor' => [
@@ -256,6 +253,7 @@ class ServiceProvider extends ModuleServiceProvider
             $manager->registerFormWidget(\Backend\FormWidgets\ColorPicker::class, 'colorpicker');
             $manager->registerFormWidget(\Backend\FormWidgets\DataTable::class, 'datatable');
             $manager->registerFormWidget(\Backend\FormWidgets\DatePicker::class, 'datepicker');
+            $manager->registerFormWidget(\Backend\FormWidgets\FieldSet::class, 'fieldset');
             $manager->registerFormWidget(\Backend\FormWidgets\FileUpload::class, 'fileupload');
             $manager->registerFormWidget(\Backend\FormWidgets\IconPicker::class, 'iconpicker');
             $manager->registerFormWidget(\Backend\FormWidgets\MarkdownEditor::class, 'markdown');

@@ -8,6 +8,7 @@ use Backend\Facades\Backend;
 use Backend\Facades\BackendAuth;
 use Backend\Traits\PreferenceMaker;
 use Carbon\Carbon;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Lang;
 use System\Classes\ImageResizer;
@@ -87,6 +88,19 @@ class Lists extends WidgetBase
      * @var bool Display a checkbox next to each record row.
      */
     public $showCheckboxes = false;
+
+    /**
+     * @var bool Offer "select all records matching the current query" when the list has more
+     * matches than fit on the current page. Requires showCheckboxes, and requires the list's
+     * bulk action handlers to resolve their records through the selection API - see
+     * Backend\Behaviors\ListController::listGetSelectionQuery().
+     *
+     * The selection is validated by fingerprinting the query, so the query's bindings have to
+     * be stable between requests. A scope that binds a moving value - `where('expires_at', '>',
+     * now())`, say - produces a different fingerprint every second, and every selection made
+     * against it is rejected as stale.
+     */
+    public $selectAllMatching = false;
 
     /**
      * @var bool Display the list set up used for column visibility and ordering.
@@ -226,6 +240,7 @@ class Lists extends WidgetBase
             'showSorting',
             'defaultSort',
             'showCheckboxes',
+            'selectAllMatching',
             'showSetup',
             'showTree',
             'treeExpanded',
@@ -323,6 +338,29 @@ class Lists extends WidgetBase
         } else {
             $this->vars['recordTotal'] = $records->count();
             $this->vars['pageCurrent'] = 1;
+        }
+
+        /*
+         * Whole-query selection is only offered when the list actually holds more matches
+         * than the page shows. Under simplePaginate() there is no total - that is the point
+         * of it - so the offer is made from the page position instead, and the banner uses
+         * strings that do not quote a count.
+         */
+        $hasUnseenRecords = $this->showPageNumbers
+            ? ($this->vars['recordTotal'] ?? 0) > $records->count()
+            : (($this->vars['hasMorePages'] ?? false) || $this->vars['pageCurrent'] > 1);
+
+        $this->vars['showSelectAll'] = $showSelectAll = (bool) (
+            $this->selectAllMatching
+            && $this->showCheckboxes
+            && !$this->showTree
+            && $records->count()
+            && $hasUnseenRecords
+        );
+
+        if ($showSelectAll) {
+            $this->vars['selectionTotal'] = $this->showPageNumbers ? $this->vars['recordTotal'] : null;
+            $this->vars['selectionFingerprint'] = $this->getSelectionFingerprint();
         }
 
         // Disable showTotals if there are no records to display
@@ -522,7 +560,7 @@ class Lists extends WidgetBase
         $primarySearchable = [];
         $relationSearchable = [];
         if (
-            strlen($this->searchTerm) !== 0
+            strlen((string) $this->searchTerm) !== 0
             && trim($this->searchTerm) !== ''
             && ($searchableColumns = $this->getSearchableColumns())
         ) {
@@ -731,6 +769,229 @@ class Lists extends WidgetBase
         }
 
         return $query;
+    }
+
+    /**
+     * Returns the primary key of every record in the list, in the list's current
+     * order, honouring the active search, filters and sorting.
+     *
+     * Only the key is read: `prepareQuery()` selects every visible column, so on
+     * a list carrying `useRelationCount` or custom `select:` columns each row
+     * would evaluate a correlated subquery whose value is then thrown away. The
+     * select list is only reduced to the key when nothing in the final query -
+     * including clauses added by filters, query extensions and global scopes -
+     * can resolve against it; otherwise the query runs as built.
+     *
+     * @return array<int, mixed>
+     */
+    public function getRecordKeys(): array
+    {
+        $keyName = $this->model->getQualifiedKeyName();
+        $baseQuery = $this->prepareQuery()->toBase();
+
+        if (!$this->queryReliesOnSelectList($baseQuery)) {
+            $baseQuery->columns = [$keyName];
+
+            // The select bindings belong to the expressions just discarded.
+            $baseQuery->bindings['select'] = [];
+        }
+
+        return $baseQuery->pluck($keyName)->all();
+    }
+
+    /**
+     * Determines whether the query may refer to its select list, so that reducing
+     * it would break the query or silently change its result: any HAVING, GROUP BY,
+     * UNION or DISTINCT, a raw ORDER BY, or an ORDER BY on a selected alias.
+     */
+    protected function queryReliesOnSelectList(QueryBuilder $query): bool
+    {
+        if ($query->havings || $query->groups || $query->unions || $query->distinct) {
+            return true;
+        }
+
+        if (empty($query->orders)) {
+            return false;
+        }
+
+        $aliases = $this->getSelectAliases($query);
+
+        foreach ($query->orders as $order) {
+            $column = $order['column'] ?? null;
+
+            if (!is_string($column)) {
+                return true;
+            }
+
+            if (str_contains($column, '.')) {
+                continue;
+            }
+
+            if ($aliases === null || in_array(strtolower($column), $aliases, true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Returns the lowercased names the query's select list exposes besides the
+     * plain `table.*` columns, or null when an expression's name can't be read.
+     *
+     * @return array<int, string>|null
+     */
+    protected function getSelectAliases(QueryBuilder $query): ?array
+    {
+        $grammar = $query->getGrammar();
+        $aliases = [];
+
+        foreach ($query->columns ?? [] as $column) {
+            $isExpression = $grammar->isExpression($column);
+            $sql = trim((string) ($isExpression ? $grammar->getValue($column) : $column));
+
+            if (preg_match('/\sas\s+[`"\[]?(\w+)[`"\]]?$/i', $sql, $match)) {
+                $aliases[] = strtolower($match[1]);
+            } elseif ($isExpression) {
+                return null;
+            } elseif (!str_ends_with($sql, '*')) {
+                $aliases[] = strtolower(Str::afterLast($sql, '.'));
+            }
+        }
+
+        return $aliases;
+    }
+
+    /**
+     * Returns a fingerprint of the records the list currently matches - the search term,
+     * filter scopes and any query extensions, but neither the ordering nor the visible
+     * columns, which change the presentation and not the set.
+     *
+     * "Select all matching" resolves its records from session state, and that session is
+     * shared between browser tabs. The fingerprint travels with the selection so a handler
+     * can prove the query it is about to act on is still the one the user was shown, instead
+     * of silently acting on a set that was redefined in another tab.
+     *
+     * This builds the query again rather than reusing the one the records came from, which is
+     * what calculateTotalSums() does too: the query getRecords() used has had the paginator's
+     * limit and offset applied to it, and a fingerprint that moved with the page would defeat
+     * the point. Query extension listeners therefore run once more per render, for lists that
+     * offer whole-query selection.
+     */
+    public function getSelectionFingerprint(): string
+    {
+        return $this->fingerprintQuery($this->prepareQuery());
+    }
+
+    /**
+     * Fingerprints the records a query matches, ignoring how they are presented.
+     */
+    protected function fingerprintQuery($query): string
+    {
+        /*
+         * toBase() applies the model's global scopes - so a withTrashed() filter scope is
+         * visible here - and returns the underlying query builder. Clone it, because the
+         * caller keeps using the query this was derived from.
+         */
+        $base = clone $query->toBase();
+
+        /*
+         * Ordering and the select list are presentation: the sort column does not change
+         * which records match, and the select list varies with the column visibility saved
+         * by the list setup popup. reorder() drops the orders along with their bindings; the
+         * select list has to be dropped with its own bindings, which relation columns add.
+         *
+         * A WHERE clause cannot reference a select alias, but a HAVING added by a query
+         * extension can - and then the select list does decide which records match, so it
+         * stays in the hash. That errs towards clearing a selection the list can no longer
+         * describe, which is the safe direction.
+         */
+        $base->reorder();
+
+        if (empty($base->havings)) {
+            $base->columns = null;
+            $base->bindings['select'] = [];
+        }
+
+        return md5($base->toSql() . serialize($base->getBindings()));
+    }
+
+    /**
+     * Returns a query restricted to the records the user has selected.
+     *
+     * Both modes resolve through prepareQuery(), so the active search, filters and query
+     * extensions always apply: explicitly checked ids outside the current query are dropped,
+     * and "all matching" is the prepared query itself - the client never supplies the set.
+     *
+     * The query is returned unordered, because a selection is a set. Callers doing bulk work
+     * should chunk it rather than materialising every key.
+     *
+     * @throws ApplicationException if the list does not offer whole-query selection, or no
+     * longer matches the selection that was made.
+     */
+    public function getSelectionQuery()
+    {
+        // A list that renders no checkboxes offers no selection, so a request to act on one is
+        // refused however the ids arrive. The checked_all branch below already said as much.
+        if (!$this->showCheckboxes) {
+            throw new ApplicationException(Lang::get('backend::lang.list.selection_not_supported'));
+        }
+
+        $query = $this->prepareQuery()->reorder();
+
+        if (!post('checked_all')) {
+            $checked = post('checked');
+
+            return $query->whereIn(
+                // From the query's own model, not the widget's: the extendQuery event may
+                // have returned a replacement query, whose table is the one being filtered.
+                $query->getModel()->getQualifiedKeyName(),
+                is_array($checked) ? $checked : []
+            );
+        }
+
+        /*
+         * checked_all is a client-supplied flag and the fingerprint is not a secret, so the
+         * list's own configuration is what decides whether this mode is available at all.
+         */
+        if (!$this->selectAllMatching || $this->showTree) {
+            throw new ApplicationException(Lang::get('backend::lang.list.selection_all_not_supported'));
+        }
+
+        if (post('checked_fingerprint') !== $this->fingerprintQuery($query)) {
+            throw new ApplicationException(Lang::get('backend::lang.list.selection_stale'));
+        }
+
+        return $query;
+    }
+
+    /**
+     * Returns the keys of the records the user has selected, each one once.
+     *
+     * Prefer getSelectionQuery() for bulk work: a whole-query selection can be arbitrarily
+     * large, and the query can be chunked while an array of keys cannot.
+     */
+    public function getSelectedKeys(): array
+    {
+        /*
+         * prepareQuery() selects `table.*` plus a sub-select per relation column, and pluck()
+         * keeps a select list that is already set - so plucking the query as it stands would
+         * load every matching row in full to read one column off each. Strip the select list,
+         * and the bindings that belong to it or a polymorphic relation column would leave an
+         * orphan binding behind, and let pluck() select the key alone.
+         */
+        $query = $this->getSelectionQuery();
+
+        return $query
+            ->toBase()
+            ->cloneWithout(['columns'])
+            ->cloneWithoutBindings(['select'])
+            ->pluck($query->getModel()->getQualifiedKeyName())
+            // A query extension or filter scope may join one-to-many, which returns the same
+            // record once per joined row.
+            ->unique()
+            ->values()
+            ->all();
     }
 
     /**
@@ -1475,7 +1736,7 @@ class Lists extends WidgetBase
             $value = sprintf($column->format, $value);
         }
 
-        return htmlentities($value, ENT_QUOTES, 'UTF-8', false);
+        return htmlentities((string) $value, ENT_QUOTES, 'UTF-8', false);
     }
 
     /**
@@ -1519,8 +1780,16 @@ class Lists extends WidgetBase
         }
 
         if ($image) {
+            // filterGetUrl() returns the value it was given when the image cannot be
+            // resolved, so the result may still be the record's raw value.
             $imageUrl = ImageResizer::filterGetUrl($image, $width, $height, $options);
-            return "<img src='$imageUrl' width='$width' height='$height' />";
+
+            return sprintf(
+                "<img src='%s' width='%s' height='%s' />",
+                e($imageUrl),
+                e($width),
+                e($height)
+            );
         }
     }
 

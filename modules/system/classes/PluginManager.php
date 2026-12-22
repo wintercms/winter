@@ -713,9 +713,9 @@ class PluginManager
     public function getActiveReplacementMap(PluginBase|string|null $plugin = null): array|string|null
     {
         if ($plugin) {
-            return $this->normalizedMap[
-                $this->activeReplacementMap[$this->getNormalizedIdentifier($plugin, true)] ?? null
-            ] ?? null;
+            $replaces = $this->activeReplacementMap[$this->getNormalizedIdentifier($plugin, true)] ?? null;
+
+            return $replaces !== null ? ($this->normalizedMap[$replaces] ?? null) : null;
         }
 
         $map = [];
