@@ -198,7 +198,7 @@ return [
         'concurrency_file_changed_description' => "Filen du redigerar har ändrats av en annan användare. Du kan antingen ladda om sidan och förlora dina ändringar eller skriva över filen med dina ändringar."
     ],
     'relation' => [
-        'missing_config' => "Relationsbeteendet har ingen konfiguration för ': config '.",
+        'missing_config' => "Relationsbeteendet har ingen konfiguration för ':config'.",
         'missing_definition' => "Relationen saknar en definintion för ':field'",
         'missing_model' => "Relationen som används i :class har ingen modell definierad",
         'invalid_action_single' => "Den här åtgärden kan inte appliceras på en enskild relation",
@@ -247,7 +247,7 @@ return [
         'tips' => 'Systemkonfigurationstips',
         'tips_description' => 'Det finns problem som du behöver åtgärda för att konfigurera systemet ordentligt.',
         'permissions'  => 'Katalogen :name eller dess underkataloger är inte skrivbara av PHP. Väligen ändra dess motsvarande behörigheter för web-servern i denna katalogen.',
-        'extension' => 'PHP-tillägget: Namnet är inte installerat. Vänligen installera och aktivera det biblioteket.'
+        'extension' => 'PHP-tillägget :name är inte installerat. Vänligen installera och aktivera det biblioteket.'
     ],
     'editor' => [
         'menu_label' => 'Kodnings preferenser',

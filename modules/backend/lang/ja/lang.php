@@ -242,8 +242,8 @@ return [
     ],
     'repeater' => [
         'add_new_item' => '新規アイテム',
-        'min_items_failed' => ':name は最低でも :min の項目が必要ですが、:item しか提供されていません。',
-        'max_items_failed' => ':name は :max items までしか許可しないが、:item は提供された。',
+        'min_items_failed' => ':name は最低でも :min の項目が必要ですが、:items しか提供されていません。',
+        'max_items_failed' => ':name は :max items までしか許可しないが、:items は提供された。',
     ],
     'form' => [
         'create_title' => '新規 :name',

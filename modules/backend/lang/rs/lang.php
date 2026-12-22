@@ -46,7 +46,7 @@ return [
         'impersonate_confirm' => 'Da li zaista želiš da oponašaš ovog korisnika? Možeš se vratiti na originalno stanje kada se izloguješ.',
         'impersonate_success' => 'Sada oponašaš ovog korisnika',
         'impersonate_working' => 'Oponašanje...',
-        'impersonating' => 'Oponašanje :full_name',
+        'impersonating' => 'Oponašanje :impersonatee',
         'stop_impersonating' => 'Prestani sa oponašanjem',
         'unsuspend' => 'Obustavljena suspenzija',
         'unsuspend_confirm' => 'Da li zaista želiš da obustaviš suspenziju za ovog korisnika?',

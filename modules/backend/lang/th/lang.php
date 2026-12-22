@@ -43,7 +43,7 @@ return [
         'impersonate_confirm' => 'คุณแน่ใจว่าต้องการปลอมตัวเป็นผู้ใช้คนนี้? คุณสามารถย้อนกลับโดยการล็อกเอาท์',
         'impersonate_success' => 'คุณกำลังปลอมตัวเป็นผู้ใช้คนนี้',
         'impersonate_working' => 'กำลังปลอมตัว...',
-        'impersonating' => 'กำลังปลอมตัว :full_name',
+        'impersonating' => 'กำลังปลอมตัว :impersonatee',
         'stop_impersonating' => 'หยุดการปลอมตัว',
         'signed_in_as' => 'ลงชื่อเข้าโดยใช้ชื่อ :full_name',
         'sign_out' => 'ลงชื่อออก',

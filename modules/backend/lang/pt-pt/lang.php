@@ -46,7 +46,7 @@ return [
         'impersonate_confirm' => 'Tem a certeza de que quer personificar este utilizador? Pode voltar ao seu estado inicial fazendo log out.',
         'impersonate_success' => 'Está agora a personificar este utilizador',
         'impersonate_working' => 'A personificar...',
-        'impersonating' => 'A personificar :full_name',
+        'impersonating' => 'A personificar :impersonatee',
         'stop_impersonating' => 'Parar de personificar',
         'signed_in_as' => 'Sessão iniciada como :full_name',
         'sign_out' => 'Sair',
@@ -236,7 +236,7 @@ return [
     ],
     'repeater' => [
         'min_items_failed' => ':name requer no mínimo :min itens, apenas :items foram introduzidos',
-        'max_items_failed' => ':name requer no máximo :min itens, :items foram introduzidos',
+        'max_items_failed' => ':name requer no máximo :max itens, :items foram introduzidos',
     ],
     'form' => [
         'create_title' => 'Novo :name',
