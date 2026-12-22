@@ -113,7 +113,7 @@ class MailTemplate extends Model
             $layoutCode = array_get($sections, 'settings.layout', 'default');
             $description = array_get($sections, 'settings.description');
 
-            $template = self::make();
+            $template = new static();
             $template->code = $code;
             $template->description = $description;
             $template->is_custom = 0;
