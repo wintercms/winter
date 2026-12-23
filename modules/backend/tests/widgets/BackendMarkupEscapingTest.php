@@ -128,6 +128,26 @@ class BackendMarkupEscapingTest extends PluginTestCase
         $this->assertStringContainsString('Jane', $html);
     }
 
+    /**
+     * The destination list indents nested folders with `&nbsp;` entities, which must reach the browser as they are.
+     */
+    public function testMoveFormKeepsTheFolderIndentAndEscapesTheName()
+    {
+        $indent = str_repeat('&nbsp;', 4);
+
+        $html = $this->renderPartial('modules/backend/widgets/mediamanager/partials/_move-form.php', [
+            'folders' => [
+                '/' => 'Library',
+                '/child' => $indent . 'child',
+                '/payload' => $indent . static::PAYLOAD,
+            ],
+            'originalPath' => '/',
+        ]);
+
+        $this->assertStringContainsString('<option value="/child">' . $indent . 'child</option>', $html);
+        $this->assertStringNotContainsString('<img', $html);
+    }
+
     public function testPageLinkTitlesAreEscaped()
     {
         Event::listen('backend.richeditor.listTypes', fn () => ['test-type' => 'Test']);
