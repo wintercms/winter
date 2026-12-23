@@ -84,6 +84,7 @@ return [
     ],
     'mimes'                => ':attribute jābūt šāda veida failam: :values.',
     'mimetypes'            => ':attribute jābūt šāda veida failam: :values.',
+    'extensions'           => ':attribute jābūt šāda veida failam: :values.',
     'min'                  => [
         'numeric' => ':attribute jābūt vismaz :min.',
         'file'    => ':attribute jābūt vismaz :min kilobaitiem.',
