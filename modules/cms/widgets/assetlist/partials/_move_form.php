@@ -17,7 +17,7 @@
                 data-placeholder="<?= e(trans('backend::lang.media.move_please_select')) ?>">
                 <option></option>
                 <?php foreach ($directories as $path => $directory): ?>
-                    <option value="<?= e($path) ?>"><?= e($directory) ?></option>
+                    <option value="<?= e($path) ?>"><?= e($directory, false) ?></option>
                 <?php endforeach ?>
             </select>
         </div>
