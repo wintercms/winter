@@ -29,12 +29,17 @@
     "dependencies": {
         "@fortawesome/fontawesome-free": "^6.5.2",
         "bootstrap": "3.1.1",
+        "flag-icon-css": "3.2.0",
+        "flot": "0.8.3",
+        "google-code-prettify": "1.0.5",
         "jquery-mousewheel": "3.2.0",
+        "jquery-sortable": "0.9.13",
         "js-cookie": "^3.0.1",
         "moment": "2.31.0",
         "moment-timezone": "0.6.6",
         "mustache": "2.3.2",
         "pikaday": "1.8.2",
+        "raphael": "2.2.7",
         "select2": "4.0.3"
     },
     "devDependencies": {

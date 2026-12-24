@@ -14,7 +14,11 @@ mix
     .copy(npm('dropzone', 'dist/dropzone.js'), path.join(__dirname, 'vendor/dropzone/dropzone.js'))
     .copy(npm('isotope-layout', 'dist/isotope.pkgd.js'), path.join(isotope, 'jquery.isotope.js'))
     .copy(npm('isotope-layout', 'dist/isotope.pkgd.min.js'), path.join(isotope, 'jquery.isotope.min.js'))
+    .copy([npm('jquery-jcrop', 'MIT-LICENSE.txt'), npm('jquery-jcrop', 'README.md')], path.join(__dirname, 'vendor/jcrop'))
+    .copy([npm('jquery-jcrop', 'css/Jcrop.gif'), npm('jquery-jcrop', 'css/jquery.Jcrop.min.css')], path.join(__dirname, 'vendor/jcrop/css'))
+    .copy(npm('jquery-jcrop', 'js/jquery.Jcrop.js'), path.join(__dirname, 'vendor/jcrop/js/jquery.Jcrop.js'))
     .copy(npm('jquery', 'dist/jquery.min.js'), path.join(__dirname, 'js/vendor/jquery.min.js'))
+    .copy(npm('jquery.cookie', 'jquery.cookie.js'), path.join(__dirname, 'js/vendor/jquery.cookie.js'))
 
     // The source map of jQuery Migrate is not included, so remove the reference to it
     .after(() => {

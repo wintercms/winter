@@ -127,9 +127,8 @@
     serialize: function ($parent, $children, parentIsContainer) {
       var result = $.extend({}, $parent.data())
 
-      if (parentIsContainer) {
+      if(parentIsContainer)
         return [$children]
-      }
       else if ($children[0]){
         result.children = $children
       }
@@ -255,7 +254,7 @@
         this.item = closestItem;
         this.itemContainer = itemContainer;
         if (this.item.is(this.options.exclude) || !this.options.onMousedown(this.item, groupDefaults.onMousedown, e)) {
-          return;
+            return;
         }
         this.setPointer(e);
         this.toggleListeners('on');
