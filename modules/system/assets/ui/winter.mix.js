@@ -39,6 +39,7 @@ mix
     )
     .copy(npm('flag-icon-css', 'flags'), vendor('flag-icon/flags'))
     .copy(npm('flag-icon-css', 'less'), vendor('flag-icon/less'))
+    .copy(['LICENSE.txt', 'jquery.flot.js', 'jquery.flot.time.js'].map((file) => npm('flot', file)), vendor('flot'))
     .copy(npm('moment', 'locale'), vendor('moment/locale'))
     .copy(npm('jquery-mousewheel', 'jquery.mousewheel.js'), vendor('mousewheel/mousewheel.js'))
     .copy(npm('mustache', 'mustache.js'), vendor('mustache/mustache.js'))
