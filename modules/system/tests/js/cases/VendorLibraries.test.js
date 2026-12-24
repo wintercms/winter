@@ -4,6 +4,7 @@ import path from 'path';
 const modules = path.join(__dirname, '../../../..');
 const storm = 'system/assets/ui/vendor';
 const backend = 'backend/assets';
+const prettify = 'system/assets/vendor/prettify';
 const isotope = 'backend/widgets/reportcontainer/assets/vendor/isotope';
 
 // Git may check files out with Windows line endings
@@ -15,11 +16,19 @@ describe('The vendor libraries copied from npm', () => {
         ['bootstrap/js/tab.js', `${storm}/bootstrap/js/tab.js`],
         ['bootstrap/js/tooltip.js', `${storm}/bootstrap/js/tooltip.js`],
         ['bootstrap/js/transition.js', `${storm}/bootstrap/js/transition.js`],
+        ['diff/dist/diff.js', 'cms/assets/vendor/jsdiff/diff.js'],
         ['dropzone/dist/dropzone.js', `${backend}/vendor/dropzone/dropzone.js`],
+        ['flag-icon-css/flags/1x1/ca.svg', `${storm}/flag-icon/flags/1x1/ca.svg`],
+        ['flag-icon-css/flags/4x3/ca.svg', `${storm}/flag-icon/flags/4x3/ca.svg`],
+        ['flag-icon-css/less/flag-icon-list.less', `${storm}/flag-icon/less/flag-icon-list.less`],
+        ['google-code-prettify/bin/prettify.min.css', `${prettify}/prettify.css`],
+        ['google-code-prettify/bin/prettify.min.js', `${prettify}/prettify.js`],
+        ['google-code-prettify/styles/desert.css', `${prettify}/theme-desert.css`],
         ['isotope-layout/dist/isotope.pkgd.js', `${isotope}/jquery.isotope.js`],
         ['isotope-layout/dist/isotope.pkgd.min.js', `${isotope}/jquery.isotope.min.js`],
         ['jquery/dist/jquery.min.js', `${backend}/js/vendor/jquery.min.js`],
         ['jquery-mousewheel/jquery.mousewheel.js', `${storm}/mousewheel/mousewheel.js`],
+        ['jquery.cookie/jquery.cookie.js', `${backend}/js/vendor/jquery.cookie.js`],
         ['moment/moment.js', `${storm}/moment/moment.js`],
         ['moment/locale/de.js', `${storm}/moment/locale/de.js`],
         ['moment-timezone/builds/moment-timezone-with-data.js', `${storm}/moment/moment-timezone-with-data.js`],
@@ -27,6 +36,7 @@ describe('The vendor libraries copied from npm', () => {
         ['pikaday/css/pikaday.css', `${storm}/pikaday/css/pikaday.css`],
         ['pikaday/pikaday.js', `${storm}/pikaday/js/pikaday.js`],
         ['pikaday/plugins/pikaday.jquery.js', `${storm}/pikaday/js/pikaday.jquery.js`],
+        ['raphael/raphael.js', `${storm}/raphael/raphael.js`],
         ['select2/dist/js/select2.full.js', `${storm}/select2/js/select2.full.js`],
         ['select2/dist/js/i18n/de.js', `${storm}/select2/js/i18n/de.js`],
     ])('includes %s unchanged', (source, bundled) => {

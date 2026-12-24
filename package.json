@@ -8,6 +8,7 @@
             "modules/backend",
             "modules/backend/assets",
             "modules/backend/formwidgets/codeeditor/assets",
+            "modules/cms",
             "modules/system",
             "modules/system/assets/ui"
         ],

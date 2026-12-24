@@ -15,6 +15,7 @@ mix
     .copy(npm('isotope-layout', 'dist/isotope.pkgd.js'), path.join(isotope, 'jquery.isotope.js'))
     .copy(npm('isotope-layout', 'dist/isotope.pkgd.min.js'), path.join(isotope, 'jquery.isotope.min.js'))
     .copy(npm('jquery', 'dist/jquery.min.js'), path.join(__dirname, 'js/vendor/jquery.min.js'))
+    .copy(npm('jquery.cookie', 'jquery.cookie.js'), path.join(__dirname, 'js/vendor/jquery.cookie.js'))
 
     // The source map of jQuery Migrate is not included, so remove the reference to it
     .after(() => {
