@@ -47,7 +47,7 @@ return [
         'impersonate_confirm' => 'Je gaat inloggen als deze gebruiker. Weet je het zeker? Keer terug door uit te loggen.',
         'impersonate_success' => 'Je bent nu ingelogd als deze gebruiker',
         'impersonate_working' => 'Inloggen als...',
-        'impersonating' => 'Inloggen als :full_name',
+        'impersonating' => 'Inloggen als :impersonatee',
         'stop_impersonating' => 'Terugkeren',
         'unsuspend' => 'Blokkering opheffen',
         'unsuspend_confirm' => 'Weet je zeker dat je de blokkering voor deze gebruiker wilt opheffen?',

@@ -47,7 +47,7 @@ return [
         'impersonate_confirm' => 'Tem certeza de que deseja se passar por esse usuário? Você pode reverter para o seu estado original fazendo logout.',
         'impersonate_success' => 'Você está se passando por esse usuário',
         'impersonate_working' => 'Representando...',
-        'impersonating' => 'Representando :full_name',
+        'impersonating' => 'Representando :impersonatee',
         'stop_impersonating' => 'Pare de representar',
         'unsuspend' => 'Reativar',
         'unsuspend_confirm' => 'Tem certeza de que deseja reativar este usuário?',

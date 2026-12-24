@@ -50,7 +50,7 @@ return [
         'add_widget' => 'Agregar módulo',
         'widget_inspector_title' => 'Configurar módulo',
         'widget_inspector_description' => 'Configurar el módulo de informe.',
-        'widget_columns_label' => 'Ancho :columnas',
+        'widget_columns_label' => 'Ancho :columns',
         'widget_columns_description' => 'Ancho del módulo, un número entre 1 y 10.',
         'widget_columns_error' => 'Por favor introduzca el ancho del módulo, un número entre 1 y 10.',
         'columns' => '{1} columna|[2,Inf] columnas',

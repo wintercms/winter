@@ -47,7 +47,7 @@ return [
         'impersonate_confirm' => 'Biztos, hogy átjelentkezik a felhasználó saját fiókjába? Ezáltal a jelenlegi munkamenetből ki lesz jelentkeztetve.',
         'impersonate_success' => 'Sikeresen átjelentkezett a másik fiókba',
         'impersonate_working' => 'Átjelentkezés...',
-        'impersonating' => 'Átjelentkezve mint :full_name',
+        'impersonating' => 'Átjelentkezve mint :impersonatee',
         'stop_impersonating' => 'Visszajelentkezés',
         'unsuspend' => 'Felfüggesztés',
         'unsuspend_confirm' => 'Biztos, hogy felfüggeszti a felhasználót?',
@@ -245,7 +245,7 @@ return [
     ],
     'repeater' => [
         'add_new_item' => 'Új elem hozzáadása',
-        'min_items_failed' => 'A(z) :name mező legalább :max elemből állhat. Jelenleg csak :items mező van megadva.',
+        'min_items_failed' => 'A(z) :name mező legalább :min elemből állhat. Jelenleg csak :items mező van megadva.',
         'max_items_failed' => 'A(z) :name mező legfeljebb :max elemből állhat. Jelenleg :items mező van megadva.',
     ],
     'form' => [
@@ -340,7 +340,7 @@ return [
         'update' => 'Frissítés',
         'update_name' => 'A(z) :name frissítése',
         'preview' => 'Előnézet',
-        'preview_name' => 'Előnézet neve',
+        'preview_name' => ':name előnézete',
         'remove' => 'Eltávolítás',
         'remove_name' => 'A(z) :name eltávolítása',
         'delete' => 'Törlés',
