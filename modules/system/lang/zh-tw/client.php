@@ -1,17 +1,6 @@
 <?php
 
 return [
-
-    /*
-    |--------------------------------------------------------------------------
-    | Client-side Language Lines
-    |--------------------------------------------------------------------------
-    |
-    | These are messages made available to the client browser via JavaScript.
-    | To compile this file run: php artisan winter:util compile lang
-    |
-    */
-
     'markdowneditor' => [
         'formatting' => '格式',
         'quote' => '引用',
@@ -52,11 +41,44 @@ return [
     'datepicker' => [
         'previousMonth' => '上個月',
         'nextMonth' => '下個月',
-        'months' => ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'],
-        'weekdays' => ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'],
-        'weekdaysShort' => ['週日', '週一', '週二', '週三', '週四', '週五', '週六']
+        'months' => [
+            '一月',
+            '二月',
+            '三月',
+            '四月',
+            '五月',
+            '六月',
+            '七月',
+            '八月',
+            '九月',
+            '十月',
+            '十一月',
+            '十二月',
+        ],
+        'weekdays' => [
+            '星期日',
+            '星期一',
+            '星期二',
+            '星期三',
+            '星期四',
+            '星期五',
+            '星期六',
+        ],
+        'weekdaysShort' => [
+            '週日',
+            '週一',
+            '週二',
+            '週三',
+            '週四',
+            '週五',
+            '週六',
+        ],
     ],
     'colorpicker' => [
+        'last_color' => '使用先前選取的顏色',
+        'aria_palette' => '顏色選取區域',
+        'aria_hue' => '色相選取滑桿',
+        'aria_opacity' => '不透明度選取滑桿',
         'choose' => '確定',
     ],
     'filter' => [
@@ -82,5 +104,21 @@ return [
             'min_placeholder' => '最小值',
             'max_placeholder' => '最大值',
         ],
-    ]
+    ],
+    'eventlog' => [
+        'show_stacktrace' => '顯示堆疊追蹤',
+        'hide_stacktrace' => '隱藏堆疊追蹤',
+        'tabs' => [
+            'formatted' => '已格式化',
+            'raw' => '原始',
+        ],
+        'editor' => [
+            'title' => '原始碼編輯器',
+            'description' => '您的作業系統應設定為監聽其中一種 URL 配置。',
+            'openWith' => '開啟方式',
+            'remember_choice' => '記住本次工作階段選取的選項',
+            'open' => '開啟',
+            'cancel' => '取消',
+        ],
+    ],
 ];
