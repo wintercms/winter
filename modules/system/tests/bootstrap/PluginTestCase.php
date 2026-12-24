@@ -10,6 +10,7 @@ use ReflectionClass;
 use ReflectionProperty;
 use Backend\Classes\AuthManager;
 use Backend\Tests\Concerns\InteractsWithAuthentication;
+use Illuminate\Console\Application as ConsoleApplication;
 use Illuminate\Database\Eloquent\Model as EloquentModel;
 use Mockery\MockInterface;
 use System\Classes\PluginBase;
@@ -89,6 +90,9 @@ abstract class PluginTestCase extends TestCase
         // Reload the plugin and update manager singletons
         PluginManager::forgetInstance();
         UpdateManager::forgetInstance();
+
+        // Console bootstrappers are static and retain command aliases bound by previous test applications
+        ConsoleApplication::forgetBootstrappers();
 
         parent::setUp();
 
