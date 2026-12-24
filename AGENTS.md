@@ -166,24 +166,23 @@ Winter has three asset pipelines plus a language-file compiler. Built files are 
 
 ### Updating a vendored library
 
-Libraries managed through npm are copied into place by a Mix package, and the combiner bundles then include the copy. For the ones in `modules/system/assets/ui/vendor/` (`module-system.ui`, configured in `modules/system/assets/ui/winter.mix.js`):
+These libraries come from npm. A Mix package copies them into place, and the combiner bundles then include the copy:
 
-1. Change the version in `modules/system/package.json`.
+| Mix package | Config | Versions in | Copies |
+|---|---|---|---|
+| `module-system.ui` | `modules/system/assets/ui/winter.mix.js` | `modules/system/package.json` | Bootstrap (except `modal.js`), jQuery Mousewheel, Moment, Moment Timezone, Mustache, Pikaday, Select2 (JS only) |
+| `module-backend.assets` | `modules/backend/assets/winter.mix.js` | `modules/backend/package.json` | Dropzone, Isotope, jQuery, jQuery Migrate |
+
+1. Change the version in the `package.json`.
 2. `php artisan mix:install`
-3. `php artisan mix:compile -f -p module-system.ui`
+3. `php artisan mix:compile -f -p <package>`
 4. `php artisan winter:util compile js`, and for Moment also `php artisan winter:util compile lang`.
-5. `php artisan npm:run module-system test`
+5. `php artisan npm:run module-system test`. `VendorLibraries.test.js` fails if a copy does not match its npm release.
 6. Commit the copied files and the rebuilt bundles. `.gitignore` ignores every `vendor` directory, so files that are **new** need `git add -f`; check with `git status --ignored modules`.
 
 Never edit a copied file, as the next build overwrites it. Apply a Winter-specific change in the Mix config, as `ar.js` does for Arabic digits, and cover it with a test.
 
-These libraries are still updated by hand. To move one to npm, add it to the owning module's `package.json` and copy it in a Mix config. First diff it against its npm release, because the "differs" ones may carry Winter patches that would be lost:
-
-| Location | Same as the npm release | Differs from the npm release |
-|---|---|---|
-| `modules/system/assets/ui/vendor/` | Pikaday 1.8.2, Select2 4.0.3 (JS), Bootstrap 3.1.1 (except `modal.js`) | Bootstrap `modal.js`, ClockPicker 0.0.7, Flot 0.8.x, jQuery Mousewheel 3.2.0, jQuery Sortable 0.9.13, Mustache 2.3.2, Raphaël 2.2.7 |
-| `modules/backend/` | jQuery 3.7.1, Isotope 3.0.6 | jQuery Migrate 3.4.1, jQuery Cookie 1.4.1, Dropzone 5.5.1, Jcrop 0.9.12, SweetAlert, Ace |
-| `modules/cms/assets/vendor/` | | jsdiff 3.2.0 |
+Every other library in a `vendor` directory is still updated by hand, because it differs from its npm release or is not on npm. Diff it against upstream before replacing it, as it may carry Winter patches that would be lost: Bootstrap's `modal.js`, for example, lets Select2 take focus inside a popup, and jQuery Sortable has touch fixes and is renamed to `jqSortable`.
 
 ## Fast styling-iteration loop (all three asset pipelines)
 

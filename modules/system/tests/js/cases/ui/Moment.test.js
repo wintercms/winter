@@ -2,16 +2,10 @@
 jest.mock('moment', () => jest.requireActual('../../../../assets/ui/vendor/moment/moment'));
 
 const moment = require('moment');
-const { dependencies } = require('../../../../package.json');
 require('../../../../assets/ui/vendor/moment/moment-timezone-with-data');
 require('../../../../assets/ui/vendor/moment/locale/ar');
 
 describe('The bundled Moment library', () => {
-    it('is the version required in package.json', () => {
-        expect(moment.version).toBe(dependencies.moment);
-        expect(moment.tz.version).toBe(dependencies['moment-timezone']);
-    });
-
     it('converts dates to the Europe/Kyiv timezone', () => {
         const format = 'YYYY-MM-DD HH:mm';
 

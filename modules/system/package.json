@@ -28,9 +28,14 @@
     },
     "dependencies": {
         "@fortawesome/fontawesome-free": "^6.5.2",
+        "bootstrap": "3.1.1",
+        "jquery-mousewheel": "3.2.0",
         "js-cookie": "^3.0.1",
         "moment": "2.31.0",
-        "moment-timezone": "0.6.6"
+        "moment-timezone": "0.6.6",
+        "mustache": "2.3.2",
+        "pikaday": "1.8.2",
+        "select2": "4.0.3"
     },
     "devDependencies": {
         "@babel/core": "^7.16.0",

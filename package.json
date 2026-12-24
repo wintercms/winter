@@ -6,6 +6,7 @@
     "workspaces": {
         "packages": [
             "modules/backend",
+            "modules/backend/assets",
             "modules/backend/formwidgets/codeeditor/assets",
             "modules/system",
             "modules/system/assets/ui"
