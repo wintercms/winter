@@ -77,6 +77,11 @@ mix
             ['top: e.pageY || o.pageY\n', 'top: e.pageY || o.pageY || t.pageY\n'],
         ]);
 
+        // Without a size, the flag's white background is not drawn
+        ['1x1', '4x3'].forEach((shape) => patch(`flag-icon/flags/${shape}/gb-nir.svg`, [
+            ['<rect fill="#fff"', '<rect width="100%" height="100%" fill="#fff"'],
+        ]));
+
         // Pikaday's npm release marks its files as executable
         ['README.md', 'css/pikaday.css', 'js/pikaday.js', 'js/pikaday.jquery.js']
             .forEach((file) => fs.chmodSync(vendor(`pikaday/${file}`), 0o644));

@@ -49,6 +49,12 @@ describe('The vendor libraries copied from npm', () => {
         expect(read(path.join(modules, bundled)) === read(require.resolve(source))).toBe(true);
     });
 
+    it.each(['1x1', '4x3'])('keeps the white background of the Northern Ireland flag (%s)', (shape) => {
+        const flag = read(path.join(modules, storm, `flag-icon/flags/${shape}/gb-nir.svg`));
+
+        expect(flag).toContain('<rect width="100%" height="100%" fill="#fff"');
+    });
+
     it('does not include executable files', () => {
         ['README.md', 'css/pikaday.css', 'js/pikaday.js', 'js/pikaday.jquery.js'].forEach((file) => {
             expect(fs.statSync(path.join(modules, storm, 'pikaday', file)).mode & 0o111).toBe(0);
