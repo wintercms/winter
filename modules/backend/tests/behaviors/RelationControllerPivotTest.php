@@ -104,6 +104,20 @@ class RelationControllerPivotTest extends PluginTestCase
             ->value('is_default');
     }
 
+    public function testExistingIdLookupDoesNotLeakItsSelectIntoTheRelationQuery(): void
+    {
+        $relation = $this->fixture->users();
+
+        $behavior = (new \ReflectionClass(RelationController::class))->newInstanceWithoutConstructor();
+        static::setProtectedProperty($behavior, 'relationObject', $relation);
+        static::setProtectedProperty($behavior, 'relationModel', $relation->getRelated());
+
+        $ids = static::callProtectedMethod($behavior, 'findExistingRelationIds', [[$this->targetUser->id]]);
+
+        $this->assertEquals([$this->targetUser->id], $ids);
+        $this->assertSame('targetuser', $relation->first()->login);
+    }
+
     /**
      * The related model is queued for saving even when the form only submitted pivot data.
      * This is expected — a save with nothing to write is harmless now that authorization
