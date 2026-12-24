@@ -126,7 +126,8 @@ class CodeParser
         $uniqueName = str_replace('.', '', uniqid('', true)).'_'.md5(mt_rand());
         $className = 'Cms'.$uniqueName.'Class';
 
-        $body = (string) $this->object->code;
+        // Read the attribute itself: CmsCompoundObject::__get() returns a setting or ViewBag value named `code` first
+        $body = (string) $this->object->getAttribute('code');
         $body = preg_replace('/^\s*function/m', 'public function', $body);
 
         $namespaces = [];
