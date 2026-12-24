@@ -1,455 +1,11 @@
-// ┌────────────────────────────────────────────────────────────────────┐ \\
-// │ Raphaël 2.2.7 - JavaScript Vector Library                          │ \\
-// ├────────────────────────────────────────────────────────────────────┤ \\
-// │ Copyright © 2008-2012 Dmitry Baranovskiy (http://raphaeljs.com)    │ \\
-// │ Copyright © 2008-2012 Sencha Labs (http://sencha.com)              │ \\
-// ├────────────────────────────────────────────────────────────────────┤ \\
-// │ Licensed under the MIT (http://raphaeljs.com/license.html) license.│ \\
-// └────────────────────────────────────────────────────────────────────┘ \\
-// Copyright (c) 2017 Adobe Systems Incorporated. All rights reserved.
-//
-// Licensed under the Apache License, Version 2.0 (the "License");
-// you may not use this file except in compliance with the License.
-// You may obtain a copy of the License at
-//
-// http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing, software
-// distributed under the License is distributed on an "AS IS" BASIS,
-// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-// See the License for the specific language governing permissions and
-// limitations under the License.
-// ┌────────────────────────────────────────────────────────────┐ \\
-// │ Eve 0.5.4 - JavaScript Events Library                      │ \\
-// ├────────────────────────────────────────────────────────────┤ \\
-// │ Author Dmitry Baranovskiy (http://dmitry.baranovskiy.com/) │ \\
-// └────────────────────────────────────────────────────────────┘ \\
-// Link: https://github.com/adobe-webplatform/eve
-
-(function (glob) {
-    var version = "0.5.4",
-        has = "hasOwnProperty",
-        separator = /[\.\/]/,
-        comaseparator = /\s*,\s*/,
-        wildcard = "*",
-        numsort = function (a, b) {
-            return a - b;
-        },
-        current_event,
-        stop,
-        events = {n: {}},
-        firstDefined = function () {
-            for (var i = 0, ii = this.length; i < ii; i++) {
-                if (typeof this[i] != "undefined") {
-                    return this[i];
-                }
-            }
-        },
-        lastDefined = function () {
-            var i = this.length;
-            while (--i) {
-                if (typeof this[i] != "undefined") {
-                    return this[i];
-                }
-            }
-        },
-        objtos = Object.prototype.toString,
-        Str = String,
-        isArray = Array.isArray || function (ar) {
-            return ar instanceof Array || objtos.call(ar) == "[object Array]";
-        },
-    /*\
-     * eve
-     [ method ]
-
-     * Fires event with given `name`, given scope and other parameters.
-
-     - name (string) name of the *event*, dot (`.`) or slash (`/`) separated
-     - scope (object) context for the event handlers
-     - varargs (...) the rest of arguments will be sent to event handlers
-
-     = (object) array of returned values from the listeners. Array has two methods `.firstDefined()` and `.lastDefined()` to get first or last not `undefined` value.
-    \*/
-        eve = function (name, scope) {
-            var oldstop = stop,
-                args = Array.prototype.slice.call(arguments, 2),
-                listeners = eve.listeners(name),
-                z = 0,
-                l,
-                indexed = [],
-                queue = {},
-                out = [],
-                ce = current_event;
-            out.firstDefined = firstDefined;
-            out.lastDefined = lastDefined;
-            current_event = name;
-            stop = 0;
-            for (var i = 0, ii = listeners.length; i < ii; i++) if ("zIndex" in listeners[i]) {
-                indexed.push(listeners[i].zIndex);
-                if (listeners[i].zIndex < 0) {
-                    queue[listeners[i].zIndex] = listeners[i];
-                }
-            }
-            indexed.sort(numsort);
-            while (indexed[z] < 0) {
-                l = queue[indexed[z++]];
-                out.push(l.apply(scope, args));
-                if (stop) {
-                    stop = oldstop;
-                    return out;
-                }
-            }
-            for (i = 0; i < ii; i++) {
-                l = listeners[i];
-                if ("zIndex" in l) {
-                    if (l.zIndex == indexed[z]) {
-                        out.push(l.apply(scope, args));
-                        if (stop) {
-                            break;
-                        }
-                        do {
-                            z++;
-                            l = queue[indexed[z]];
-                            l && out.push(l.apply(scope, args));
-                            if (stop) {
-                                break;
-                            }
-                        } while (l)
-                    } else {
-                        queue[l.zIndex] = l;
-                    }
-                } else {
-                    out.push(l.apply(scope, args));
-                    if (stop) {
-                        break;
-                    }
-                }
-            }
-            stop = oldstop;
-            current_event = ce;
-            return out;
-        };
-    // Undocumented. Debug only.
-    eve._events = events;
-    /*\
-     * eve.listeners
-     [ method ]
-
-     * Internal method which gives you array of all event handlers that will be triggered by the given `name`.
-
-     - name (string) name of the event, dot (`.`) or slash (`/`) separated
-
-     = (array) array of event handlers
-    \*/
-    eve.listeners = function (name) {
-        var names = isArray(name) ? name : name.split(separator),
-            e = events,
-            item,
-            items,
-            k,
-            i,
-            ii,
-            j,
-            jj,
-            nes,
-            es = [e],
-            out = [];
-        for (i = 0, ii = names.length; i < ii; i++) {
-            nes = [];
-            for (j = 0, jj = es.length; j < jj; j++) {
-                e = es[j].n;
-                items = [e[names[i]], e[wildcard]];
-                k = 2;
-                while (k--) {
-                    item = items[k];
-                    if (item) {
-                        nes.push(item);
-                        out = out.concat(item.f || []);
-                    }
-                }
-            }
-            es = nes;
-        }
-        return out;
-    };
-    /*\
-     * eve.separator
-     [ method ]
-
-     * If for some reasons you don’t like default separators (`.` or `/`) you can specify yours
-     * here. Be aware that if you pass a string longer than one character it will be treated as
-     * a list of characters.
-
-     - separator (string) new separator. Empty string resets to default: `.` or `/`.
-    \*/
-    eve.separator = function (sep) {
-        if (sep) {
-            sep = Str(sep).replace(/(?=[\.\^\]\[\-])/g, "\\");
-            sep = "[" + sep + "]";
-            separator = new RegExp(sep);
-        } else {
-            separator = /[\.\/]/;
-        }
-    };
-    /*\
-     * eve.on
-     [ method ]
-     **
-     * Binds given event handler with a given name. You can use wildcards “`*`” for the names:
-     | eve.on("*.under.*", f);
-     | eve("mouse.under.floor"); // triggers f
-     * Use @eve to trigger the listener.
-     **
-     - name (string) name of the event, dot (`.`) or slash (`/`) separated, with optional wildcards
-     - f (function) event handler function
-     **
-     - name (array) if you don’t want to use separators, you can use array of strings
-     - f (function) event handler function
-     **
-     = (function) returned function accepts a single numeric parameter that represents z-index of the handler. It is an optional feature and only used when you need to ensure that some subset of handlers will be invoked in a given order, despite of the order of assignment.
-     > Example:
-     | eve.on("mouse", eatIt)(2);
-     | eve.on("mouse", scream);
-     | eve.on("mouse", catchIt)(1);
-     * This will ensure that `catchIt` function will be called before `eatIt`.
-     *
-     * If you want to put your handler before non-indexed handlers, specify a negative value.
-     * Note: I assume most of the time you don’t need to worry about z-index, but it’s nice to have this feature “just in case”.
-    \*/
-    eve.on = function (name, f) {
-        if (typeof f != "function") {
-            return function () {};
-        }
-        var names = isArray(name) ? isArray(name[0]) ? name : [name] : Str(name).split(comaseparator);
-        for (var i = 0, ii = names.length; i < ii; i++) {
-            (function (name) {
-                var names = isArray(name) ? name : Str(name).split(separator),
-                    e = events,
-                    exist;
-                for (var i = 0, ii = names.length; i < ii; i++) {
-                    e = e.n;
-                    e = e.hasOwnProperty(names[i]) && e[names[i]] || (e[names[i]] = {n: {}});
-                }
-                e.f = e.f || [];
-                for (i = 0, ii = e.f.length; i < ii; i++) if (e.f[i] == f) {
-                    exist = true;
-                    break;
-                }
-                !exist && e.f.push(f);
-            }(names[i]));
-        }
-        return function (zIndex) {
-            if (+zIndex == +zIndex) {
-                f.zIndex = +zIndex;
-            }
-        };
-    };
-    /*\
-     * eve.f
-     [ method ]
-     **
-     * Returns function that will fire given event with optional arguments.
-     * Arguments that will be passed to the result function will be also
-     * concated to the list of final arguments.
-     | el.onclick = eve.f("click", 1, 2);
-     | eve.on("click", function (a, b, c) {
-     |     console.log(a, b, c); // 1, 2, [event object]
-     | });
-     - event (string) event name
-     - varargs (…) and any other arguments
-     = (function) possible event handler function
-    \*/
-    eve.f = function (event) {
-        var attrs = [].slice.call(arguments, 1);
-        return function () {
-            eve.apply(null, [event, null].concat(attrs).concat([].slice.call(arguments, 0)));
-        };
-    };
-    /*\
-     * eve.stop
-     [ method ]
-     **
-     * Is used inside an event handler to stop the event, preventing any subsequent listeners from firing.
-    \*/
-    eve.stop = function () {
-        stop = 1;
-    };
-    /*\
-     * eve.nt
-     [ method ]
-     **
-     * Could be used inside event handler to figure out actual name of the event.
-     **
-     - subname (string) #optional subname of the event
-     **
-     = (string) name of the event, if `subname` is not specified
-     * or
-     = (boolean) `true`, if current event’s name contains `subname`
-    \*/
-    eve.nt = function (subname) {
-        var cur = isArray(current_event) ? current_event.join(".") : current_event;
-        if (subname) {
-            return new RegExp("(?:\\.|\\/|^)" + subname + "(?:\\.|\\/|$)").test(cur);
-        }
-        return cur;
-    };
-    /*\
-     * eve.nts
-     [ method ]
-     **
-     * Could be used inside event handler to figure out actual name of the event.
-     **
-     **
-     = (array) names of the event
-    \*/
-    eve.nts = function () {
-        return isArray(current_event) ? current_event : current_event.split(separator);
-    };
-    /*\
-     * eve.off
-     [ method ]
-     **
-     * Removes given function from the list of event listeners assigned to given name.
-     * If no arguments specified all the events will be cleared.
-     **
-     - name (string) name of the event, dot (`.`) or slash (`/`) separated, with optional wildcards
-     - f (function) event handler function
-    \*/
-    /*\
-     * eve.unbind
-     [ method ]
-     **
-     * See @eve.off
-    \*/
-    eve.off = eve.unbind = function (name, f) {
-        if (!name) {
-            eve._events = events = {n: {}};
-            return;
-        }
-        var names = isArray(name) ? isArray(name[0]) ? name : [name] : Str(name).split(comaseparator);
-        if (names.length > 1) {
-            for (var i = 0, ii = names.length; i < ii; i++) {
-                eve.off(names[i], f);
-            }
-            return;
-        }
-        names = isArray(name) ? name : Str(name).split(separator);
-        var e,
-            key,
-            splice,
-            i, ii, j, jj,
-            cur = [events],
-            inodes = [];
-        for (i = 0, ii = names.length; i < ii; i++) {
-            for (j = 0; j < cur.length; j += splice.length - 2) {
-                splice = [j, 1];
-                e = cur[j].n;
-                if (names[i] != wildcard) {
-                    if (e[names[i]]) {
-                        splice.push(e[names[i]]);
-                        inodes.unshift({
-                            n: e,
-                            name: names[i]
-                        });
-                    }
-                } else {
-                    for (key in e) if (e[has](key)) {
-                        splice.push(e[key]);
-                        inodes.unshift({
-                            n: e,
-                            name: key
-                        });
-                    }
-                }
-                cur.splice.apply(cur, splice);
-            }
-        }
-        for (i = 0, ii = cur.length; i < ii; i++) {
-            e = cur[i];
-            while (e.n) {
-                if (f) {
-                    if (e.f) {
-                        for (j = 0, jj = e.f.length; j < jj; j++) if (e.f[j] == f) {
-                            e.f.splice(j, 1);
-                            break;
-                        }
-                        !e.f.length && delete e.f;
-                    }
-                    for (key in e.n) if (e.n[has](key) && e.n[key].f) {
-                        var funcs = e.n[key].f;
-                        for (j = 0, jj = funcs.length; j < jj; j++) if (funcs[j] == f) {
-                            funcs.splice(j, 1);
-                            break;
-                        }
-                        !funcs.length && delete e.n[key].f;
-                    }
-                } else {
-                    delete e.f;
-                    for (key in e.n) if (e.n[has](key) && e.n[key].f) {
-                        delete e.n[key].f;
-                    }
-                }
-                e = e.n;
-            }
-        }
-        // prune inner nodes in path
-        prune: for (i = 0, ii = inodes.length; i < ii; i++) {
-            e = inodes[i];
-            for (key in e.n[e.name].f) {
-                // not empty (has listeners)
-                continue prune;
-            }
-            for (key in e.n[e.name].n) {
-                // not empty (has children)
-                continue prune;
-            }
-            // is empty
-            delete e.n[e.name];
-        }
-    };
-    /*\
-     * eve.once
-     [ method ]
-     **
-     * Binds given event handler with a given name to only run once then unbind itself.
-     | eve.once("login", f);
-     | eve("login"); // triggers f
-     | eve("login"); // no listeners
-     * Use @eve to trigger the listener.
-     **
-     - name (string) name of the event, dot (`.`) or slash (`/`) separated, with optional wildcards
-     - f (function) event handler function
-     **
-     = (function) same return function as @eve.on
-    \*/
-    eve.once = function (name, f) {
-        var f2 = function () {
-            eve.off(name, f2);
-            return f.apply(this, arguments);
-        };
-        return eve.on(name, f2);
-    };
-    /*\
-     * eve.version
-     [ property (string) ]
-     **
-     * Current version of the library.
-    \*/
-    eve.version = version;
-    eve.toString = function () {
-        return "You are running Eve " + version;
-    };
-    glob.eve = eve;
-    typeof module != "undefined" && module.exports ? module.exports = eve : typeof define === "function" && define.amd ? define("eve", [], function () { return eve; }) : glob.eve = eve;
-})(typeof window != "undefined" ? window : this);
-
-// ┌─────────────────────────────────────────────────────────────────────┐ \\
-// │ "Raphaël 2.2.7" - JavaScript Vector Library                         │ \\
-// ├─────────────────────────────────────────────────────────────────────┤ \\
-// │ Copyright (c) 2008-2016 Dmitry Baranovskiy (http://raphaeljs.com)   │ \\
-// │ Copyright (c) 2008-2016 Sencha Labs (http://sencha.com)             │ \\
-// │ Licensed under the MIT (http://raphaeljs.com/license.html) license. │ \\
-// └─────────────────────────────────────────────────────────────────────┘ \\
+// ┌───────────────────────────────────────────────────────────────────────────────────────────────────────┐ \\
+// │ Raphaël 2.2.0 - JavaScript Vector Library                                                             │ \\
+// ├───────────────────────────────────────────────────────────────────────────────────────────────────────┤ \\
+// │ Copyright © 2008-2016 Dmitry Baranovskiy (http://raphaeljs.com)                                       │ \\
+// │ Copyright © 2008-2016 Sencha Labs (http://sencha.com)                                                 │ \\
+// ├───────────────────────────────────────────────────────────────────────────────────────────────────────┤ \\
+// │ Licensed under the MIT (https://github.com/DmitryBaranovskiy/raphael/blob/master/license.txt) license.│ \\
+// └───────────────────────────────────────────────────────────────────────────────────────────────────────┘ \\
 
 (function webpackUniversalModuleDefinition(root, factory) {
 	if(typeof exports === 'object' && typeof module === 'object')
@@ -542,12 +98,12 @@ return /******/ (function(modules) { // webpackBootstrap
 	     - all (array) (first 3 or 4 elements in the array are equal to [containerID, width, height] or [x, y, width, height]. The rest are element descriptions in format {type: type, <attributes>}). See @Paper.add.
 	     - callback (function) #optional callback function which is going to be executed in the context of newly created paper
 	     * or
-	     - onReadyCallback (function) function that is going to be called on DOM ready event. You can also subscribe to this event via Eveâ€™s â€œDOMLoadâ€ event. In this case method returns `undefined`.
+	     - onReadyCallback (function) function that is going to be called on DOM ready event. You can also subscribe to this event via Eve’s “DOMLoad” event. In this case method returns `undefined`.
 	     = (object) @Paper
 	     > Usage
 	     | // Each of the following examples create a canvas
 	     | // that is 320px wide by 200px high.
-	     | // Canvas is created at the viewportâ€™s 10,50 coordinate.
+	     | // Canvas is created at the viewport’s 10,50 coordinate.
 	     | var paper = Raphael(10, 50, 320, 200);
 	     | // Canvas is created at the top left corner of the #notepad element
 	     | // (or its top right corner in dir="rtl" elements)
@@ -620,7 +176,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	             |     num = num % 1;
 	             |     return {fill: "hsb(" + num + ", 0.75, 1)"};
 	             | };
-	             | // Custom attribute â€œhueâ€ will change fill
+	             | // Custom attribute “hue” will change fill
 	             | // to be given hue with fixed saturation and brightness.
 	             | // Now you can use it like this:
 	             | var c = paper.circle(10, 10, 10).attr({hue: .45});
@@ -832,7 +388,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	     * Raphael.type
 	     [ property (string) ]
 	     **
-	     * Can be â€œSVGâ€, â€œVMLâ€ or empty, depending on browser support.
+	     * Can be “SVG”, “VML” or empty, depending on browser support.
 	    \*/
 	    R.type = (g.win.SVGAngle || g.doc.implementation.hasFeature("http://www.w3.org/TR/SVG11/feature#BasicStructure", "1.1") ? "SVG" : "VML");
 	    if (R.type == "VML") {
@@ -865,9 +421,9 @@ return /******/ (function(modules) { // webpackBootstrap
 	     [ property (object) ]
 	     **
 	     * You can add your own method to the canvas. For example if you want to draw a pie chart,
-	     * you can create your own pie chart function and ship it as a RaphaÃ«l plugin. To do this
+	     * you can create your own pie chart function and ship it as a Raphaël plugin. To do this
 	     * you need to extend the `Raphael.fn` object. You should modify the `fn` object before a
-	     * RaphaÃ«l instance is created, otherwise it will take no effect. Please note that the
+	     * Raphaël instance is created, otherwise it will take no effect. Please note that the
 	     * ability for namespaced plugins was removed in Raphael 2.0. It is up to the plugin to
 	     * ensure any namespacing ensures proper context.
 	     > Usage
@@ -876,9 +432,9 @@ return /******/ (function(modules) { // webpackBootstrap
 	     | };
 	     | // or create namespace
 	     | Raphael.fn.mystuff = {
-	     |     arrow: function () {â€¦},
-	     |     star: function () {â€¦},
-	     |     // etcâ€¦
+	     |     arrow: function () {…},
+	     |     star: function () {…},
+	     |     // etc…
 	     | };
 	     | var paper = Raphael(10, 10, 630, 480);
 	     | // then use it
@@ -894,8 +450,8 @@ return /******/ (function(modules) { // webpackBootstrap
 	     **
 	     * Handful of replacements for `typeof` operator.
 	     > Parameters
-	     - o (â€¦) any object or primitive
-	     - type (string) name of the type, i.e. â€œstringâ€, â€œfunctionâ€, â€œnumberâ€, etc.
+	     - o (…) any object or primitive
+	     - type (string) name of the type, i.e. “string”, “function”, “number”, etc.
 	     = (boolean) is given value is of given type
 	    \*/
 	    R.is = function (o, type) {
@@ -1129,8 +685,8 @@ return /******/ (function(modules) { // webpackBootstrap
 	     o     r (number) red,
 	     o     g (number) green,
 	     o     b (number) blue,
-	     o     hex (string) color in HTML/CSS format: #â€¢â€¢â€¢â€¢â€¢â€¢,
-	     o     error (boolean) `true` if string canâ€™t be parsed,
+	     o     hex (string) color in HTML/CSS format: #••••••,
+	     o     error (boolean) `true` if string can’t be parsed,
 	     o     h (number) hue,
 	     o     s (number) saturation,
 	     o     v (number) value (brightness),
@@ -1184,7 +740,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	     o     r (number) red,
 	     o     g (number) green,
 	     o     b (number) blue,
-	     o     hex (string) color in HTML/CSS format: #â€¢â€¢â€¢â€¢â€¢â€¢
+	     o     hex (string) color in HTML/CSS format: #••••••
 	     o }
 	    \*/
 	    R.hsb2rgb = function (h, s, v, o) {
@@ -1221,7 +777,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	     o     r (number) red,
 	     o     g (number) green,
 	     o     b (number) blue,
-	     o     hex (string) color in HTML/CSS format: #â€¢â€¢â€¢â€¢â€¢â€¢
+	     o     hex (string) color in HTML/CSS format: #••••••
 	     o }
 	    \*/
 	    R.hsl2rgb = function (h, s, l, o) {
@@ -1372,23 +928,23 @@ return /******/ (function(modules) { // webpackBootstrap
 	     > Parameters
 	     - colour (string) colour string in one of formats:
 	     # <ul>
-	     #     <li>Colour name (â€œ<code>red</code>â€, â€œ<code>green</code>â€, â€œ<code>cornflowerblue</code>â€, etc)</li>
-	     #     <li>#â€¢â€¢â€¢ â€” shortened HTML colour: (â€œ<code>#000</code>â€, â€œ<code>#fc0</code>â€, etc)</li>
-	     #     <li>#â€¢â€¢â€¢â€¢â€¢â€¢ â€” full length HTML colour: (â€œ<code>#000000</code>â€, â€œ<code>#bd2300</code>â€)</li>
-	     #     <li>rgb(â€¢â€¢â€¢, â€¢â€¢â€¢, â€¢â€¢â€¢) â€” red, green and blue channelsâ€™ values: (â€œ<code>rgb(200,&nbsp;100,&nbsp;0)</code>â€)</li>
-	     #     <li>rgb(â€¢â€¢â€¢%, â€¢â€¢â€¢%, â€¢â€¢â€¢%) â€” same as above, but in %: (â€œ<code>rgb(100%,&nbsp;175%,&nbsp;0%)</code>â€)</li>
-	     #     <li>hsb(â€¢â€¢â€¢, â€¢â€¢â€¢, â€¢â€¢â€¢) â€” hue, saturation and brightness values: (â€œ<code>hsb(0.5,&nbsp;0.25,&nbsp;1)</code>â€)</li>
-	     #     <li>hsb(â€¢â€¢â€¢%, â€¢â€¢â€¢%, â€¢â€¢â€¢%) â€” same as above, but in %</li>
-	     #     <li>hsl(â€¢â€¢â€¢, â€¢â€¢â€¢, â€¢â€¢â€¢) â€” same as hsb</li>
-	     #     <li>hsl(â€¢â€¢â€¢%, â€¢â€¢â€¢%, â€¢â€¢â€¢%) â€” same as hsb</li>
+	     #     <li>Colour name (“<code>red</code>”, “<code>green</code>”, “<code>cornflowerblue</code>”, etc)</li>
+	     #     <li>#••• — shortened HTML colour: (“<code>#000</code>”, “<code>#fc0</code>”, etc)</li>
+	     #     <li>#•••••• — full length HTML colour: (“<code>#000000</code>”, “<code>#bd2300</code>”)</li>
+	     #     <li>rgb(•••, •••, •••) — red, green and blue channels’ values: (“<code>rgb(200,&nbsp;100,&nbsp;0)</code>”)</li>
+	     #     <li>rgb(•••%, •••%, •••%) — same as above, but in %: (“<code>rgb(100%,&nbsp;175%,&nbsp;0%)</code>”)</li>
+	     #     <li>hsb(•••, •••, •••) — hue, saturation and brightness values: (“<code>hsb(0.5,&nbsp;0.25,&nbsp;1)</code>”)</li>
+	     #     <li>hsb(•••%, •••%, •••%) — same as above, but in %</li>
+	     #     <li>hsl(•••, •••, •••) — same as hsb</li>
+	     #     <li>hsl(•••%, •••%, •••%) — same as hsb</li>
 	     # </ul>
 	     = (object) RGB object in format:
 	     o {
 	     o     r (number) red,
 	     o     g (number) green,
 	     o     b (number) blue
-	     o     hex (string) color in HTML/CSS format: #â€¢â€¢â€¢â€¢â€¢â€¢,
-	     o     error (boolean) true if string canâ€™t be parsed
+	     o     hex (string) color in HTML/CSS format: #••••••,
+	     o     error (boolean) true if string can’t be parsed
 	     o }
 	    \*/
 	    R.getRGB = cacher(function (colour) {
@@ -1983,8 +1539,8 @@ return /******/ (function(modules) { // webpackBootstrap
 	     o         t2: (number) t value for segment of path2
 	     o         segment1: (number) order number for segment of path1
 	     o         segment2: (number) order number for segment of path2
-	     o         bez1: (array) eight coordinates representing beziÃ©r curve for the segment of path1
-	     o         bez2: (array) eight coordinates representing beziÃ©r curve for the segment of path2
+	     o         bez1: (array) eight coordinates representing beziér curve for the segment of path1
+	     o         bez2: (array) eight coordinates representing beziér curve for the segment of path2
 	     o     }
 	     o ]
 	    \*/
@@ -2734,7 +2290,6 @@ return /******/ (function(modules) { // webpackBootstrap
 	        \*/
 	        transformPath = R.transformPath = function (path, transform) {
 	            return mapPath(path, toMatrix(path, transform));
-
 	        },
 	        extractTransform = R._extractTransform = function (el, tstr) {
 	            if (tstr == null) {
@@ -2845,7 +2400,6 @@ return /******/ (function(modules) { // webpackBootstrap
 	                }
 	                case "s": if (item.length == 5) {
 	                    return [l, 1, 1, item[3], item[4]];
-
 	                } else if (item.length == 3) {
 	                    return [l, 1, 1];
 	                } else {
@@ -2980,7 +2534,6 @@ return /******/ (function(modules) { // webpackBootstrap
 	         **
 	         * Adds given matrix to existing one.
 	         > Parameters
-
 	         - a (number)
 	         - b (number)
 	         - c (number)
@@ -3345,7 +2898,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	     **
 	     * You can add your own method to elements. This is useful when you want to hack default functionality or
 	     * want to wrap some common transformation or attributes in one method. In difference to canvas methods,
-	     * you can redefine element method at any time. Expending element methods wouldnâ€™t affect set.
+	     * you can redefine element method at any time. Expending element methods wouldn’t affect set.
 	     > Usage
 	     | Raphael.el.red = function () {
 	     |     this.attr({fill: "#f00"});
@@ -3789,7 +3342,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	     - x (number) x coordinate of the centre
 	     - y (number) y coordinate of the centre
 	     - r (number) radius
-	     = (object) RaphaÃ«l element object with type â€œcircleâ€
+	     = (object) Raphaël element object with type “circle”
 	     **
 	     > Usage
 	     | var c = paper.circle(50, 50, 40);
@@ -3812,7 +3365,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	     - width (number) width
 	     - height (number) height
 	     - r (number) #optional radius for rounded corners, default is 0
-	     = (object) RaphaÃ«l element object with type â€œrectâ€
+	     = (object) Raphaël element object with type “rect”
 	     **
 	     > Usage
 	     | // regular rectangle
@@ -3837,7 +3390,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	     - y (number) y coordinate of the centre
 	     - rx (number) horizontal radius
 	     - ry (number) vertical radius
-	     = (object) RaphaÃ«l element object with type â€œellipseâ€
+	     = (object) Raphaël element object with type “ellipse”
 	     **
 	     > Usage
 	     | var c = paper.ellipse(50, 50, 40, 20);
@@ -3856,7 +3409,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	     - pathString (string) #optional path string in SVG format.
 	     * Path string consists of one-letter commands, followed by comma seprarated arguments in numercal form. Example:
 	     | "M10,20L30,40"
-	     * Here we can see two commands: â€œMâ€, with arguments `(10, 20)` and â€œLâ€ with arguments `(30, 40)`. Upper case letter mean command is absolute, lower caseâ€”relative.
+	     * Here we can see two commands: “M”, with arguments `(10, 20)` and “L” with arguments `(30, 40)`. Upper case letter mean command is absolute, lower case—relative.
 	     *
 	     # <p>Here is short list of commands available, for more details see <a href="http://www.w3.org/TR/SVG/paths.html#PathData" title="Details of a path's data attribute's format are described in the SVG specification.">SVG path string format</a>.</p>
 	     # <table><thead><tr><th>Command</th><th>Name</th><th>Parameters</th></tr></thead><tbody>
@@ -3867,12 +3420,12 @@ return /******/ (function(modules) { // webpackBootstrap
 	     # <tr><td>V</td><td>vertical lineto</td><td>y+</td></tr>
 	     # <tr><td>C</td><td>curveto</td><td>(x1 y1 x2 y2 x y)+</td></tr>
 	     # <tr><td>S</td><td>smooth curveto</td><td>(x2 y2 x y)+</td></tr>
-	     # <tr><td>Q</td><td>quadratic BÃ©zier curveto</td><td>(x1 y1 x y)+</td></tr>
-	     # <tr><td>T</td><td>smooth quadratic BÃ©zier curveto</td><td>(x y)+</td></tr>
+	     # <tr><td>Q</td><td>quadratic Bézier curveto</td><td>(x1 y1 x y)+</td></tr>
+	     # <tr><td>T</td><td>smooth quadratic Bézier curveto</td><td>(x y)+</td></tr>
 	     # <tr><td>A</td><td>elliptical arc</td><td>(rx ry x-axis-rotation large-arc-flag sweep-flag x y)+</td></tr>
-	     # <tr><td>R</td><td><a href="http://en.wikipedia.org/wiki/Catmullâ€“Rom_spline#Catmull.E2.80.93Rom_spline">Catmull-Rom curveto</a>*</td><td>x1 y1 (x y)+</td></tr></tbody></table>
-	     * * â€œCatmull-Rom curvetoâ€ is a not standard SVG command and added in 2.0 to make life easier.
-	     * Note: there is a special case when path consist of just three commands: â€œM10,10Râ€¦zâ€. In this case path will smoothly connects to its beginning.
+	     # <tr><td>R</td><td><a href="http://en.wikipedia.org/wiki/Catmull–Rom_spline#Catmull.E2.80.93Rom_spline">Catmull-Rom curveto</a>*</td><td>x1 y1 (x y)+</td></tr></tbody></table>
+	     * * “Catmull-Rom curveto” is a not standard SVG command and added in 2.0 to make life easier.
+	     * Note: there is a special case when path consist of just three commands: “M10,10R…z”. In this case path will smoothly connects to its beginning.
 	     > Usage
 	     | var c = paper.path("M10 10L90 90");
 	     | // draw a diagonal line:
@@ -3898,7 +3451,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	     - y (number) y coordinate position
 	     - width (number) width of the image
 	     - height (number) height of the image
-	     = (object) RaphaÃ«l element object with type â€œimageâ€
+	     = (object) Raphaël element object with type “image”
 	     **
 	     > Usage
 	     | var c = paper.image("apple.png", 10, 10, 80, 80);
@@ -3912,17 +3465,17 @@ return /******/ (function(modules) { // webpackBootstrap
 	     * Paper.text
 	     [ method ]
 	     **
-	     * Draws a text string. If you need line breaks, put â€œ\nâ€ in the string.
+	     * Draws a text string. If you need line breaks, put “\n” in the string.
 	     **
 	     > Parameters
 	     **
 	     - x (number) x coordinate position
 	     - y (number) y coordinate position
 	     - text (string) The text string to draw
-	     = (object) RaphaÃ«l element object with type â€œtextâ€
+	     = (object) Raphaël element object with type “text”
 	     **
 	     > Usage
-	     | var t = paper.text(50, 50, "RaphaÃ«l\nkicks\nbutt!");
+	     | var t = paper.text(50, 50, "Raphaël\nkicks\nbutt!");
 	    \*/
 	    paperproto.text = function (x, y, text) {
 	        var out = R._engine.text(this, x || 0, y || 0, Str(text));
@@ -3934,8 +3487,8 @@ return /******/ (function(modules) { // webpackBootstrap
 	     [ method ]
 	     **
 	     * Creates array-like object to keep and operate several elements at once.
-	     * Warning: it doesnâ€™t create any elements for itself in the page, it just groups existing elements.
-	     * Sets act as pseudo elements â€” all methods available to an element can be used on a set.
+	     * Warning: it doesn’t create any elements for itself in the page, it just groups existing elements.
+	     * Sets act as pseudo elements — all methods available to an element can be used on a set.
 	     = (object) array-like object that represents set of elements
 	     **
 	     > Usage
@@ -4070,7 +3623,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	     **
 	     * Returns you topmost element under given point.
 	     **
-	     = (object) RaphaÃ«l element object
+	     = (object) Raphaël element object
 	     > Parameters
 	     **
 	     - x (number) x coordinate from the top left corner of the window
@@ -4134,7 +3687,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	     > Parameters
 	     **
 	     - id (number) id
-	     = (object) RaphaÃ«l element object
+	     = (object) Raphaël element object
 	    \*/
 	    paperproto.getById = function (id) {
 	        var bot = this.bottom;
@@ -4205,7 +3758,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	     * Element.isPointInside
 	     [ method ]
 	     **
-	     * Determine if given point is inside this elementâ€™s shape
+	     * Determine if given point is inside this element’s shape
 	     **
 	     > Parameters
 	     **
@@ -4285,7 +3838,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	     **
 	     * Return set of elements that create glow-like effect around given element. See @Paper.set.
 	     *
-	     * Note: Glow is not connected to the element. If you change element attributes it wonâ€™t adjust itself.
+	     * Note: Glow is not connected to the element. If you change element attributes it won’t adjust itself.
 	     **
 	     > Parameters
 	     **
@@ -4439,7 +3992,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	     * Element.getTotalLength
 	     [ method ]
 	     **
-	     * Returns length of the path in pixels. Only works for element of â€œpathâ€ type.
+	     * Returns length of the path in pixels. Only works for element of “path” type.
 	     = (number) length.
 	    \*/
 	    elproto.getTotalLength = function () {
@@ -4458,7 +4011,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	     * Element.getPointAtLength
 	     [ method ]
 	     **
-	     * Return coordinates of the point located at the given length on the given path. Only works for element of â€œpathâ€ type.
+	     * Return coordinates of the point located at the given length on the given path. Only works for element of “path” type.
 	     **
 	     > Parameters
 	     **
@@ -4483,7 +4036,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	     * Element.getPath
 	     [ method ]
 	     **
-	     * Returns path of the element. Only works for elements of â€œpathâ€ type and simple elements like circle.
+	     * Returns path of the element. Only works for elements of “path” type and simple elements like circle.
 	     = (object) path
 	     **
 	    \*/
@@ -4505,7 +4058,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	     * Element.getSubpath
 	     [ method ]
 	     **
-	     * Return subpath of a given element from given length to given length. Only works for element of â€œpathâ€ type.
+	     * Return subpath of a given element from given length to given length. Only works for element of “path” type.
 	     **
 	     > Parameters
 	     **
@@ -4528,14 +4081,14 @@ return /******/ (function(modules) { // webpackBootstrap
 	     **
 	     * Object that contains easing formulas for animation. You could extend it with your own. By default it has following list of easing:
 	     # <ul>
-	     #     <li>â€œlinearâ€</li>
-	     #     <li>â€œ&lt;â€ or â€œeaseInâ€ or â€œease-inâ€</li>
-	     #     <li>â€œ>â€ or â€œeaseOutâ€ or â€œease-outâ€</li>
-	     #     <li>â€œ&lt;>â€ or â€œeaseInOutâ€ or â€œease-in-outâ€</li>
-	     #     <li>â€œbackInâ€ or â€œback-inâ€</li>
-	     #     <li>â€œbackOutâ€ or â€œback-outâ€</li>
-	     #     <li>â€œelasticâ€</li>
-	     #     <li>â€œbounceâ€</li>
+	     #     <li>“linear”</li>
+	     #     <li>“&lt;” or “easeIn” or “ease-in”</li>
+	     #     <li>“>” or “easeOut” or “ease-out”</li>
+	     #     <li>“&lt;>” or “easeInOut” or “ease-in-out”</li>
+	     #     <li>“backIn” or “back-in”</li>
+	     #     <li>“backOut” or “back-out”</li>
+	     #     <li>“elastic”</li>
+	     #     <li>“bounce”</li>
 	     # </ul>
 	     # <p>See also <a href="http://raphaeljs.com/easing.html">Easing demo</a>.</p>
 	    \*/
@@ -5211,7 +4764,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	     > Parameters
 	     **
 	     - anim (object) #optional animation object
-	     - value (number) #optional 0 â€“ 1. If specified, method works like a setter and sets the status of a given animation to the value. This will cause animation to jump to the given position.
+	     - value (number) #optional 0 – 1. If specified, method works like a setter and sets the status of a given animation to the value. This will cause animation to jump to the given position.
 	     **
 	     = (number) status
 	     * or
@@ -5303,7 +4856,6 @@ return /******/ (function(modules) { // webpackBootstrap
 	     **
 	     - anim (object) #optional animation object
 	     **
-
 	     = (object) original element
 	    \*/
 	    elproto.stop = function (anim) {
@@ -5436,7 +4988,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	     **
 	     - index (number) position of the deletion
 	     - count (number) number of element to remove
-	     - insertionâ€¦ (object) #optional elements to insert
+	     - insertion… (object) #optional elements to insert
 	     = (object) set elements that were deleted
 	    \*/
 	    setproto.splice = function (index, count, insertion) {
@@ -5565,7 +5117,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	     * Set.isPointInside
 	     [ method ]
 	     **
-	     * Determine if given point is inside this setâ€™s elements
+	     * Determine if given point is inside this set’s elements
 	     **
 	     > Parameters
 	     **
@@ -5588,16 +5140,16 @@ return /******/ (function(modules) { // webpackBootstrap
 	     * Raphael.registerFont
 	     [ method ]
 	     **
-	     * Adds given font to the registered set of fonts for RaphaÃ«l. Should be used as an internal call from within CufÃ³nâ€™s font file.
+	     * Adds given font to the registered set of fonts for Raphaël. Should be used as an internal call from within Cufón’s font file.
 	     * Returns original parameter, so it could be used with chaining.
-	     # <a href="http://wiki.github.com/sorccu/cufon/about">More about CufÃ³n and how to convert your font form TTF, OTF, etc to JavaScript file.</a>
+	     # <a href="http://wiki.github.com/sorccu/cufon/about">More about Cufón and how to convert your font form TTF, OTF, etc to JavaScript file.</a>
 	     **
 	     > Parameters
 	     **
 	     - font (object) the font to register
 	     = (object) the font you passed in
 	     > Usage
-	     | Cufon.registerFont(Raphael.registerFont({â€¦}));
+	     | Cufon.registerFont(Raphael.registerFont({…}));
 	    \*/
 	    R.registerFont = function (font) {
 	        if (!font.face) {
@@ -5642,7 +5194,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	     * Paper.getFont
 	     [ method ]
 	     **
-	     * Finds font object in the registered fonts by given parameters. You could specify only one word from the font name, like â€œMyriadâ€ for â€œMyriad Proâ€.
+	     * Finds font object in the registered fonts by given parameters. You could specify only one word from the font name, like “Myriad” for “Myriad Pro”.
 	     **
 	     > Parameters
 	     **
@@ -5667,7 +5219,6 @@ return /******/ (function(modules) { // webpackBootstrap
 	            for (var fontName in R.fonts) if (R.fonts[has](fontName)) {
 	                if (name.test(fontName)) {
 	                    font = R.fonts[fontName];
-
 	                    break;
 	                }
 	            }
@@ -5790,12 +5341,12 @@ return /******/ (function(modules) { // webpackBootstrap
 	     * Raphael.format
 	     [ method ]
 	     **
-	     * Simple format function. Replaces construction of type â€œ`{<number>}`â€ to the corresponding argument.
+	     * Simple format function. Replaces construction of type “`{<number>}`” to the corresponding argument.
 	     **
 	     > Parameters
 	     **
 	     - token (string) string to format
-	     - â€¦ (string) rest of arguments will be treated as parameters for replacement
+	     - … (string) rest of arguments will be treated as parameters for replacement
 	     = (string) formated string
 	     > Usage
 	     | var x = 10,
@@ -5816,7 +5367,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	     * Raphael.fullfill
 	     [ method ]
 	     **
-	     * A little bit more advanced format function than @Raphael.format. Replaces construction of type â€œ`{<name>}`â€ to the corresponding argument.
+	     * A little bit more advanced format function than @Raphael.format. Replaces construction of type “`{<name>}`” to the corresponding argument.
 	     **
 	     > Parameters
 	     **
@@ -5862,14 +5413,14 @@ return /******/ (function(modules) { // webpackBootstrap
 	     * Raphael.ninja
 	     [ method ]
 	     **
-	     * If you want to leave no trace of RaphaÃ«l (Well, RaphaÃ«l creates only one global variable `Raphael`, but anyway.) You can use `ninja` method.
+	     * If you want to leave no trace of Raphaël (Well, Raphaël creates only one global variable `Raphael`, but anyway.) You can use `ninja` method.
 	     * Beware, that in this case plugins could stop working, because they are depending on global variable existence.
 	     **
 	     = (object) Raphael object
 	     > Usage
 	     | (function (local_raphael) {
 	     |     var paper = local_raphael(10, 10, 320, 200);
-	     |     â€¦
+	     |     …
 	     | })(Raphael.ninja());
 	    \*/
 	    R.ninja = function () {
@@ -5946,11 +5497,11 @@ return /******/ (function(modules) { // webpackBootstrap
 	// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 	// See the License for the specific language governing permissions and
 	// limitations under the License.
-	// â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â” \\
-	// â”‚ Eve 0.5.0 - JavaScript Events Library                      â”‚ \\
-	// â”œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¤ \\
-	// â”‚ Author Dmitry Baranovskiy (http://dmitry.baranovskiy.com/) â”‚ \\
-	// â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜ \\
+	// ┌────────────────────────────────────────────────────────────┐ \\
+	// │ Eve 0.5.0 - JavaScript Events Library                      │ \\
+	// ├────────────────────────────────────────────────────────────┤ \\
+	// │ Author Dmitry Baranovskiy (http://dmitry.baranovskiy.com/) │ \\
+	// └────────────────────────────────────────────────────────────┘ \\
 
 	(function (glob) {
 	    var version = "0.5.0",
@@ -5983,7 +5534,6 @@ return /******/ (function(modules) { // webpackBootstrap
 	        objtos = Object.prototype.toString,
 	        Str = String,
 	        isArray = Array.isArray || function (ar) {
-
 	            return ar instanceof Array || objtos.call(ar) == "[object Array]";
 	        };
 	    /*\
@@ -6111,7 +5661,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	     * eve.separator
 	     [ method ]
 
-	     * If for some reasons you donâ€™t like default separators (`.` or `/`) you can specify yours
+	     * If for some reasons you don’t like default separators (`.` or `/`) you can specify yours
 	     * here. Be aware that if you pass a string longer than one character it will be treated as
 	     * a list of characters.
 
@@ -6130,7 +5680,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	     * eve.on
 	     [ method ]
 	     **
-	     * Binds given event handler with a given name. You can use wildcards â€œ`*`â€ for the names:
+	     * Binds given event handler with a given name. You can use wildcards “`*`” for the names:
 	     | eve.on("*.under.*", f);
 	     | eve("mouse.under.floor"); // triggers f
 	     * Use @eve to trigger the listener.
@@ -6138,7 +5688,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	     - name (string) name of the event, dot (`.`) or slash (`/`) separated, with optional wildcards
 	     - f (function) event handler function
 	     **
-	     - name (array) if you donâ€™t want to use separators, you can use array of strings
+	     - name (array) if you don’t want to use separators, you can use array of strings
 	     - f (function) event handler function
 	     **
 	     = (function) returned function accepts a single numeric parameter that represents z-index of the handler. It is an optional feature and only used when you need to ensure that some subset of handlers will be invoked in a given order, despite of the order of assignment. 
@@ -6149,7 +5699,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	     * This will ensure that `catchIt` function will be called before `eatIt`.
 	     *
 	     * If you want to put your handler before non-indexed handlers, specify a negative value.
-	     * Note: I assume most of the time you donâ€™t need to worry about z-index, but itâ€™s nice to have this feature â€œjust in caseâ€.
+	     * Note: I assume most of the time you don’t need to worry about z-index, but it’s nice to have this feature “just in case”.
 	    \*/
 	    eve.on = function (name, f) {
 	        if (typeof f != "function") {
@@ -6192,7 +5742,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	     | });
 	     > Arguments
 	     - event (string) event name
-	     - varargs (â€¦) and any other arguments
+	     - varargs (…) and any other arguments
 	     = (function) possible event handler function
 	    \*/
 	    eve.f = function (event) {
@@ -6222,7 +5772,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	     **
 	     = (string) name of the event, if `subname` is not specified
 	     * or
-	     = (boolean) `true`, if current eventâ€™s name contains `subname`
+	     = (boolean) `true`, if current event’s name contains `subname`
 	    \*/
 	    eve.nt = function (subname) {
 	        var cur = isArray(current_event) ? current_event.join(".") : current_event;
@@ -6729,7 +6279,6 @@ return /******/ (function(modules) { // webpackBootstrap
 	                            pn.setAttributeNS(xlink, "show", value == "blank" ? "new" : value);
 	                        } else {
 	                            pn.setAttributeNS(xlink, att, value);
-
 	                        }
 	                        break;
 	                    case "cursor":
@@ -6998,7 +6547,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	         **
 	         * Gives you a reference to the DOM object, so you can assign event handlers or just mess around.
 	         **
-	         * Note: Donâ€™t mess with it.
+	         * Note: Don’t mess with it.
 	         > Usage
 	         | // draw a circle at coordinate 10,10 with radius of 10
 	         | var c = paper.circle(10, 10, 10);
@@ -7044,7 +6593,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	         * Element.paper
 	         [ property (object) ]
 	         **
-	         * Internal reference to â€œpaperâ€ where object drawn. Mainly for use in plugins and element extensions.
+	         * Internal reference to “paper” where object drawn. Mainly for use in plugins and element extensions.
 	         > Usage
 	         | Raphael.el.cross = function () {
 	         |     this.attr({fill: "red"});
@@ -7109,7 +6658,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	     - deg (number) angle in degrees
 	     - cx (number) #optional x coordinate of the centre of rotation
 	     - cy (number) #optional y coordinate of the centre of rotation
-	     * If cx & cy arenâ€™t specified centre of the shape is used as a point of rotation.
+	     * If cx & cy aren’t specified centre of the shape is used as a point of rotation.
 	     = (object) @Element
 	    \*/
 	    elproto.rotate = function (deg, cx, cy) {
@@ -7143,7 +6692,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	     - sy (number) vertical scale amount
 	     - cx (number) #optional x coordinate of the centre of scale
 	     - cy (number) #optional y coordinate of the centre of scale
-	     * If cx & cy arenâ€™t specified centre of the shape is used instead.
+	     * If cx & cy aren’t specified centre of the shape is used instead.
 	     = (object) @Element
 	    \*/
 	    elproto.scale = function (sx, sy, cx, cy) {
@@ -7196,21 +6745,21 @@ return /******/ (function(modules) { // webpackBootstrap
 	     [ method ]
 	     **
 	     * Adds transformation to the element which is separate to other attributes,
-	     * i.e. translation doesnâ€™t change `x` or `y` of the rectange. The format
+	     * i.e. translation doesn’t change `x` or `y` of the rectange. The format
 	     * of transformation string is similar to the path string syntax:
 	     | "t100,100r30,100,100s2,2,100,100r45s1.5"
 	     * Each letter is a command. There are four commands: `t` is for translate, `r` is for rotate, `s` is for
 	     * scale and `m` is for matrix.
 	     *
-	     * There are also alternative â€œabsoluteâ€ translation, rotation and scale: `T`, `R` and `S`. They will not take previous transformation into account. For example, `...T100,0` will always move element 100 px horisontally, while `...t100,0` could move it vertically if there is `r90` before. Just compare results of `r90t100,0` and `r90T100,0`.
+	     * There are also alternative “absolute” translation, rotation and scale: `T`, `R` and `S`. They will not take previous transformation into account. For example, `...T100,0` will always move element 100 px horisontally, while `...t100,0` could move it vertically if there is `r90` before. Just compare results of `r90t100,0` and `r90T100,0`.
 	     *
-	     * So, the example line above could be read like â€œtranslate by 100, 100; rotate 30Â° around 100, 100; scale twice around 100, 100;
-	     * rotate 45Â° around centre; scale 1.5 times relative to centreâ€. As you can see rotate and scale commands have origin
+	     * So, the example line above could be read like “translate by 100, 100; rotate 30° around 100, 100; scale twice around 100, 100;
+	     * rotate 45° around centre; scale 1.5 times relative to centre”. As you can see rotate and scale commands have origin
 	     * coordinates as optional parameters, the default is the centre point of the element.
 	     * Matrix accepts six parameters.
 	     > Usage
 	     | var el = paper.rect(10, 20, 300, 200);
-	     | // translate 100, 100, rotate 45Â°, translate -100, 0
+	     | // translate 100, 100, rotate 45°, translate -100, 0
 	     | el.transform("t100,100r45t-100,0");
 	     | // if you want you can append or prepend transformations
 	     | el.transform("...t50,50");
@@ -7223,7 +6772,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	     | console.log(el.transform());
 	     > Parameters
 	     - tstr (string) #optional transformation string
-	     * If tstr isnâ€™t specified
+	     * If tstr isn’t specified
 	     = (string) current transformation string
 	     * else
 	     = (object) @Element
@@ -7341,12 +6890,12 @@ return /******/ (function(modules) { // webpackBootstrap
 	     **
 	     * Sets the attributes of the element.
 	     > Parameters
-	     - attrName (string) attributeâ€™s name
+	     - attrName (string) attribute’s name
 	     - value (string) value
 	     * or
 	     - params (object) object of name/value pairs
 	     * or
-	     - attrName (string) attributeâ€™s name
+	     - attrName (string) attribute’s name
 	     * or
 	     - attrNames (array) in this case method returns array of current values for given attribute names
 	     = (object) @Element if attrsName & value or params are passed in.
@@ -7375,45 +6924,45 @@ return /******/ (function(modules) { // webpackBootstrap
 	     o ry (number) vertical radius of the ellipse
 	     o src (string) image URL, only works for @Element.image element
 	     o stroke (string) stroke colour
-	     o stroke-dasharray (string) [â€œâ€, â€œnoneâ€, â€œ`-`â€, â€œ`.`â€, â€œ`-.`â€, â€œ`-..`â€, â€œ`. `â€, â€œ`- `â€, â€œ`--`â€, â€œ`- .`â€, â€œ`--.`â€, â€œ`--..`â€]
-	     o stroke-linecap (string) [â€œ`butt`â€, â€œ`square`â€, â€œ`round`â€]
-	     o stroke-linejoin (string) [â€œ`bevel`â€, â€œ`round`â€, â€œ`miter`â€]
+	     o stroke-dasharray (string) [“”, “none”, “`-`”, “`.`”, “`-.`”, “`-..`”, “`. `”, “`- `”, “`--`”, “`- .`”, “`--.`”, “`--..`”]
+	     o stroke-linecap (string) [“`butt`”, “`square`”, “`round`”]
+	     o stroke-linejoin (string) [“`bevel`”, “`round`”, “`miter`”]
 	     o stroke-miterlimit (number)
 	     o stroke-opacity (number)
 	     o stroke-width (number) stroke width in pixels, default is '1'
 	     o target (string) used with href
 	     o text (string) contents of the text element. Use `\n` for multiline text
-	     o text-anchor (string) [â€œ`start`â€, â€œ`middle`â€, â€œ`end`â€], default is â€œ`middle`â€
+	     o text-anchor (string) [“`start`”, “`middle`”, “`end`”], default is “`middle`”
 	     o title (string) will create tooltip with a given text
 	     o transform (string) see @Element.transform
 	     o width (number)
 	     o x (number)
 	     o y (number)
 	     > Gradients
-	     * Linear gradient format: â€œ`â€¹angleâ€º-â€¹colourâ€º[-â€¹colourâ€º[:â€¹offsetâ€º]]*-â€¹colourâ€º`â€, example: â€œ`90-#fff-#000`â€ â€“ 90Â°
-	     * gradient from white to black or â€œ`0-#fff-#f00:20-#000`â€ â€“ 0Â° gradient from white via red (at 20%) to black.
+	     * Linear gradient format: “`‹angle›-‹colour›[-‹colour›[:‹offset›]]*-‹colour›`”, example: “`90-#fff-#000`” – 90°
+	     * gradient from white to black or “`0-#fff-#f00:20-#000`” – 0° gradient from white via red (at 20%) to black.
 	     *
-	     * radial gradient: â€œ`r[(â€¹fxâ€º, â€¹fyâ€º)]â€¹colourâ€º[-â€¹colourâ€º[:â€¹offsetâ€º]]*-â€¹colourâ€º`â€, example: â€œ`r#fff-#000`â€ â€“
-	     * gradient from white to black or â€œ`r(0.25, 0.75)#fff-#000`â€ â€“ gradient from white to black with focus point
+	     * radial gradient: “`r[(‹fx›, ‹fy›)]‹colour›[-‹colour›[:‹offset›]]*-‹colour›`”, example: “`r#fff-#000`” –
+	     * gradient from white to black or “`r(0.25, 0.75)#fff-#000`” – gradient from white to black with focus point
 	     * at 0.25, 0.75. Focus point coordinates are in 0..1 range. Radial gradients can only be applied to circles and ellipses.
 	     > Path String
-	     # <p>Please refer to <a href="http://www.w3.org/TR/SVG/paths.html#PathData" title="Details of a pathâ€™s data attributeâ€™s format are described in the SVG specification.">SVG documentation regarding path string</a>. RaphaÃ«l fully supports it.</p>
+	     # <p>Please refer to <a href="http://www.w3.org/TR/SVG/paths.html#PathData" title="Details of a path’s data attribute’s format are described in the SVG specification.">SVG documentation regarding path string</a>. Raphaël fully supports it.</p>
 	     > Colour Parsing
 	     # <ul>
-	     #     <li>Colour name (â€œ<code>red</code>â€, â€œ<code>green</code>â€, â€œ<code>cornflowerblue</code>â€, etc)</li>
-	     #     <li>#â€¢â€¢â€¢ â€” shortened HTML colour: (â€œ<code>#000</code>â€, â€œ<code>#fc0</code>â€, etc)</li>
-	     #     <li>#â€¢â€¢â€¢â€¢â€¢â€¢ â€” full length HTML colour: (â€œ<code>#000000</code>â€, â€œ<code>#bd2300</code>â€)</li>
-	     #     <li>rgb(â€¢â€¢â€¢, â€¢â€¢â€¢, â€¢â€¢â€¢) â€” red, green and blue channelsâ€™ values: (â€œ<code>rgb(200,&nbsp;100,&nbsp;0)</code>â€)</li>
-	     #     <li>rgb(â€¢â€¢â€¢%, â€¢â€¢â€¢%, â€¢â€¢â€¢%) â€” same as above, but in %: (â€œ<code>rgb(100%,&nbsp;175%,&nbsp;0%)</code>â€)</li>
-	     #     <li>rgba(â€¢â€¢â€¢, â€¢â€¢â€¢, â€¢â€¢â€¢, â€¢â€¢â€¢) â€” red, green and blue channelsâ€™ values: (â€œ<code>rgba(200,&nbsp;100,&nbsp;0, .5)</code>â€)</li>
-	     #     <li>rgba(â€¢â€¢â€¢%, â€¢â€¢â€¢%, â€¢â€¢â€¢%, â€¢â€¢â€¢%) â€” same as above, but in %: (â€œ<code>rgba(100%,&nbsp;175%,&nbsp;0%, 50%)</code>â€)</li>
-	     #     <li>hsb(â€¢â€¢â€¢, â€¢â€¢â€¢, â€¢â€¢â€¢) â€” hue, saturation and brightness values: (â€œ<code>hsb(0.5,&nbsp;0.25,&nbsp;1)</code>â€)</li>
-	     #     <li>hsb(â€¢â€¢â€¢%, â€¢â€¢â€¢%, â€¢â€¢â€¢%) â€” same as above, but in %</li>
-	     #     <li>hsba(â€¢â€¢â€¢, â€¢â€¢â€¢, â€¢â€¢â€¢, â€¢â€¢â€¢) â€” same as above, but with opacity</li>
-	     #     <li>hsl(â€¢â€¢â€¢, â€¢â€¢â€¢, â€¢â€¢â€¢) â€” almost the same as hsb, see <a href="http://en.wikipedia.org/wiki/HSL_and_HSV" title="HSL and HSV - Wikipedia, the free encyclopedia">Wikipedia page</a></li>
-	     #     <li>hsl(â€¢â€¢â€¢%, â€¢â€¢â€¢%, â€¢â€¢â€¢%) â€” same as above, but in %</li>
-	     #     <li>hsla(â€¢â€¢â€¢, â€¢â€¢â€¢, â€¢â€¢â€¢, â€¢â€¢â€¢) â€” same as above, but with opacity</li>
-	     #     <li>Optionally for hsb and hsl you could specify hue as a degree: â€œ<code>hsl(240deg,&nbsp;1,&nbsp;.5)</code>â€ or, if you want to go fancy, â€œ<code>hsl(240Â°,&nbsp;1,&nbsp;.5)</code>â€</li>
+	     #     <li>Colour name (“<code>red</code>”, “<code>green</code>”, “<code>cornflowerblue</code>”, etc)</li>
+	     #     <li>#••• — shortened HTML colour: (“<code>#000</code>”, “<code>#fc0</code>”, etc)</li>
+	     #     <li>#•••••• — full length HTML colour: (“<code>#000000</code>”, “<code>#bd2300</code>”)</li>
+	     #     <li>rgb(•••, •••, •••) — red, green and blue channels’ values: (“<code>rgb(200,&nbsp;100,&nbsp;0)</code>”)</li>
+	     #     <li>rgb(•••%, •••%, •••%) — same as above, but in %: (“<code>rgb(100%,&nbsp;175%,&nbsp;0%)</code>”)</li>
+	     #     <li>rgba(•••, •••, •••, •••) — red, green and blue channels’ values: (“<code>rgba(200,&nbsp;100,&nbsp;0, .5)</code>”)</li>
+	     #     <li>rgba(•••%, •••%, •••%, •••%) — same as above, but in %: (“<code>rgba(100%,&nbsp;175%,&nbsp;0%, 50%)</code>”)</li>
+	     #     <li>hsb(•••, •••, •••) — hue, saturation and brightness values: (“<code>hsb(0.5,&nbsp;0.25,&nbsp;1)</code>”)</li>
+	     #     <li>hsb(•••%, •••%, •••%) — same as above, but in %</li>
+	     #     <li>hsba(•••, •••, •••, •••) — same as above, but with opacity</li>
+	     #     <li>hsl(•••, •••, •••) — almost the same as hsb, see <a href="http://en.wikipedia.org/wiki/HSL_and_HSV" title="HSL and HSV - Wikipedia, the free encyclopedia">Wikipedia page</a></li>
+	     #     <li>hsl(•••%, •••%, •••%) — same as above, but in %</li>
+	     #     <li>hsla(•••, •••, •••, •••) — same as above, but with opacity</li>
+	     #     <li>Optionally for hsb and hsl you could specify hue as a degree: “<code>hsl(240deg,&nbsp;1,&nbsp;.5)</code>” or, if you want to go fancy, “<code>hsl(240°,&nbsp;1,&nbsp;.5)</code>”</li>
 	     # </ul>
 	    \*/
 	    elproto.attr = function (name, value) {
@@ -7480,7 +7029,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	     * Element.toFront
 	     [ method ]
 	     **
-	     * Moves the element so it is the closest to the viewerâ€™s eyes, on top of other elements.
+	     * Moves the element so it is the closest to the viewer’s eyes, on top of other elements.
 	     = (object) @Element
 	    \*/
 	    elproto.toFront = function () {
@@ -7497,7 +7046,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	     * Element.toBack
 	     [ method ]
 	     **
-	     * Moves the element so it is the furthest from the viewerâ€™s eyes, behind other elements.
+	     * Moves the element so it is the furthest from the viewer’s eyes, behind other elements.
 	     = (object) @Element
 	    \*/
 	    elproto.toBack = function () {
@@ -8499,7 +8048,6 @@ return /******/ (function(modules) { // webpackBootstrap
 	        if (element.constructor == R.st.constructor) {
 	            element = element[element.length - 1];
 	        }
-
 	        if (element.node.nextSibling) {
 	            element.node.parentNode.insertBefore(this.node, element.node.nextSibling);
 	        } else {
@@ -8740,7 +8288,6 @@ return /******/ (function(modules) { // webpackBootstrap
 	            c = res.canvas = R._g.doc.createElement("div"),
 	            cs = c.style;
 	        x = x || 0;
-
 	        y = y || 0;
 	        width = width || 512;
 	        height = height || 342;

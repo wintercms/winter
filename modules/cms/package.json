@@ -1,0 +1,32 @@
+{
+    "name": "@wintercms/wn-cms-module",
+    "version": "1.0.0",
+    "description": "The CMS module for Winter CMS.",
+    "private": true,
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/wintercms/winter.git"
+    },
+    "author": {
+        "name": "Ben Thomson",
+        "email": "git@alfreido.com",
+        "url": "https://wintercms.com"
+    },
+    "contributors": [
+        {
+            "name": "Winter CMS Maintainers",
+            "url": "https://wintercms.com"
+        }
+    ],
+    "license": "MIT",
+    "bugs": {
+        "url": "https://github.com/wintercms/winter/issues"
+    },
+    "homepage": "https://wintercms.com/",
+    "dependencies": {
+        "diff": "3.2.0"
+    },
+    "devDependencies": {
+        "laravel-mix": "^6.0.34"
+    }
+}
