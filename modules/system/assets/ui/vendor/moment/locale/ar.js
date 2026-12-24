@@ -1,5 +1,4 @@
 //! moment.js locale configuration
-//!!! IMPORTANT - modified from default - see https://github.com/octobercms/october/issues/5213
 //! locale : Arabic [ar]
 //! author : Abdel Said: https://github.com/abdelsaid
 //! author : Ahmed Elkhatib
@@ -25,6 +24,18 @@
             8: '8',
             9: '9',
             0: '0',
+        },
+        numberMap = {
+            '١': '1',
+            '٢': '2',
+            '٣': '3',
+            '٤': '4',
+            '٥': '5',
+            '٦': '6',
+            '٧': '7',
+            '٨': '8',
+            '٩': '9',
+            '٠': '0',
         },
         pluralForm = function (n) {
             return n === 0
@@ -165,7 +176,11 @@
             yy: pluralize('y'),
         },
         preparse: function (string) {
-            return string.replace(/،/g, ',');
+            return string
+                .replace(/[١٢٣٤٥٦٧٨٩٠]/g, function (match) {
+                    return numberMap[match];
+                })
+                .replace(/،/g, ',');
         },
         postformat: function (string) {
             return string
