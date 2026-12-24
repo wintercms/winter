@@ -22,8 +22,6 @@ describe('The vendor libraries copied from npm', () => {
         ['flag-icon-css/flags/1x1/ca.svg', `${storm}/flag-icon/flags/1x1/ca.svg`],
         ['flag-icon-css/flags/4x3/ca.svg', `${storm}/flag-icon/flags/4x3/ca.svg`],
         ['flag-icon-css/less/flag-icon-list.less', `${storm}/flag-icon/less/flag-icon-list.less`],
-        ['flot/jquery.flot.js', `${storm}/flot/jquery.flot.js`],
-        ['flot/jquery.flot.time.js', `${storm}/flot/jquery.flot.time.js`],
         ['google-code-prettify/bin/prettify.min.css', `${prettify}/prettify.css`],
         ['google-code-prettify/bin/prettify.min.js', `${prettify}/prettify.js`],
         ['google-code-prettify/styles/desert.css', `${prettify}/theme-desert.css`],

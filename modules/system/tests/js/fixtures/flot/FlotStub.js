@@ -1,1 +1,0 @@
-window.jQuery.plot = { plugins: [] };

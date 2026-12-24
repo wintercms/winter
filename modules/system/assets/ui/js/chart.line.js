@@ -18,7 +18,7 @@
  * Dependences:
  * - Flot (jquery.flot.js)
  * - Flot Tooltip (jquery.flot.tooltip.js)
- * - Flot Resize (chart.resize.js)
+ * - Flot Resize (jquery.flot.resize.js)
  * - Flot Time (jquery.flot.time.js)
  */
 
