@@ -170,7 +170,7 @@ These libraries come from npm. A Mix package copies them into place, and the com
 
 | Mix package | Config | Versions in | Copies |
 |---|---|---|---|
-| `module-system.ui` | `modules/system/assets/ui/winter.mix.js` | `modules/system/package.json` | Bootstrap, flag-icon, jQuery Mousewheel, Moment, Moment Timezone, Mustache, Pikaday, Prettify, Raphaël, Select2 (JS only) |
+| `module-system.ui` | `modules/system/assets/ui/winter.mix.js` | `modules/system/package.json` | Bootstrap, flag-icon, jQuery Mousewheel, jQuery Sortable, Moment, Moment Timezone, Mustache, Pikaday, Prettify, Raphaël, Select2 (JS only) |
 | `module-backend.assets` | `modules/backend/assets/winter.mix.js` | `modules/backend/package.json` | Dropzone, Isotope, Jcrop, jQuery, jQuery Cookie, jQuery Migrate |
 | `module-cms` | `modules/cms/winter.mix.js` | `modules/cms/package.json` | jsdiff |
 
@@ -181,9 +181,9 @@ These libraries come from npm. A Mix package copies them into place, and the com
 5. `php artisan npm:run module-system test`. `VendorLibraries.test.js` fails if a copy does not match its npm release.
 6. Commit the copied files and the rebuilt bundles. `.gitignore` ignores every `vendor` directory, so files that are **new** need `git add -f`; check with `git status --ignored modules`.
 
-Never edit a copied file, as the next build overwrites it. Apply a Winter-specific change in the Mix config, as `ar.js` does for Arabic digits, and cover it with a test. Better still, keep the change in Winter's own code: `popup.js` replaces the modal's `enforceFocus` that way.
+Never edit a copied file, as the next build overwrites it. Keep a Winter-specific change in Winter's own code where you can, as `popup.js` does by replacing the modal's `enforceFocus`. Otherwise use `patch()` in `modules/system/assets/ui/winter.mix.js`, as jQuery Sortable does; it stops the build when a new release no longer contains the code to change. Cover either with a test.
 
-Every other library in a `vendor` directory is still updated by hand, because it differs from its npm release or is not on npm. Diff it against upstream before replacing it, as it may carry Winter patches that would be lost: jQuery Sortable, for example, has touch fixes and is renamed to `jqSortable`.
+Every other library in a `vendor` directory is still updated by hand, because it differs from its npm release or is not on npm. Diff it against upstream before replacing it, as it may carry Winter patches that would be lost. ClockPicker and SweetAlert, for example, are effectively Winter forks.
 
 Do not take a newer flag-icon without checking `Preference::getLocaleOptions()`: 3.5 renames `es-ct`, which the Catalan option uses, to `es-ca`.
 

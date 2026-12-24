@@ -9,6 +9,19 @@ const npm = (name, file) => path.join(path.dirname(require.resolve(`${name}/pack
 const vendor = (file) => path.join(__dirname, 'vendor', file);
 const prettify = (file) => path.join(__dirname, '../vendor/prettify', file);
 
+// Applies Winter's changes to a copied library, and stops the build when a new release no longer contains the code to change
+const patch = (file, changes) => {
+    const patched = changes.reduce((code, [original, replacement]) => {
+        if (code.split(original).length !== 2) {
+            throw new Error(`Cannot patch ${file}, as it does not contain this exactly once: ${original}`);
+        }
+
+        return code.replace(original, () => replacement);
+    }, fs.readFileSync(vendor(file), 'utf8').replace(/\r\n/g, '\n'));
+
+    fs.writeFileSync(vendor(file), patched);
+};
+
 mix.setPublicPath(__dirname);
 
 mix
@@ -32,6 +45,7 @@ mix
     .copy(npm('pikaday', 'README.md'), vendor('pikaday/README.md'))
     .copy(npm('pikaday', 'css/pikaday.css'), vendor('pikaday/css/pikaday.css'))
     .copy([npm('pikaday', 'pikaday.js'), npm('pikaday', 'plugins/pikaday.jquery.js')], vendor('pikaday/js'))
+    .copy(npm('jquery-sortable', 'source/js/jquery-sortable.js'), vendor('sortable/jquery-sortable.js'))
     .copy(npm('raphael', 'raphael.js'), vendor('raphael/raphael.js'))
     // Select2's styles are Winter's own
     .copy(npm('select2', 'dist/js/select2.full.js'), vendor('select2/js/select2.full.js'))
@@ -45,6 +59,22 @@ mix
         const arabic = vendor('moment/locale/ar.js');
 
         fs.writeFileSync(arabic, fs.readFileSync(arabic, 'utf8').replace(/(\d): '[٠-٩]'/g, "$1: '$1'"));
+
+        patch('sortable/jquery-sortable.js', [
+            // Winter's own plugin in drag.sort.js is called "sortable"
+            ["}(jQuery, window, 'sortable');", "}(jQuery, window, 'jqSortable');"],
+            // Stop the page from scrolling while an item is dragged
+            ['      $item.css(position)\n', '      $item.css(position)\n      event.preventDefault()\n'],
+            // Preventing the default of a touch would stop taps on links and buttons inside an item
+            ['        event.preventDefault()\n        return true', '        if (event.type.match(/^mouse/)) event.preventDefault()\n        return true'],
+            // Touch events have their position in "touches"
+            [
+                'var o = e.originalEvent || e.originalEvent.touches && e.originalEvent.touches[0]',
+                'var o = e.originalEvent,\n          t = (e.originalEvent.touches && e.originalEvent.touches[0]) || {}',
+            ],
+            ['left: e.pageX || o.pageX,', 'left: e.pageX || o.pageX || t.pageX,'],
+            ['top: e.pageY || o.pageY\n', 'top: e.pageY || o.pageY || t.pageY\n'],
+        ]);
 
         // Pikaday's npm release marks its files as executable
         ['README.md', 'css/pikaday.css', 'js/pikaday.js', 'js/pikaday.jquery.js']
