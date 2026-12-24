@@ -170,7 +170,7 @@ These libraries come from npm. A Mix package copies them into place, and the com
 
 | Mix package | Config | Versions in | Copies |
 |---|---|---|---|
-| `module-system.ui` | `modules/system/assets/ui/winter.mix.js` | `modules/system/package.json` | Bootstrap, flag-icon, jQuery Mousewheel, jQuery Sortable, Moment, Moment Timezone, Mustache, Pikaday, Prettify, Raphaël, Select2 (JS only) |
+| `module-system.ui` | `modules/system/assets/ui/winter.mix.js` | `modules/system/package.json` | Bootstrap, flag-icon, Flot (except its tooltip plugin), jQuery Mousewheel, jQuery Sortable, Moment, Moment Timezone, Mustache, Pikaday, Prettify, Raphaël, Select2 (JS only) |
 | `module-backend.assets` | `modules/backend/assets/winter.mix.js` | `modules/backend/package.json` | Dropzone, Isotope, Jcrop, jQuery, jQuery Cookie, jQuery Migrate |
 | `module-cms` | `modules/cms/winter.mix.js` | `modules/cms/package.json` | jsdiff |
 
