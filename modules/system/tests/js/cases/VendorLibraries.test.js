@@ -13,6 +13,7 @@ const read = (file) => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
 describe('The vendor libraries copied from npm', () => {
     it.each([
         ['bootstrap/js/dropdown.js', `${storm}/bootstrap/js/dropdown.js`],
+        ['bootstrap/js/modal.js', `${storm}/bootstrap/js/modal.js`],
         ['bootstrap/js/tab.js', `${storm}/bootstrap/js/tab.js`],
         ['bootstrap/js/tooltip.js', `${storm}/bootstrap/js/tooltip.js`],
         ['bootstrap/js/transition.js', `${storm}/bootstrap/js/transition.js`],
@@ -27,6 +28,8 @@ describe('The vendor libraries copied from npm', () => {
         ['isotope-layout/dist/isotope.pkgd.js', `${isotope}/jquery.isotope.js`],
         ['isotope-layout/dist/isotope.pkgd.min.js', `${isotope}/jquery.isotope.min.js`],
         ['jquery/dist/jquery.min.js', `${backend}/js/vendor/jquery.min.js`],
+        ['jquery-jcrop/css/jquery.Jcrop.min.css', `${backend}/vendor/jcrop/css/jquery.Jcrop.min.css`],
+        ['jquery-jcrop/js/jquery.Jcrop.js', `${backend}/vendor/jcrop/js/jquery.Jcrop.js`],
         ['jquery-mousewheel/jquery.mousewheel.js', `${storm}/mousewheel/mousewheel.js`],
         ['jquery.cookie/jquery.cookie.js', `${backend}/js/vendor/jquery.cookie.js`],
         ['moment/moment.js', `${storm}/moment/moment.js`],

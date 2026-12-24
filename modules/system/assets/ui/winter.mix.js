@@ -13,7 +13,7 @@ mix.setPublicPath(__dirname);
 
 mix
     .copy(
-        ['dropdown', 'tab', 'tooltip', 'transition'].map((plugin) => npm('bootstrap', `js/${plugin}.js`)),
+        ['dropdown', 'modal', 'tab', 'tooltip', 'transition'].map((plugin) => npm('bootstrap', `js/${plugin}.js`)),
         vendor('bootstrap/js'),
     )
     .copy(
