@@ -38,4 +38,8 @@ mix
         const arabic = vendor('moment/locale/ar.js');
 
         fs.writeFileSync(arabic, fs.readFileSync(arabic, 'utf8').replace(/(\d): '[٠-٩]'/g, "$1: '$1'"));
+
+        // Pikaday's npm release marks its files as executable
+        ['README.md', 'css/pikaday.css', 'js/pikaday.js', 'js/pikaday.jquery.js']
+            .forEach((file) => fs.chmodSync(vendor(`pikaday/${file}`), 0o644));
     });

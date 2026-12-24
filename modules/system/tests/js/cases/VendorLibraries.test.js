@@ -34,6 +34,12 @@ describe('The vendor libraries copied from npm', () => {
         expect(read(path.join(modules, bundled)) === read(require.resolve(source))).toBe(true);
     });
 
+    it('does not include executable files', () => {
+        ['README.md', 'css/pikaday.css', 'js/pikaday.js', 'js/pikaday.jquery.js'].forEach((file) => {
+            expect(fs.statSync(path.join(modules, storm, 'pikaday', file)).mode & 0o111).toBe(0);
+        });
+    });
+
     it('includes jQuery Migrate, on its own and combined with jQuery', () => {
         const jquery = read(require.resolve('jquery/dist/jquery.min.js'));
         const migrate = read(path.join(modules, backend, 'js/vendor/jquery-migrate.min.js'));
