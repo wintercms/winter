@@ -136,6 +136,54 @@ Plugins are commonly symlinked into `plugins/<author>/<name>` to develop them fr
 - **PackageManager once dropped symlinked packages entirely.** The asset `PackageManager` resolved each package to its realpath (outside `base_path()`), so Vite/Mix packages in symlinked plugins failed to register and never served. Fixed in `modules/system/classes/asset/PackageManager.php` (`registerPackage()` keeps the in-project path when a symlink resolves outside the project). Prefer `PathResolver::within()` / `PathResolver::resolve()` over hand-rolled `str_starts_with`/`realpath` when touching that path logic.
 - **`vite:watch` (HMR) writes an unreachable hot-file URL on IPv6 hosts.** `php artisan vite:watch <Plugin>` runs a dev server with HMR — edits to `assets/src/**` reload live in the browser with no manual `vite:compile`/`winter:mirror`, which is by far the fastest loop for styling work. But it binds `--host` to all interfaces, so `laravel-vite-plugin` writes `http://[::]:5173` into `<plugin>/assets/dist/hot`, which a browser can't reach — the backend then loads unstyled. Fix after starting the watch: `echo -n 'http://localhost:5173' > <plugin>/assets/dist/hot`, then reload the page once so the backend serves from the dev server. Stopping the watch removes the hot file and recompiles `dist/`; verify it's gone afterwards or the backend keeps pointing at the dead dev server. Tracked upstream in wintercms/winter#1525. (This is the Vite pipeline's fast loop — see "Fast styling-iteration loop" below for the browser-driven half, which is the same across all three asset pipelines.)
 
+## Asset builds
+
+Winter has three asset pipelines plus a language-file compiler. Built files are committed, so production installs never need Node. Find the pipeline that owns a file before editing or rebuilding it:
+
+| Pipeline | Owns (core) | Registered by | Build |
+|---|---|---|---|
+| **Asset combiner** (PHP, `System\Classes\CombineAssets`) | `*-min.js` bundles such as `storm-min.js` and `winter-min.js`; most backend and CMS LESS, such as `winter.css` | `CombineAssets::registerCallback()` → `registerBundle()` in each module's `ServiceProvider` | `php artisan winter:util compile js` / `less` |
+| **Laravel Mix** (webpack) | Snowboard, `storm.css`, `styles.css`, icons, Vue and form widget bundles, Monaco, libraries copied from npm | An auto-detected `winter.mix.js` in a module, plugin or theme root; anything nested needs `PackageManager::registerCallback()` → `registerPackage()` | `php artisan mix:compile -f -p <package>` |
+| **Vite** | Nothing in core; used by plugins and themes | An auto-detected `vite.config.mjs` in a module, plugin or theme root, or `registerVitePackages()` in `Plugin.php` | `php artisan vite:compile -f -p <package>` |
+| **Client-side language files** | `modules/system/assets/js/lang/lang.<locale>.js`, built from `client.php`, `lang.stub` and the Moment locale | `system::lang.locale` | `php artisan winter:util compile lang` |
+
+`mix:list` and `vite:list` show every registered package. `winter:util compile assets` runs all combiner bundles and the language files, but not Mix or Vite.
+
+### Combiner
+
+- A bundle's entry file pulls in others with `=require path/to/file.js`. The default output is `<name>-min.js` beside a JS entry, and `../css/<name>.css` for a file in a `less/` directory.
+- `addJs([...])` and `addCss([...])` with an array combine at runtime through the same class. With a string they link the file as it is.
+- Output is minified unless you pass `--debug`.
+- Imports are limited to `themes/`, `plugins/`, `modules/` and `node_modules/`.
+
+### Mix and Vite
+
+- `mix:install` / `vite:install` add missing packages to `workspaces.packages` in the root `package.json` and run `npm install`. A package that is not listed there will not compile.
+- Dependencies belong in the owning module's `package.json` (`modules/system/package.json`, `modules/backend/package.json`), not the root one. `package-lock.json` is gitignored, so pin exact versions for anything whose output is committed.
+- Always pass `-p <package>`, and `-f` for output you will commit. Without `-f`, Mix writes a development build with inline source maps.
+- `mix:watch <package>` and `vite:watch <package>` rebuild on change. `npm:run <package> <script>` runs a `package.json` script; `npm:run module-system test` runs the Jest suite.
+- The root `package.json` holds webpack at `~5.105.4` because 5.106 removed a file that Laravel Mix 6 loads ([laravel-mix#3413](https://github.com/laravel-mix/laravel-mix/issues/3413)). The symptom is `Cannot find module 'webpack/lib/SizeFormatHelpers'`.
+
+### Updating a vendored library
+
+These libraries come from npm. A Mix package copies them into place, and the combiner bundles then include the copy:
+
+| Mix package | Config | Versions in | Copies |
+|---|---|---|---|
+| `module-system.ui` | `modules/system/assets/ui/winter.mix.js` | `modules/system/package.json` | Bootstrap (except `modal.js`), jQuery Mousewheel, Moment, Moment Timezone, Mustache, Pikaday, Select2 (JS only) |
+| `module-backend.assets` | `modules/backend/assets/winter.mix.js` | `modules/backend/package.json` | Dropzone, Isotope, jQuery, jQuery Migrate |
+
+1. Change the version in the `package.json`.
+2. `php artisan mix:install`
+3. `php artisan mix:compile -f -p <package>`
+4. `php artisan winter:util compile js`, and for Moment also `php artisan winter:util compile lang`.
+5. `php artisan npm:run module-system test`. `VendorLibraries.test.js` fails if a copy does not match its npm release.
+6. Commit the copied files and the rebuilt bundles. `.gitignore` ignores every `vendor` directory, so files that are **new** need `git add -f`; check with `git status --ignored modules`.
+
+Never edit a copied file, as the next build overwrites it. Apply a Winter-specific change in the Mix config, as `ar.js` does for Arabic digits, and cover it with a test.
+
+Every other library in a `vendor` directory is still updated by hand, because it differs from its npm release or is not on npm. Diff it against upstream before replacing it, as it may carry Winter patches that would be lost: Bootstrap's `modal.js`, for example, lets Select2 take focus inside a popup, and jQuery Sortable has touch fixes and is renamed to `jqSortable`.
+
 ## Fast styling-iteration loop (all three asset pipelines)
 
 Iterating on backend styling via edit → recompile → `winter:mirror` → screenshot is slow, and headless screenshots also mislead (a headless synthetic click fires `:focus-visible` that a real mouse click doesn't). Two MCP servers make this dramatically faster — add them once with `claude mcp add <name> -s user -- npx <pkg>`:

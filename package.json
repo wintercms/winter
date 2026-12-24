@@ -1,12 +1,15 @@
 {
     "devDependencies": {
-        "laravel-mix": "^6.0.41"
+        "laravel-mix": "^6.0.41",
+        "webpack": "~5.105.4"
     },
     "workspaces": {
         "packages": [
             "modules/backend",
+            "modules/backend/assets",
             "modules/backend/formwidgets/codeeditor/assets",
-            "modules/system"
+            "modules/system",
+            "modules/system/assets/ui"
         ],
         "ignoredPackages": []
     }

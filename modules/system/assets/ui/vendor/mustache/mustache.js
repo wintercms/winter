@@ -1,7 +1,6 @@
 /*!
  * mustache.js - Logic-less {{mustache}} templates with JavaScript
  * http://github.com/janl/mustache.js
- * version 2.3.2
  */
 
 /*global define: false Mustache: true*/
