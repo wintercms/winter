@@ -1,10 +1,12 @@
 <?php namespace System\Behaviors;
 
 use Exception;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Log;
 use System\Classes\ModelBehavior;
 use Winter\Storm\Database\Model;
@@ -22,6 +24,17 @@ use Winter\Storm\Database\Model;
  *
  *     public $settingsCacheTtl = 1440;
  *
+ * Settings that should be encrypted at rest (i.e. API keys or passwords) can be listed with:
+ *
+ *     public $settingsEncrypted = ['api_key'];
+ *
+ * These values are encrypted with the application key when the record is saved and decrypted
+ * when it is loaded, so they are always readable as plain values through the model. Values
+ * stored before a setting was marked as encrypted are read as-is and are encrypted the next
+ * time the settings are saved. Values that cannot be decrypted, e.g. after the application
+ * key was changed, are logged and read as null, and stay stored as they are until a new,
+ * non-empty value is set.
+ *
  */
 class SettingsModel extends ModelBehavior
 {
@@ -30,6 +43,11 @@ class SettingsModel extends ModelBehavior
     protected $recordCode;
     protected $fieldConfig;
     protected $fieldValues = [];
+
+    /**
+     * @var array Stored values of encrypted settings that could not be decrypted, keyed by setting name.
+     */
+    protected $undecryptableValues = [];
 
     /**
      * @var integer Settings cache TTL, in seconds.
@@ -187,6 +205,13 @@ class SettingsModel extends ModelBehavior
         }
 
         $this->fieldValues[$key] = $value;
+
+        // A new value replaces a stored value that could not be decrypted. An empty value does
+        // not, as that is how the unreadable value is shown (e.g. an empty password field in
+        // the backend form), so saving it back unchanged must keep the stored value.
+        if ($value !== null && $value !== '') {
+            unset($this->undecryptableValues[$key]);
+        }
     }
 
     /**
@@ -201,7 +226,7 @@ class SettingsModel extends ModelBehavior
      */
     public function afterModelFetch()
     {
-        $this->fieldValues = $this->model->value ?: [];
+        $this->fieldValues = $this->decryptSettingsValues($this->model->value ?: []);
         $this->model->attributes = array_merge($this->fieldValues, $this->model->attributes);
     }
 
@@ -223,8 +248,87 @@ class SettingsModel extends ModelBehavior
     {
         $this->model->item = $this->recordCode;
         if ($this->fieldValues) {
-            $this->model->value = $this->fieldValues;
+            $this->model->value = $this->encryptSettingsValues($this->fieldValues);
         }
+    }
+
+    /**
+     * Returns the names of the settings that are encrypted at rest.
+     */
+    protected function getEncryptedKeys(): array
+    {
+        if (!$this->model->propertyExists('settingsEncrypted')) {
+            return [];
+        }
+
+        return (array) $this->model->settingsEncrypted;
+    }
+
+    /**
+     * Encrypts the values of the settings that are flagged as encrypted. Empty values are
+     * left as they are, there is nothing to protect in them. Values that could not be
+     * decrypted are written back as they were stored, encrypting them again would make
+     * them unrecoverable.
+     */
+    protected function encryptSettingsValues(array $values): array
+    {
+        foreach ($this->getEncryptedKeys() as $key) {
+            if (array_key_exists($key, $this->undecryptableValues)) {
+                $values[$key] = $this->undecryptableValues[$key];
+                continue;
+            }
+
+            $value = $values[$key] ?? null;
+
+            if ($value !== null && $value !== '') {
+                $values[$key] = Crypt::encrypt($value);
+            }
+        }
+
+        return $values;
+    }
+
+    /**
+     * Decrypts the values of the settings that are flagged as encrypted. Values that are not
+     * encrypted payloads were stored before the setting was encrypted and are returned
+     * unchanged. Payloads that cannot be decrypted are logged and returned as null, their
+     * stored value is kept aside so that saving the settings does not lose it.
+     */
+    protected function decryptSettingsValues(array $values): array
+    {
+        $this->undecryptableValues = [];
+
+        foreach ($this->getEncryptedKeys() as $key) {
+            if (!isset($values[$key]) || !is_string($values[$key]) || !$this->isEncryptedPayload($values[$key])) {
+                continue;
+            }
+
+            try {
+                $values[$key] = Crypt::decrypt($values[$key]);
+            } catch (DecryptException $e) {
+                Log::warning(sprintf(
+                    'Unable to decrypt the "%s" setting of "%s": %s',
+                    $key,
+                    $this->recordCode,
+                    $e->getMessage()
+                ));
+
+                $this->undecryptableValues[$key] = $values[$key];
+                $values[$key] = null;
+            }
+        }
+
+        return $values;
+    }
+
+    /**
+     * Checks if the value has the shape of a payload created by the application encrypter.
+     */
+    protected function isEncryptedPayload(string $value): bool
+    {
+        $payload = json_decode((string) base64_decode($value, true), true);
+
+        return is_array($payload) && isset($payload['iv'], $payload['value'], $payload['mac']);
     }
 
     /**
