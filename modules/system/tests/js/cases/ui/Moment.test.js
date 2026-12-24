@@ -41,6 +41,7 @@ describe('The bundled Moment library', () => {
 
         const date = window.moment.utc('2026-05-20 13:05').locale(locale);
 
+        expect(date.locale()).toBe(locale);
         expect(date.format('LL')).toBe(longDate);
         expect(date.from(window.moment.utc('2026-05-20 15:05'))).toBe(relative);
     });
