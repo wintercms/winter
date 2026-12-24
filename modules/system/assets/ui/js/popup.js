@@ -376,6 +376,22 @@
 
     $.fn.popup.Constructor = Popup
 
+    // Bootstrap moves the focus back to the popup when anything outside it receives focus.
+    // Select2 and the list filters add their fields to the end of the page, so allow those.
+    $.fn.modal.Constructor.prototype.enforceFocus = function () {
+        $(document)
+            .off('focusin.bs.modal') // Guard against an infinite focus loop
+            .on('focusin.bs.modal', $.proxy(function (e) {
+                if ($(e.target).is('.select2-search__field, .popup-allow-focus')) {
+                    return
+                }
+
+                if (this.$element[0] !== e.target && !this.$element.has(e.target).length) {
+                    this.$element.focus()
+                }
+            }, this))
+    }
+
     $.popup = function (option) {
         return $('<a />').popup(option)
     }

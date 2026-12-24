@@ -118,8 +118,7 @@ this.escape()
 $(document).off('focusin.bs.modal')
 this.$element.removeClass('in').attr('aria-hidden',true).off('click.dismiss.bs.modal')
 $.support.transition&&this.$element.hasClass('fade')?this.$element.one($.support.transition.end,$.proxy(this.hideModal,this)).emulateTransitionEnd(300):this.hideModal()}
-Modal.prototype.enforceFocus=function(){$(document).off('focusin.bs.modal').on('focusin.bs.modal',$.proxy(function(e){var $target=$(e.target)
-if($target.hasClass('select2-search__field')||$target.hasClass('popup-allow-focus')){return}if(this.$element[0]!==e.target&&!this.$element.has(e.target).length){this.$element.focus()}},this))}
+Modal.prototype.enforceFocus=function(){$(document).off('focusin.bs.modal').on('focusin.bs.modal',$.proxy(function(e){if(this.$element[0]!==e.target&&!this.$element.has(e.target).length){this.$element.focus()}},this))}
 Modal.prototype.escape=function(){if(this.isShown&&this.options.keyboard){this.$element.on('keyup.dismiss.bs.modal',$.proxy(function(e){e.which==27&&this.hide()},this))}else if(!this.isShown){this.$element.off('keyup.dismiss.bs.modal')}}
 Modal.prototype.hideModal=function(){var that=this
 this.$element.hide()
@@ -2158,6 +2157,7 @@ if(!data)$this.data('oc.popup',(data=new Popup(this,options)))
 else if(typeof option=='string')data[option].apply(data,args)
 else data.reload()})}
 $.fn.popup.Constructor=Popup
+$.fn.modal.Constructor.prototype.enforceFocus=function(){$(document).off('focusin.bs.modal').on('focusin.bs.modal',$.proxy(function(e){if($(e.target).is('.select2-search__field, .popup-allow-focus')){return}if(this.$element[0]!==e.target&&!this.$element.has(e.target).length){this.$element.focus()}},this))}
 $.popup=function(option){return $('<a />').popup(option)}
 $.fn.popup.noConflict=function(){$.fn.popup=old
 return this}
