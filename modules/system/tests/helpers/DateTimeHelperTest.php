@@ -16,6 +16,12 @@ class DateTimeHelperTest extends TestCase
         $this->assertSame('[d]D', DateTimeHelper::momentFormat('\dj'));
     }
 
+    public function testMomentFormatWeekTokens()
+    {
+        $this->assertSame('d', DateTimeHelper::momentFormat('w'));
+        $this->assertSame('GGGG-[W]W', DateTimeHelper::momentFormat('o-\WW'));
+    }
+
     public function testMomentFormatWithoutFormat()
     {
         // Date pickers without a configured format pass null through.

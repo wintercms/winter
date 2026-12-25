@@ -94,7 +94,7 @@ class DateTime
             'l' => 'dddd',
             'N' => 'E',
             'S' => 'o',
-            'w' => 'e',
+            'w' => 'd',
             'z' => 'DDD',
             'W' => 'W',
             'F' => 'MMMM',
@@ -103,7 +103,7 @@ class DateTime
             'n' => 'M',
             't' => '', // no equivalent
             'L' => '', // no equivalent
-            'o' => 'YYYY',
+            'o' => 'GGGG',
             'Y' => 'YYYY',
             'y' => 'YY',
             'a' => 'a',
