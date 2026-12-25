@@ -273,10 +273,9 @@ class Backend
                 return str_replace('/', DIRECTORY_SEPARATOR, $directory . $match[1]);
             }, $matches);
 
-            foreach ($results as $i => $result) {
-                $nested = $this->parseAsset($result, $skinAsset);
-                array_splice($results, $i, 1, $nested);
-            }
+            $results = array_merge(...array_map(function ($result) use ($skinAsset) {
+                return $this->parseAsset($result, $skinAsset);
+            }, $results));
         }
 
         return $results;
