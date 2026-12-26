@@ -94,7 +94,7 @@ class DateTime
             'l' => 'dddd',
             'N' => 'E',
             'S' => 'o',
-            'w' => 'e',
+            'w' => 'd',
             'z' => 'DDD',
             'W' => 'W',
             'F' => 'MMMM',
@@ -130,6 +130,14 @@ class DateTime
         foreach ($replacements as $from => $to) {
             $replacements['\\'.$from] = '['.$from.']';
         }
+
+        $replacements += [
+            'wD' => 'd[]ddd',
+            'wl' => 'd[]dddd',
+            'lw' => 'dddd[]d',
+            'Dw' => 'ddd[]d',
+            'ww' => 'd[]d',
+        ];
 
         return strtr((string) $format, $replacements);
     }
