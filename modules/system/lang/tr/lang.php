@@ -58,6 +58,7 @@ return [
     ],
     'combiner' => [
         'not_found' => "Kombine dosyası: ':name' bulunamadı.",
+        'error' => 'Birleştirilmiş dosya oluşturulamadı.',
     ],
     'system' => [
         'name' => 'Sistem',
@@ -189,6 +190,10 @@ return [
         'sendmail_path' => 'Sendmail Yolu',
         'sendmail_path_comment' => 'Sendmail programının yolunu belirtin.',
         'drivers_hint_content' => 'Desteklenen diğer <a href=":url" target="_blank">email gönderim yöntemlerinin listesi</a> ve bunların nasıl etkinleştirileceği için dökümanlara bakın.',
+        'failover' => 'Yedekli gönderim (failover)',
+        'failover_mailers' => 'Yedekli gönderimde kullanılacak yöntemler',
+        'failover_mailers_placeholer' => 'Kullanılacak yöntemleri seçin',
+        'sendmail_path_invalid' => 'Lütfen geçerli bir sendmail yolu belirtin.',
     ],
     'mail_templates' => [
         'menu_label' => 'Mail şablonları',
@@ -398,6 +403,28 @@ return [
         'message' => 'Mesaj',
         'level' => 'Seviye',
         'preview_title' => 'Olay',
+        'details' => [
+            'http_method' => 'HTTP Yöntemi',
+            'url' => 'URL',
+            'user_agent' => 'Kullanıcı Aracısı',
+            'client_ip' => 'İstemci IP Adresi',
+            'context' => 'Bağlam',
+            'environment' => 'Ortam',
+            'backend' => 'Yönetim Paneli',
+            'testing' => 'Test',
+            'exception_context' => 'İstisna bağlamı',
+            'exception_app_env' => 'İstisna ortamı',
+            'exception_encountered_backend' => 'İstisna yönetim panelinde oluştu',
+            'exception_encountered_unit_test' => 'İstisna birim testinde oluştu',
+            'oldest_first' => 'Önce en eski',
+            'newest_first' => 'Önce en yeni',
+            'exception_index' => 'İstisna sırası',
+            'exception' => 'İstisna',
+            'exception_code' => 'İstisna kodu',
+            'code' => 'Kod',
+            'stack_trace' => 'Yığın İzi <small>(:count çerçeve)</small>',
+            'in_app' => 'Uygulama İçi',
+        ],
     ],
     'request_log' => [
         'hint' => 'Bu günlük dikkat edilmesi gereken tarayıcı isteklerinin bir listesini görüntüler. Örneğin, bir ziyaretçi bulunmayan bir CMS sayfasını açarsa 404 kodu ile bir kayıt oluşturulur.',
@@ -430,6 +457,12 @@ return [
         'view_the_dashboard' => 'Panoyu görüntüleyebilir',
         'manage_default_dashboard' => 'Varsayılan kontrol panelini yönetebilir',
         'manage_branding' => 'Yönetim Panelini özelleştirebilir',
+        'manage_mail_settings_comment' => 'Bu izin, kullanıcının e-posta sunucusu ve sendmail modunda kullanılan program dahil sistemin e-posta gönderme ayarlarını yapılandırmasını sağlar. Güvenilmeyen bir kullanıcıya verilirse güvenlik riski oluşturabilir.',
+        'manage_other_administrators_comment' => 'Kullanıcının diğer yönetici hesaplarını oluşturmasına, güncellemesine ve silmesine izin verir. Bu izin yalnızca güvenilir kullanıcılara verilmelidir.',
+        'impersonate_users_comment' => 'Kullanıcının diğer kullanıcıların erişim düzeyiyle onların yerine geçmesine izin verir. Bu izin yalnızca güvenilir kullanıcılara verilmelidir.',
+        'manage_editor_comment' => 'Bu izin, kullanıcının yönetim panelinde uygulanan özel CSS dahil genel kod editörü tercihlerini özelleştirmesini sağlar. Güvenilmeyen bir kullanıcıya verilirse güvenlik riski oluşturabilir.',
+        'manage_default_dashboard_comment' => 'Bu izin, kullanıcının diğer tüm panel kullanıcılarına gösterilen varsayılan gösterge panelini, rapor bileşeni ayarları dahil, değiştirmesini sağlar. Güvenilmeyen bir kullanıcıya verilirse güvenlik riski oluşturabilir.',
+        'manage_branding_comment' => 'Bu izin, kullanıcının özel CSS dahil yönetim panelinin görünümünü özelleştirmesini sağlar. Güvenilmeyen bir kullanıcıya verilirse güvenlik riski oluşturabilir.',
     ],
     'log' => [
         'menu_label' => 'Log ayarları',
@@ -464,5 +497,11 @@ return [
     'pagination' => [
         'previous' => 'Önceki',
         'next' => 'Sonraki',
+    ],
+    'datetime' => [
+        'today' => 'Bugün',
+        'yesterday' => 'Dün',
+        'tomorrow' => 'Yarın',
+        'at' => ':date :time',
     ],
 ];
