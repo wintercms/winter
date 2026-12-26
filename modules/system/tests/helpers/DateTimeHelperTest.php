@@ -16,10 +16,16 @@ class DateTimeHelperTest extends TestCase
         $this->assertSame('[d]D', DateTimeHelper::momentFormat('\dj'));
     }
 
-    public function testMomentFormatWeekTokens()
+    public function testMomentFormatWeekday()
     {
         $this->assertSame('d', DateTimeHelper::momentFormat('w'));
-        $this->assertSame('GGGG-[W]W', DateTimeHelper::momentFormat('o-\WW'));
+        $this->assertSame('[w]', DateTimeHelper::momentFormat('\w'));
+        $this->assertSame('d[]ddd', DateTimeHelper::momentFormat('wD'));
+        $this->assertSame('d[]dddd', DateTimeHelper::momentFormat('wl'));
+        $this->assertSame('dddd[]d', DateTimeHelper::momentFormat('lw'));
+        $this->assertSame('ddd[]d', DateTimeHelper::momentFormat('Dw'));
+        $this->assertSame('d[]d', DateTimeHelper::momentFormat('ww'));
+        $this->assertSame('[w]ddd', DateTimeHelper::momentFormat('\wD'));
     }
 
     public function testMomentFormatWithoutFormat()
