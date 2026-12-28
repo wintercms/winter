@@ -18,6 +18,18 @@ describe('The Media Manager uploader', () => {
             </div>
         </form>`;
 
+    const waitFor = async (condition) => {
+        const deadline = Date.now() + 4000;
+
+        while (!condition()) {
+            if (Date.now() > deadline) {
+                throw new Error(`Timed out waiting for ${condition}`);
+            }
+
+            await new Promise((resolve) => { setTimeout(resolve, 10); });
+        }
+    };
+
     /**
      * Adds files to the uploader of a server that reports the given conflicts, by file index.
      */
@@ -75,8 +87,8 @@ describe('The Media Manager uploader', () => {
         manager.initUploader();
         names.forEach((name) => manager.dropzone.addFile(new window.File(['x'], name)));
 
-        const settle = () => new Promise((resolve) => { setTimeout(resolve, 400); });
-        await settle();
+        const held = Object.keys(conflicts).length;
+        await waitFor(() => sent.length === names.length - held && $('[data-control="conflict-list"] li').length === held);
 
         return {
             $,
@@ -84,9 +96,10 @@ describe('The Media Manager uploader', () => {
             manager,
             sent,
             checks,
-            answer: async (selector) => {
+            // Answers the dialog, after which the given number of files must have been sent in total
+            answer: async (selector, total) => {
                 $(selector).trigger('click');
-                await settle();
+                await waitFor(() => !$('[data-control="conflict-list"]').length && sent.length === total);
             },
         };
     };
@@ -105,7 +118,7 @@ describe('The Media Manager uploader', () => {
         expect($('[data-control="conflict-list"]').text()).toBe('a.txt');
         expect(sent).toEqual([['b.txt', '/docs', null]]);
 
-        await answer('[data-resolution="keep"]');
+        await answer('[data-resolution="keep"]', 2);
 
         expect(sent.slice(1)).toEqual([['a.txt', '/docs', null]]);
     });
@@ -113,7 +126,7 @@ describe('The Media Manager uploader', () => {
     it('replaces an existing file once when several files take its name', async () => {
         const { sent, answer } = await add(['a (1).txt', 'a [1].txt'], { 0: 'a-1.txt', 1: 'a-1.txt' });
 
-        await answer('[data-resolution="replace"]');
+        await answer('[data-resolution="replace"]', 2);
 
         expect(sent).toEqual([['a (1).txt', '/docs', '1'], ['a [1].txt', '/docs', null]]);
     });
@@ -122,9 +135,32 @@ describe('The Media Manager uploader', () => {
         const { $, sent, answer } = await add(['a.txt'], { 0: 'a.txt' });
 
         $('[data-type="current-folder"]').val('/other');
-        await answer('[data-resolution="replace"]');
+        await answer('[data-resolution="replace"]', 1);
 
         expect(sent).toEqual([['a.txt', '/docs', '1']]);
+    });
+
+    it('checks files added to different folders separately', async () => {
+        const { $, window, manager, checks, sent, answer } = await add([], {});
+        const addTo = (folder, name) => {
+            $('[data-type="current-folder"]').val(folder);
+            manager.dropzone.addFile(new window.File(['x'], name));
+        };
+
+        $.fn.request = (handler, { data }) => {
+            checks.push(data);
+            return $.Deferred().resolve({ conflicts: data.path === '/other' ? { 0: 'b.txt' } : {} });
+        };
+        addTo('/docs', 'a.txt');
+        addTo('/other', 'b.txt');
+        await waitFor(() => sent.length === 1 && $('[data-control="conflict-list"] li').length === 1);
+
+        expect(checks).toEqual([{ path: '/docs', names: ['a.txt'] }, { path: '/other', names: ['b.txt'] }]);
+        expect(sent).toEqual([['a.txt', '/docs', null]]);
+
+        await answer('[data-resolution="replace"]', 2);
+
+        expect(sent.slice(1)).toEqual([['b.txt', '/other', '1']]);
     });
 
     it('drops the conflicting files and shows the uploaded ones when the user cancels', async () => {
@@ -132,7 +168,7 @@ describe('The Media Manager uploader', () => {
 
         expect(manager.refresh).not.toHaveBeenCalled();
 
-        await answer('[data-dismiss="popup"]');
+        await answer('[data-dismiss="popup"]', 1);
 
         expect(sent).toEqual([['b.txt', '/docs', null]]);
         expect(manager.refresh).toHaveBeenCalledTimes(1);
@@ -144,7 +180,7 @@ describe('The Media Manager uploader', () => {
 
         $.fn.request = () => $.Deferred();
         manager.dropzone.addFile(new window.File(['x'], 'b.txt'));
-        await answer('[data-dismiss="popup"]');
+        await answer('[data-dismiss="popup"]', 0);
 
         expect($('[data-control="upload-ui"]').hasClass('hide')).toBe(false);
     });

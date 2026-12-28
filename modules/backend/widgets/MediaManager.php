@@ -469,7 +469,7 @@ class MediaManager extends WidgetBase
     {
         $this->abortIfReadOnly();
 
-        $conflicts = [];
+        $conflicts = $listings = [];
 
         foreach (array_filter((array) Input::get('names'), 'is_string') as $index => $name) {
             try {
@@ -479,7 +479,11 @@ class MediaManager extends WidgetBase
                 continue;
             }
 
-            $storedName = $this->getStoredName($this->uploadableGetDisk(), $this->uploadableGetUploadPath($fileName));
+            $storedName = $this->getStoredName(
+                $this->uploadableGetDisk(),
+                $this->uploadableGetRequestedPath($fileName),
+                $listings
+            );
             if ($storedName !== null) {
                 $conflicts[$index] = $storedName;
             }
@@ -1383,8 +1387,10 @@ class MediaManager extends WidgetBase
     protected function ensurePathsAreFree(array $moves): void
     {
         $library = MediaLibrary::instance();
-        $getStoredName = fn ($path) => $this->getStoredName($library->getStorageDisk(), $library->getMediaPath($path));
-        $claimed = $conflicts = [];
+        $claimed = $conflicts = $listings = [];
+        $getStoredName = function ($path) use ($library, &$listings) {
+            return $this->getStoredName($library->getStorageDisk(), $library->getMediaPath($path), $listings);
+        };
 
         foreach ($moves as [$path, $newPath]) {
             $path = MediaLibrary::validatePath($path);
@@ -1424,8 +1430,10 @@ class MediaManager extends WidgetBase
     /**
      * Get the name an existing file or folder is stored under, or null if nothing exists at the path.
      * On a case-insensitive disk its letter case can differ from the requested one.
+     *
+     * @param array $listings Names in the folders listed so far, to list each folder once for several paths
      */
-    protected function getStoredName(FilesystemAdapter $disk, string $path): ?string
+    protected function getStoredName(FilesystemAdapter $disk, string $path, array &$listings): ?string
     {
         if (!$disk->exists($path)) {
             return null;
@@ -1433,7 +1441,10 @@ class MediaManager extends WidgetBase
 
         $name = basename($path);
         $folder = dirname($path);
-        $names = array_map('basename', array_merge($disk->files($folder), $disk->directories($folder)));
+        $names = $listings[$folder] ??= array_map(
+            'basename',
+            array_merge($disk->files($folder), $disk->directories($folder))
+        );
 
         if (in_array($name, $names, true)) {
             return $name;

@@ -35,9 +35,22 @@ trait UploadableWidget
     }
 
     /**
-     * Returns the path on the disk to store the uploaded file
+     * Returns the path on the disk to store the uploaded file. This is a free path, so that storing the file
+     * does not overwrite an existing one, unless the request asks for that with "replace_existing".
      */
     public function uploadableGetUploadPath(string $fileName): string
+    {
+        $filePath = $this->uploadableGetRequestedPath($fileName);
+
+        return Request::boolean('replace_existing')
+            ? $filePath
+            : $this->deduplicatePath($filePath, disk: $this->uploadableGetDisk());
+    }
+
+    /**
+     * Returns the path on the disk that the uploaded file was requested to have, which can be taken
+     */
+    protected function uploadableGetRequestedPath(string $fileName): string
     {
         // Use the configured upload path unless it's null, in which case use the user-provided path
         $path = !empty($this->uploadPath) ? $this->uploadPath : Request::input('path');
@@ -77,6 +90,7 @@ trait UploadableWidget
         /**
          * @event backend.widgets.uploadable.onUpload
          * Provides an opportunity to process the file upload using custom logic.
+         * Store the file at the path from $widget->uploadableGetUploadPath() to not overwrite an existing one.
          *
          * Example usage ()
          */
@@ -122,11 +136,6 @@ trait UploadableWidget
                 : $uploadedFile->getRealPath();
 
             $filePath = $this->uploadableGetUploadPath($fileName);
-
-            // Never overwrite an existing file unless the user explicitly asked to replace it
-            if (!Request::boolean('replace_existing')) {
-                $filePath = $this->deduplicatePath($filePath, disk: $this->uploadableGetDisk());
-            }
 
             // Filter SVG files
             if (pathinfo($filePath, PATHINFO_EXTENSION) === 'svg') {

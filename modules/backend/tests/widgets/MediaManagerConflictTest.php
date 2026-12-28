@@ -8,10 +8,12 @@ use Backend\Classes\FormField;
 use Backend\FormWidgets\RichEditor;
 use Backend\Widgets\MediaManager;
 use Config;
+use Event;
 use File;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\UploadedFile;
 use Request;
+use Response;
 use Storage;
 use System\Classes\MediaLibrary;
 use System\Tests\Bootstrap\PluginTestCase;
@@ -83,6 +85,27 @@ class MediaManagerConflictTest extends PluginTestCase
 
         $this->assertEquals('/storage/temp/app/media/docs/report.txt', $link);
         $this->assertLibrary(['docs/report.txt' => 'second']);
+    }
+
+    /**
+     * Plugins can store the file themselves, as Winter.DriverAWS does for uploads streamed to S3
+     */
+    public function testUploadStoredByAPluginKeepsTheExistingFile()
+    {
+        $this->store(['docs/report.txt' => 'original']);
+
+        Event::listen('backend.widgets.uploadable.onUpload', function ($widget) {
+            $path = $widget->uploadableGetUploadPath('report.txt');
+            $widget->uploadableGetDisk()->put($path, 'streamed');
+
+            return Response::make(['link' => $widget->uploadableGetUploadUrl($path)]);
+        });
+
+        $this->assertEquals('/storage/temp/app/media/docs/report_1.txt', $this->upload('report.txt', ''));
+        $this->assertLibrary(['docs/report.txt' => 'original', 'docs/report_1.txt' => 'streamed']);
+
+        $this->upload('report.txt', '', ['replace_existing' => '1']);
+        $this->assertLibrary(['docs/report.txt' => 'streamed', 'docs/report_1.txt' => 'streamed']);
     }
 
     public function testUploadFailsWhenTheFileCannotBeStored()
@@ -218,7 +241,8 @@ class MediaManagerConflictTest extends PluginTestCase
      */
     public function testNamesThatDifferInLetterCaseFollowTheDisk(bool $caseSensitive)
     {
-        $this->store(['docs/a.txt' => 'first', 'docs/one/A.txt' => 'second', 'target/b.txt' => 'b']);
+        $files = ['docs/a.txt' => 'first', 'docs/one/A.txt' => 'second', 'target/b.txt' => 'b'];
+        $this->store($files);
         $this->useDisk($caseSensitive);
 
         Request::merge(['path' => '/docs', 'names' => ['a.txt', 'A.txt']]);
@@ -227,11 +251,21 @@ class MediaManagerConflictTest extends PluginTestCase
             (array) $this->manager()->onCheckUploadConflicts()['conflicts']
         );
 
-        if (!$caseSensitive) {
-            $this->expectException(ApplicationException::class);
+        // The files themselves are still stored by the platform the test runs on
+        $platformIsCaseSensitive = !File::exists(storage_path('app/media/DOCS'));
+
+        try {
+            $this->move(['/docs/a.txt', '/docs/one/A.txt'], [], '/target');
+            $this->assertTrue($caseSensitive, 'The move was not refused');
+        } catch (ApplicationException $ex) {
+            $this->assertFalse($caseSensitive, $ex->getMessage());
         }
 
-        $this->move(['/docs/a.txt', '/docs/one/A.txt'], [], '/target');
+        if (!$caseSensitive) {
+            $this->assertLibrary($files);
+        } elseif ($platformIsCaseSensitive) {
+            $this->assertLibrary(['target/a.txt' => 'first', 'target/A.txt' => 'second', 'target/b.txt' => 'b']);
+        }
     }
 
     public static function letterCaseProvider(): array

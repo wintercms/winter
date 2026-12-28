@@ -822,6 +822,11 @@
         // The user can open another folder before the file is sent
         file.uploadPath = this.$el.find('[data-type="current-folder"]').val()
 
+        // A request checks a single folder
+        if (this.pendingUploads.length && this.pendingUploads[0].file.uploadPath !== file.uploadPath) {
+            this.checkUploadConflicts()
+        }
+
         this.pendingUploads.push({ file: file, done: done })
 
         if (this.pendingUploads.length === 1) {
@@ -835,7 +840,7 @@
 
         this.pendingUploads = []
 
-        if (!this.dropzone)
+        if (!this.dropzone || !uploads.length)
             return
 
         this.$form.request(this.options.alias+'::onCheckUploadConflicts', {

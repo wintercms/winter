@@ -241,11 +241,11 @@ MediaManager.prototype.uploadQueueComplete=function(){this.$el.find('[data-comma
 this.$el.find('[data-command="close-uploader"]').removeClass('hide')
 this.refresh()}
 MediaManager.prototype.uploadAccept=function(file,done){file.uploadPath=this.$el.find('[data-type="current-folder"]').val()
-this.pendingUploads.push({file:file,done:done})
+if(this.pendingUploads.length&&this.pendingUploads[0].file.uploadPath!==file.uploadPath){this.checkUploadConflicts()}this.pendingUploads.push({file:file,done:done})
 if(this.pendingUploads.length===1){window.setTimeout(this.proxy(this.checkUploadConflicts),50)}}
 MediaManager.prototype.checkUploadConflicts=function(){var self=this,uploads=this.pendingUploads
 this.pendingUploads=[]
-if(!this.dropzone)return
+if(!this.dropzone||!uploads.length)return
 this.$form.request(this.options.alias+'::onCheckUploadConflicts',{data:{path:uploads[0].file.uploadPath,names:uploads.map(function(upload){return upload.file.name})}}).done(function(response){var conflicting=[]
 uploads.forEach(function(upload,index){if(!self.isUploadPending(upload))return
 if(response.conflicts[index]===undefined){upload.done()
