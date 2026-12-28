@@ -166,6 +166,7 @@ describe('The Media Manager uploader', () => {
     it('drops the conflicting files and shows the uploaded ones when the user cancels', async () => {
         const { $, manager, sent, answer } = await add(['a.txt', 'b.txt'], { 0: 'a.txt' });
 
+        await waitFor(() => !manager.dropzone.getActiveFiles().length);
         expect(manager.refresh).not.toHaveBeenCalled();
 
         await answer('[data-dismiss="popup"]', 1);
