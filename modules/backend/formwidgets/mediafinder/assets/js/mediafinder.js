@@ -51,7 +51,7 @@
             this.$el.find('[data-find-image]').css('maxWidth', this.options.thumbnailWidth + 'px')
         }
 
-        else if (this.options.thumbnailHeight > 0) {
+        if (this.options.thumbnailHeight > 0) {
             this.$el.find('[data-find-image]').css('maxHeight', this.options.thumbnailHeight + 'px')
         }
 
@@ -61,6 +61,7 @@
         }
 
         this.$el.on('click', '.find-button', this.proxy(this.onClickFindButton))
+        this.$el.on('click', '[data-find-image]', this.proxy(this.onClickFindButton))
         this.$el.on('click', '.find-empty-message', this.proxy(this.onClickFindButton)).css({'cursor':'pointer'})
         this.$el.on('click', '.find-remove-button', this.proxy(this.onClickRemoveButton))
 
@@ -69,6 +70,7 @@
 
     MediaFinder.prototype.dispose = function() {
         this.$el.off('click', '.find-button', this.proxy(this.onClickFindButton))
+        this.$el.off('click', '[data-find-image]', this.proxy(this.onClickFindButton))
         this.$el.off('click', '.find-remove-button', this.proxy(this.onClickRemoveButton))
         this.$el.off('dispose-control', this.proxy(this.dispose))
         this.$el.removeData('oc.mediaFinder')
