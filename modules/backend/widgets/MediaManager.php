@@ -375,7 +375,7 @@ class MediaManager extends WidgetBase
     /**
      * Rename the provided path from the request ("originalPath") to the new name ("name")
      *
-     * @throws ApplicationException if the new name is invalid
+     * @throws ApplicationException if the new name is invalid or already taken
      * @todo Move media events to the MediaLibary class instead.
      */
     public function onApplyName(): void
@@ -404,6 +404,8 @@ class MediaManager extends WidgetBase
                 throw new ApplicationException(Lang::get('backend::lang.media.type_blocked'));
             }
 
+            $this->ensurePathsAreFree([[$originalPath, $newPath]]);
+
             /*
              * Move single file
              */
@@ -428,6 +430,8 @@ class MediaManager extends WidgetBase
              */
             $this->fireSystemEvent('media.file.rename', [$originalPath, $newPath]);
         } else {
+            $this->ensurePathsAreFree([[$originalPath, $newPath]]);
+
             /*
              * Move single folder
              */
@@ -584,7 +588,7 @@ class MediaManager extends WidgetBase
     /**
      * Move the selected items ("files", "folders") to the provided destination path from the request ("dest")
      *
-     * @throws ApplicationException if the input data is invalid
+     * @throws ApplicationException if the input data is invalid or the destination already has an item with the same name
      */
     public function onMoveItems(): array
     {
@@ -611,6 +615,12 @@ class MediaManager extends WidgetBase
         }
 
         $library = MediaLibrary::instance();
+
+        // Check every item first so that a conflict does not leave the selection partially moved
+        $this->ensurePathsAreFree(array_map(
+            fn ($path) => [$path, $dest . '/' . basename($path)],
+            array_merge(array_values($files), array_values($folders))
+        ));
 
         foreach ($files as $path) {
             /*
@@ -1359,6 +1369,47 @@ class MediaManager extends WidgetBase
                 $params
             )
         );
+    }
+
+    /**
+     * Ensure that moving items would not overwrite an existing item, or each other
+     *
+     * @param array $moves List of [current path, new path] pairs
+     * @throws ApplicationException if any of the new paths is taken
+     */
+    protected function ensurePathsAreFree(array $moves): void
+    {
+        $library = MediaLibrary::instance();
+        $claimed = $conflicts = [];
+
+        foreach ($moves as [$path, $newPath]) {
+            $newPath = MediaLibrary::validatePath($newPath);
+            $key = Str::lower($newPath);
+            $taken = $library->exists($newPath);
+
+            // On a case-insensitive disk an item that is only changing its letter case finds itself,
+            // so look for the exact name instead
+            if ($taken && $key === Str::lower(MediaLibrary::validatePath($path))) {
+                $folder = $library->getMediaPath(dirname($newPath));
+                $disk = $library->getStorageDisk();
+                $names = array_map('basename', array_merge($disk->files($folder), $disk->directories($folder)));
+                $taken = in_array(basename($newPath), $names, true);
+            }
+
+            if ($taken || isset($claimed[$key])) {
+                $conflicts[] = basename($newPath);
+            }
+
+            $claimed[$key] = true;
+        }
+
+        if ($conflicts) {
+            throw new ApplicationException(sprintf(
+                '%s (%s)',
+                Lang::get('backend::lang.media.folder_or_file_exist'),
+                implode(', ', array_unique($conflicts))
+            ));
+        }
     }
 
     /**

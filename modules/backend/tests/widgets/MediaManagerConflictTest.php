@@ -112,6 +112,108 @@ class MediaManagerConflictTest extends PluginTestCase
         );
     }
 
+    /**
+     * @dataProvider takenNameProvider
+     */
+    public function testRenameRefusesATakenName(string $type, string $from, string $name)
+    {
+        $files = ['docs/a.txt' => 'a', 'docs/b.txt' => 'b', 'docs/one/x.txt' => 'one', 'docs/two/x.txt' => 'two'];
+        $this->store($files);
+
+        try {
+            $this->rename($type, $from, $name);
+            $this->fail('The rename was not refused');
+        } catch (ApplicationException $ex) {
+            $this->assertStringContainsString("($name)", $ex->getMessage());
+        }
+
+        $this->assertLibrary($files);
+    }
+
+    public static function takenNameProvider(): array
+    {
+        return [
+            'file to a file' => ['file', '/docs/b.txt', 'a.txt'],
+            'folder to a folder' => ['folder', '/docs/two', 'one'],
+            'folder to a file' => ['folder', '/docs/two', 'a.txt'],
+        ];
+    }
+
+    /**
+     * The new name finds the item itself where paths are not case-sensitive, such as on Windows
+     */
+    public function testRenameCanChangeOnlyTheLetterCase()
+    {
+        $this->store(['docs/a.txt' => 'a', 'docs/one/x.txt' => 'one']);
+
+        $this->rename('file', '/docs/a.txt', 'A.txt');
+        $this->rename('folder', '/docs/one', 'One');
+
+        $this->assertLibrary(['docs/A.txt' => 'a', 'docs/One/x.txt' => 'one']);
+    }
+
+    public function testMoveRefusesTheWholeSelectionWhenANameIsTaken()
+    {
+        $files = [
+            'docs/a.txt' => 'a',
+            'docs/b.txt' => 'b',
+            'docs/one/x.txt' => 'one',
+            'target/b.txt' => 'other b',
+            'target/one/x.txt' => 'other one',
+        ];
+        $this->store($files);
+
+        try {
+            $this->move(['/docs/a.txt', '/docs/b.txt'], ['/docs/one'], '/target');
+            $this->fail('The move was not refused');
+        } catch (ApplicationException $ex) {
+            $this->assertStringContainsString('(b.txt, one)', $ex->getMessage());
+        }
+
+        $this->assertLibrary($files);
+    }
+
+    /**
+     * Search results can hold files with the same name from different folders
+     */
+    public function testMoveRefusesItemsThatWouldReplaceEachOther()
+    {
+        $files = ['docs/a.txt' => 'first', 'docs/one/a.txt' => 'second', 'target/b.txt' => 'b'];
+        $this->store($files);
+
+        try {
+            $this->move(['/docs/a.txt', '/docs/one/a.txt'], [], '/target');
+            $this->fail('The move was not refused');
+        } catch (ApplicationException $ex) {
+            $this->assertStringContainsString('(a.txt)', $ex->getMessage());
+        }
+
+        $this->assertLibrary($files);
+    }
+
+    public function testMoveToAFolderWithoutConflicts()
+    {
+        $this->store(['docs/a.txt' => 'a', 'docs/one/x.txt' => 'one', 'b.txt' => 'b']);
+
+        $this->move(['/docs/a.txt'], ['/docs/one'], '/');
+
+        $this->assertLibrary(['a.txt' => 'a', 'one/x.txt' => 'one', 'b.txt' => 'b']);
+    }
+
+    protected function rename(string $type, string $path, string $name): void
+    {
+        Request::merge(['type' => $type, 'originalPath' => $path, 'name' => $name]);
+
+        $this->manager()->onApplyName();
+    }
+
+    protected function move(array $files, array $folders, string $dest): void
+    {
+        Request::merge(compact('files', 'folders', 'dest') + ['originalPath' => '/docs']);
+
+        $this->manager()->onMoveItems();
+    }
+
     protected function manager(): MediaManager
     {
         return new MediaManager(new BackendController(), 'manager');
