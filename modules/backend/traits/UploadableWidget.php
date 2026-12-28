@@ -123,6 +123,11 @@ trait UploadableWidget
 
             $filePath = $this->uploadableGetUploadPath($fileName);
 
+            // Never overwrite an existing file unless the user explicitly asked to replace it
+            if (!Request::boolean('replace_existing')) {
+                $filePath = $this->deduplicatePath($filePath, disk: $this->uploadableGetDisk());
+            }
+
             // Filter SVG files
             if (pathinfo($filePath, PATHINFO_EXTENSION) === 'svg') {
                 file_put_contents($sourcePath, Svg::extract($sourcePath));
@@ -183,6 +188,63 @@ trait UploadableWidget
         }
 
         return $fileName;
+    }
+
+    /**
+     * Process the provided path and add a suffix of _$int to prevent conflicts
+     * with existing paths, optionally storing it under a different extension
+     *
+     * When $disk is provided, $path is a path on that disk; otherwise it is a Media Library path
+     *
+     * @todo Consider moving this into the File helper
+     */
+    protected function deduplicatePath(string $path, ?string $suffix = null, ?string $extension = null, ?FilesystemAdapter $disk = null): string
+    {
+        $parts = pathinfo($path);
+        $i = 1;
+
+        // Path generation adds a DIRECTORY_SEPARATOR between the dirname and
+        // the filename so ensure that the dirname doesn't already end with one
+        $parts['dirname'] = rtrim($parts['dirname'], DIRECTORY_SEPARATOR);
+
+        // The file may be stored under a different extension than it was named with
+        if ($extension !== null) {
+            $parts['extension'] = $extension;
+        }
+
+        // Apply the requested suffix to the path
+        if (!empty($suffix)) {
+            $parts['filename'] = preg_replace(
+                // Remove the suffix if it's already there before re-adding it
+                '/' . preg_quote($suffix, '/') . '(_\d)?/',
+                '',
+                $parts['filename']
+            ) . $suffix;
+        }
+
+        // Regenerate the path so that it can be checked for existance
+        if (!empty($suffix) || $extension !== null) {
+            $path = sprintf(
+                '%s%s%s.%s',
+                $parts['dirname'],
+                DIRECTORY_SEPARATOR,
+                $parts['filename'],
+                $parts['extension']
+            );
+        }
+
+        while ($disk ? $disk->exists($path) : MediaLibrary::instance()->exists($path)) {
+            $path = sprintf(
+                '%s%s%s_%d.%s',
+                $parts['dirname'],
+                DIRECTORY_SEPARATOR,
+                $parts['filename'],
+                $i++,
+                $parts['extension']
+            );
+        }
+
+        return $path;
     }
 
     /**

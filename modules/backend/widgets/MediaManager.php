@@ -457,6 +457,31 @@ class MediaManager extends WidgetBase
     }
 
     /**
+     * Find which of the files about to be uploaded ("names") already exist in the current folder ("path")
+     */
+    public function onCheckUploadConflicts(): array
+    {
+        $this->abortIfReadOnly();
+
+        $conflicts = [];
+
+        foreach (array_filter((array) Input::get('names'), 'is_string') as $index => $name) {
+            try {
+                $fileName = $this->validateMediaFileName($name, pathinfo($name, PATHINFO_EXTENSION));
+            } catch (ApplicationException $ex) {
+                // The upload itself reports why the name is rejected
+                continue;
+            }
+
+            if ($this->uploadableGetDisk()->exists($this->uploadableGetUploadPath($fileName))) {
+                $conflicts[$index] = $fileName;
+            }
+        }
+
+        return ['conflicts' => (object) $conflicts];
+    }
+
+    /**
      * Create a new folder ("name") in the provided "path" from the request
      *
      * @throws ApplicationException If the requested folder already exists or is otherwise invalid
@@ -1334,61 +1359,6 @@ class MediaManager extends WidgetBase
                 $params
             )
         );
-    }
-
-    /**
-     * Process the provided path and add a suffix of _$int to prevent conflicts
-     * with existing paths, optionally storing it under a different extension
-     *
-     * @todo Consider moving this into the File helper and accepting a $disk instance
-     */
-    protected function deduplicatePath(string $path, ?string $suffix = null, ?string $extension = null): string
-    {
-        $parts = pathinfo($path);
-        $i = 1;
-
-        // Path generation adds a DIRECTORY_SEPARATOR between the dirname and
-        // the filename so ensure that the dirname doesn't already end with one
-        $parts['dirname'] = rtrim($parts['dirname'], DIRECTORY_SEPARATOR);
-
-        // The file may be stored under a different extension than it was named with
-        if ($extension !== null) {
-            $parts['extension'] = $extension;
-        }
-
-        // Apply the requested suffix to the path
-        if (!empty($suffix)) {
-            $parts['filename'] = preg_replace(
-                // Remove the suffix if it's already there before re-adding it
-                '/' . preg_quote($suffix, '/') . '(_\d)?/',
-                '',
-                $parts['filename']
-            ) . $suffix;
-        }
-
-        // Regenerate the path so that it can be checked for existance
-        if (!empty($suffix) || $extension !== null) {
-            $path = sprintf(
-                '%s%s%s.%s',
-                $parts['dirname'],
-                DIRECTORY_SEPARATOR,
-                $parts['filename'],
-                $parts['extension']
-            );
-        }
-
-        while (MediaLibrary::instance()->exists($path)) {
-            $path = sprintf(
-                '%s%s%s_%d.%s',
-                $parts['dirname'],
-                DIRECTORY_SEPARATOR,
-                $parts['filename'],
-                $i++,
-                $parts['extension']
-            );
-        }
-
-        return $path;
     }
 
     /**
