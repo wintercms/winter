@@ -924,7 +924,7 @@
         }, this)
 
         // Dropzone does not report the queue as complete when the last waiting file is removed
-        if (!this.dropzone.getActiveFiles().length) {
+        if (!this.dropzone.getActiveFiles().length && !this.dropzone.getAddedFiles().length) {
             this.hideUploadUi()
             this.refresh()
         }

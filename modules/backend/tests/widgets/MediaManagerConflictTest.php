@@ -9,8 +9,11 @@ use Backend\FormWidgets\RichEditor;
 use Backend\Widgets\MediaManager;
 use Config;
 use File;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\UploadedFile;
 use Request;
+use Storage;
+use System\Classes\MediaLibrary;
 use System\Tests\Bootstrap\PluginTestCase;
 use System\Tests\Concerns\MigratesDatabaseOnce;
 
@@ -44,7 +47,8 @@ class MediaManagerConflictTest extends PluginTestCase
 
     public function tearDown(): void
     {
-        File::deleteDirectory(storage_path('app/media'));
+        // Not storage_path(), which is the real media library when setUp() fails early
+        File::deleteDirectory(base_path('storage/temp/app/media'));
 
         parent::tearDown();
     }
@@ -79,6 +83,22 @@ class MediaManagerConflictTest extends PluginTestCase
 
         $this->assertEquals('/storage/temp/app/media/docs/report.txt', $link);
         $this->assertLibrary(['docs/report.txt' => 'second']);
+    }
+
+    public function testUploadFailsWhenTheFileCannotBeStored()
+    {
+        // The number that makes the name free also makes it longer than a file name can be
+        $name = str_repeat('a', 251) . '.txt';
+        $this->store(['docs/' . $name => 'original']);
+
+        try {
+            $this->upload($name, 'second');
+            $this->fail('The upload was reported as successful');
+        } catch (ApplicationException $ex) {
+            $this->assertStringContainsString('could not be stored', $ex->getMessage());
+        }
+
+        $this->assertLibrary(['docs/' . $name => 'original']);
     }
 
     public function testRichEditorUploadKeepsTheExistingFile()
@@ -191,6 +211,34 @@ class MediaManagerConflictTest extends PluginTestCase
         $this->assertLibrary($files);
     }
 
+    /**
+     * Whether "a.txt" and "A.txt" are the same file depends on the disk
+     *
+     * @dataProvider letterCaseProvider
+     */
+    public function testNamesThatDifferInLetterCaseFollowTheDisk(bool $caseSensitive)
+    {
+        $this->store(['docs/a.txt' => 'first', 'docs/one/A.txt' => 'second', 'target/b.txt' => 'b']);
+        $this->useDisk($caseSensitive);
+
+        Request::merge(['path' => '/docs', 'names' => ['a.txt', 'A.txt']]);
+        $this->assertEquals(
+            $caseSensitive ? [0 => 'a.txt'] : [0 => 'a.txt', 1 => 'a.txt'],
+            (array) $this->manager()->onCheckUploadConflicts()['conflicts']
+        );
+
+        if (!$caseSensitive) {
+            $this->expectException(ApplicationException::class);
+        }
+
+        $this->move(['/docs/a.txt', '/docs/one/A.txt'], [], '/target');
+    }
+
+    public static function letterCaseProvider(): array
+    {
+        return ['case-sensitive disk' => [true], 'case-insensitive disk' => [false]];
+    }
+
     public function testMoveToAFolderWithoutConflicts()
     {
         $this->store(['docs/a.txt' => 'a', 'docs/one/x.txt' => 'one', 'b.txt' => 'b']);
@@ -240,6 +288,31 @@ class MediaManagerConflictTest extends PluginTestCase
         }
 
         return $response->getOriginalContent()['link'];
+    }
+
+    /**
+     * Makes the library find files the way a disk with the given case rules does, on any platform
+     */
+    protected function useDisk(bool $caseSensitive): void
+    {
+        $disk = Storage::disk('test_local');
+
+        Storage::set('test_local', new class($disk, $caseSensitive) extends FilesystemAdapter {
+            public function __construct(FilesystemAdapter $disk, protected bool $caseSensitive)
+            {
+                parent::__construct($disk->getDriver(), $disk->getAdapter(), $disk->getConfig());
+            }
+
+            public function exists($path)
+            {
+                $fold = fn ($path) => $this->caseSensitive ? $path : strtolower($path);
+                $paths = array_merge($this->allFiles(), $this->allDirectories());
+
+                return in_array($fold(ltrim($path, '/')), array_map($fold, $paths), true);
+            }
+        });
+
+        MediaLibrary::forgetInstance();
     }
 
     protected function store(array $files): void

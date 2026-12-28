@@ -1,5 +1,6 @@
 <?php namespace Backend\Widgets;
 
+use Arr;
 use Str;
 use Lang;
 use Input;
@@ -8,6 +9,7 @@ use Config;
 use Backend;
 use ApplicationException;
 use Backend\Classes\WidgetBase;
+use Illuminate\Filesystem\FilesystemAdapter;
 use System\Classes\ImageResizer;
 use System\Classes\MediaLibrary;
 use System\Classes\MediaLibraryItem;
@@ -477,8 +479,9 @@ class MediaManager extends WidgetBase
                 continue;
             }
 
-            if ($this->uploadableGetDisk()->exists($this->uploadableGetUploadPath($fileName))) {
-                $conflicts[$index] = $fileName;
+            $storedName = $this->getStoredName($this->uploadableGetDisk(), $this->uploadableGetUploadPath($fileName));
+            if ($storedName !== null) {
+                $conflicts[$index] = $storedName;
             }
         }
 
@@ -1380,27 +1383,33 @@ class MediaManager extends WidgetBase
     protected function ensurePathsAreFree(array $moves): void
     {
         $library = MediaLibrary::instance();
+        $getStoredName = fn ($path) => $this->getStoredName($library->getStorageDisk(), $library->getMediaPath($path));
         $claimed = $conflicts = [];
 
         foreach ($moves as [$path, $newPath]) {
+            $path = MediaLibrary::validatePath($path);
             $newPath = MediaLibrary::validatePath($newPath);
             $key = Str::lower($newPath);
-            $taken = $library->exists($newPath);
+            $storedName = $getStoredName($newPath);
 
-            // On a case-insensitive disk an item that is only changing its letter case finds itself,
-            // so look for the exact name instead
-            if ($taken && $key === Str::lower(MediaLibrary::validatePath($path))) {
-                $folder = $library->getMediaPath(dirname($newPath));
-                $disk = $library->getStorageDisk();
-                $names = array_map('basename', array_merge($disk->files($folder), $disk->directories($folder)));
-                $taken = in_array(basename($newPath), $names, true);
+            // On a case-insensitive disk an item that is only changing its letter case finds itself
+            $taken = $key === Str::lower($path)
+                ? $storedName === basename($newPath)
+                : $storedName !== null;
+
+            if (!$taken && isset($claimed[$key])) {
+                // Names that differ only in letter case collide when the disk is case-insensitive,
+                // in which case this item can also be found under the other name
+                $otherName = basename($claimed[$key][0]);
+                $taken = in_array($newPath, $claimed[$key], true)
+                    || !in_array($getStoredName(dirname($path) . '/' . $otherName), [null, $otherName], true);
             }
 
-            if ($taken || isset($claimed[$key])) {
+            if ($taken) {
                 $conflicts[] = basename($newPath);
             }
 
-            $claimed[$key] = true;
+            $claimed[$key][] = $newPath;
         }
 
         if ($conflicts) {
@@ -1410,6 +1419,27 @@ class MediaManager extends WidgetBase
                 implode(', ', array_unique($conflicts))
             ));
         }
+    }
+
+    /**
+     * Get the name an existing file or folder is stored under, or null if nothing exists at the path.
+     * On a case-insensitive disk its letter case can differ from the requested one.
+     */
+    protected function getStoredName(FilesystemAdapter $disk, string $path): ?string
+    {
+        if (!$disk->exists($path)) {
+            return null;
+        }
+
+        $name = basename($path);
+        $folder = dirname($path);
+        $names = array_map('basename', array_merge($disk->files($folder), $disk->directories($folder)));
+
+        if (in_array($name, $names, true)) {
+            return $name;
+        }
+
+        return Arr::first($names, fn ($stored) => Str::lower($stored) === Str::lower($name), $name);
     }
 
     /**

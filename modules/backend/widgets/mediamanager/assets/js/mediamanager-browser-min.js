@@ -265,7 +265,7 @@ $trigger.popup({content:this.$el.find('[data-control="upload-conflict-template"]
 MediaManager.prototype.isUploadPending=function(upload){return this.dropzone&&this.dropzone.files.indexOf(upload.file)!==-1}
 MediaManager.prototype.discardUploads=function(uploads){if(!this.dropzone)return
 uploads.forEach(function(upload){this.dropzone.removeFile(upload.file)},this)
-if(!this.dropzone.getActiveFiles().length){this.hideUploadUi()
+if(!this.dropzone.getActiveFiles().length&&!this.dropzone.getAddedFiles().length){this.hideUploadUi()
 this.refresh()}}
 MediaManager.prototype.uploadSending=function(file,xhr,formData){formData.append('path',file.uploadPath)
 if(file.replaceExisting){formData.append('replace_existing',1)}xhr.setRequestHeader('X-WINTER-REQUEST-HANDLER',this.options.uploadHandler)}

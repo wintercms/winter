@@ -80,6 +80,7 @@ describe('The Media Manager uploader', () => {
 
         return {
             $,
+            window,
             manager,
             sent,
             checks,
@@ -136,5 +137,15 @@ describe('The Media Manager uploader', () => {
         expect(sent).toEqual([['b.txt', '/docs', null]]);
         expect(manager.refresh).toHaveBeenCalledTimes(1);
         expect($('[data-control="upload-ui"]').hasClass('hide')).toBe(true);
+    });
+
+    it('keeps the upload controls when other files are still being checked', async () => {
+        const { $, window, manager, answer } = await add(['a.txt'], { 0: 'a.txt' });
+
+        $.fn.request = () => $.Deferred();
+        manager.dropzone.addFile(new window.File(['x'], 'b.txt'));
+        await answer('[data-dismiss="popup"]');
+
+        expect($('[data-control="upload-ui"]').hasClass('hide')).toBe(false);
     });
 });

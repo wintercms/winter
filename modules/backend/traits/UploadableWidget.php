@@ -133,7 +133,9 @@ trait UploadableWidget
                 file_put_contents($sourcePath, Svg::extract($sourcePath));
             }
 
-            $this->uploadableGetDisk()->put($filePath, File::get($sourcePath));
+            if (!$this->uploadableGetDisk()->put($filePath, File::get($sourcePath))) {
+                throw new ApplicationException(sprintf('The file "%s" could not be stored.', basename($filePath)));
+            }
 
             /**
              * @event media.file.upload
