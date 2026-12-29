@@ -128,6 +128,9 @@ class Settings extends Controller
         try {
             $this->update_onSave($author, $plugin, $code);
 
+            // Only the first message of each type is displayed, so drop the save message in favour of the test result
+            Flash::forget('success');
+
             SettingsModel::clearInternalCache();
 
             Mail::raw(Lang::get('system::lang.settings.test_content'), function ($msg) {
