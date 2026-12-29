@@ -67,5 +67,8 @@ class MailSettingFallbackTest extends PluginTestCase
             'sender_name' => 'Test',
             'sender_email' => 'test@example.com',
         ]);
+
+        // Saving strips the field values from the cached instance, so read them back from the database
+        MailSetting::clearInternalCache();
     }
 }
