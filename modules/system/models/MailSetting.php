@@ -177,22 +177,34 @@ class MailSetting extends Model
     {
         $config = App::make('config');
         $settings = self::instance();
-        $config->set('mail.default', $settings->send_mode);
-        $config->set('mail.from.name', $settings->sender_name);
-        $config->set('mail.from.address', $settings->sender_email);
+
+        // A field left blank in the backend keeps the value from the file and environment configuration
+        $set = function (string $key, $value) use ($config) {
+            if ($value !== null && $value !== '') {
+                $config->set($key, $value);
+            }
+        };
+
+        $set('mail.default', $settings->send_mode);
+        $set('mail.from.name', $settings->sender_name);
+        $set('mail.from.address', $settings->sender_email);
 
         switch ($settings->send_mode) {
             case self::MODE_FAILOVER:
-                $config->set('mail.mailers.failover.mailers', explode(',', $settings->failover_mailers));
+                if ($settings->failover_mailers) {
+                    $config->set('mail.mailers.failover.mailers', explode(',', $settings->failover_mailers));
+                }
                 break;
 
             case self::MODE_SMTP:
-                $config->set('mail.mailers.smtp.host', $settings->smtp_address);
-                $config->set('mail.mailers.smtp.port', $settings->smtp_port);
-                $config->set('mail.mailers.smtp.encryption', $settings->smtp_port === 465 ? 'tls' : null);
+                $set('mail.mailers.smtp.host', $settings->smtp_address);
+                $set('mail.mailers.smtp.port', $settings->smtp_port);
+                if ($settings->smtp_port) {
+                    $config->set('mail.mailers.smtp.encryption', $settings->smtp_port === 465 ? 'tls' : null);
+                }
                 if ($settings->smtp_authorization) {
-                    $config->set('mail.mailers.smtp.username', $settings->smtp_user);
-                    $config->set('mail.mailers.smtp.password', $settings->smtp_password);
+                    $set('mail.mailers.smtp.username', $settings->smtp_user);
+                    $set('mail.mailers.smtp.password', $settings->smtp_password);
                 }
                 else {
                     $config->set('mail.mailers.smtp.username', null);
@@ -201,7 +213,7 @@ class MailSetting extends Model
                 break;
 
             case self::MODE_SENDMAIL:
-                $config->set('mail.mailers.sendmail.path', $settings->sendmail_path);
+                $set('mail.mailers.sendmail.path', $settings->sendmail_path);
                 break;
         }
     }
