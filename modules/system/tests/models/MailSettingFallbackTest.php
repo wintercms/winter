@@ -11,6 +11,8 @@ use System\Tests\Bootstrap\PluginTestCase;
  */
 class MailSettingFallbackTest extends PluginTestCase
 {
+    use \System\Tests\Concerns\MigratesDatabaseOnce;
+
     public function setUp(): void
     {
         parent::setUp();
@@ -22,6 +24,15 @@ class MailSettingFallbackTest extends PluginTestCase
         Config::set('mail.mailers.smtp.encryption', 'tls');
         Config::set('mail.mailers.smtp.username', 'env-user');
         Config::set('mail.mailers.smtp.password', 'env-password');
+    }
+
+    public function tearDown(): void
+    {
+        try {
+            MailSetting::clearInternalCache();
+        } finally {
+            parent::tearDown();
+        }
     }
 
     public function testBlankFieldsKeepTheConfiguredValues(): void
@@ -58,6 +69,23 @@ class MailSettingFallbackTest extends PluginTestCase
         $this->assertNull(Config::get('mail.mailers.smtp.encryption'));
         $this->assertNull(Config::get('mail.mailers.smtp.username'));
         $this->assertNull(Config::get('mail.mailers.smtp.password'));
+    }
+
+    public function testABlankSendModeAppliesTheSettingsOfTheConfiguredMode(): void
+    {
+        Config::set('mail.default', MailSetting::MODE_SMTP);
+
+        $this->save([
+            'send_mode' => '',
+            'smtp_address' => 'db.example.com',
+            'smtp_authorization' => '0',
+        ]);
+
+        MailSetting::applyConfigValues();
+
+        $this->assertSame(MailSetting::MODE_SMTP, Config::get('mail.default'));
+        $this->assertSame('db.example.com', Config::get('mail.mailers.smtp.host'));
+        $this->assertNull(Config::get('mail.mailers.smtp.username'));
     }
 
     protected function save(array $values): void

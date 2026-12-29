@@ -189,7 +189,8 @@ class MailSetting extends Model
         $set('mail.from.name', $settings->sender_name);
         $set('mail.from.address', $settings->sender_email);
 
-        switch ($settings->send_mode) {
+        // The effective mode, which is the configured one when the saved mode is blank
+        switch ($config->get('mail.default')) {
             case self::MODE_FAILOVER:
                 if ($settings->failover_mailers) {
                     $config->set('mail.mailers.failover.mailers', explode(',', $settings->failover_mailers));
