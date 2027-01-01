@@ -5,6 +5,7 @@ use Config;
 use Request;
 use Session;
 use Carbon\Carbon;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Symfony\Component\HttpFoundation\Response as BaseResponse;
 use Symfony\Component\HttpFoundation\Cookie;
 
@@ -54,7 +55,12 @@ trait SecurityController
         $token = Request::input('_token') ?: Request::header('X-CSRF-TOKEN');
 
         if (!$token && $header = Request::header('X-XSRF-TOKEN')) {
-            $token = Crypt::decrypt($header, false);
+            // A header that cannot be decrypted is the same as no token
+            try {
+                $token = Crypt::decrypt($header, false);
+            } catch (DecryptException $ex) {
+                $token = '';
+            }
         }
 
         if (!strlen($token) || !strlen(Session::token())) {
