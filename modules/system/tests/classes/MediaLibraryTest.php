@@ -2,9 +2,12 @@
 
 namespace System\Tests\Classes;
 
+use Cache;
+use stdClass;
 use System\Tests\Bootstrap\TestCase;
 use Illuminate\Filesystem\FilesystemAdapter;
 use System\Classes\MediaLibrary;
+use System\Classes\MediaLibraryItem;
 
 class MediaLibraryTest extends TestCase
 {
@@ -97,6 +100,40 @@ class MediaLibraryTest extends TestCase
         $this->assertEquals('/text.txt', $contents[0]->path, 'Media library item does not have the right path');
         $this->assertNotEmpty($contents[0]->lastModified, 'Media library item last modified is empty');
         $this->assertNotEmpty($contents[0]->size, 'Media library item size is empty');
+    }
+
+    public function testFolderContentsAreReadBackFromTheCache()
+    {
+        $this->setUpStorage();
+        $this->copyMedia();
+        $library = MediaLibrary::instance();
+
+        $contents = $library->listFolderContents();
+        unlink(storage_path('app/media/winter.png'));
+        $cached = $library->listFolderContents();
+
+        $this->assertCount(3, $cached);
+        $this->assertContainsOnlyInstancesOf(MediaLibraryItem::class, $cached);
+        $this->assertEquals($contents, $cached);
+    }
+
+    public function testUnusableCacheEntriesAreRebuilt()
+    {
+        $this->setUpStorage();
+        $this->copyMedia();
+        $library = MediaLibrary::instance();
+
+        $contents = $library->listFolderContents();
+        $withObject = unserialize(base64_decode(Cache::get($library->getCacheKey())), ['allowed_classes' => [MediaLibraryItem::class]]);
+        $folder = array_key_first($withObject);
+        $withObject[$folder]['files'][0]->publicUrl = new stdClass;
+
+        foreach ([base64_encode(serialize($withObject)), base64_encode(serialize('text')), 'garbage'] as $entry) {
+            Cache::put($library->getCacheKey(), $entry);
+
+            $this->assertEquals($contents, $library->listFolderContents());
+            $this->assertNotSame($entry, Cache::get($library->getCacheKey()));
+        }
     }
 
     public function testListAllDirectories()

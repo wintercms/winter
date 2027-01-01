@@ -5,6 +5,7 @@ use Cache;
 use Config;
 use Cms\Classes\Page;
 use Cms\Classes\Controller;
+use System\Helpers\Cache as CacheHelper;
 use ApplicationException;
 
 /**
@@ -146,16 +147,16 @@ trait UrlMaker
          */
         $key = 'urlMaker'.$this->urlComponentName.crc32(get_class($this));
 
-        $cached = Cache::get($key, false);
-        if ($cached !== false && ($cached = @unserialize($cached)) !== false) {
+        $cached = CacheHelper::decodeArray(Cache::get($key), base64: false);
+        if ($cached !== null) {
             $filePath = array_get($cached, 'path');
             $mtime = array_get($cached, 'mtime');
             if (!File::isFile($filePath) || ($mtime != File::lastModified($filePath))) {
-                $cached = false;
+                $cached = null;
             }
         }
 
-        if ($cached !== false) {
+        if ($cached !== null) {
             return static::$urlPageName = array_get($cached, 'fileName');
         }
 

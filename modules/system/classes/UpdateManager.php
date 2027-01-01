@@ -784,8 +784,9 @@ class UpdateManager
 
         $cacheKey = 'system-updates-popular-' . $type;
 
-        if (Cache::has($cacheKey)) {
-            return @unserialize(@base64_decode(Cache::get($cacheKey))) ?: [];
+        $cached = CacheHelper::decodeArray(Cache::get($cacheKey));
+        if ($cached !== null) {
+            return $cached;
         }
 
         $data = $this->requestServerData($type . '/popular');
@@ -807,11 +808,7 @@ class UpdateManager
         $defaultCache = ['theme' => [], 'plugin' => []];
         $cacheKey = 'system-updates-product-details';
 
-        if (Cache::has($cacheKey)) {
-            $this->productCache = @unserialize(@base64_decode(Cache::get($cacheKey))) ?: $defaultCache;
-        } else {
-            $this->productCache = $defaultCache;
-        }
+        $this->productCache = (CacheHelper::decodeArray(Cache::get($cacheKey)) ?? []) + $defaultCache;
     }
 
     protected function saveProductDetailCache()

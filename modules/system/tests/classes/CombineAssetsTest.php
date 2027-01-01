@@ -3,7 +3,10 @@
 namespace System\Tests\Classes;
 
 use System\Tests\Bootstrap\TestCase;
+use Cache;
 use Cms\Classes\Theme;
+use stdClass;
+use Str;
 use System\Classes\CombineAssets;
 
 class CombineAssetsTest extends TestCase
@@ -74,6 +77,64 @@ class CombineAssetsTest extends TestCase
         $value = self::callProtectedMethod($combiner, 'putCache', [$sampleId, $sampleStore]);
 
         $this->assertTrue($value);
+    }
+
+    public function testCacheInfoIsReadBackFromTheCache()
+    {
+        $themeDir = base_path('modules/system/tests/fixtures/themes/test');
+        $url = CombineAssets::combine([Str::of('assets/css/style1.css'), 'assets/css/style2.css'], Str::of($themeDir . '/'));
+        [$cacheKey, $lastMod] = explode('-', basename($url));
+
+        $info = self::callProtectedMethod(CombineAssets::instance(), 'getCache', [$cacheKey]);
+
+        $this->assertSame([
+            'version' => $cacheKey . '-' . $lastMod,
+            'etag' => $cacheKey,
+            'lastMod' => (int) $lastMod,
+            'files' => ['assets/css/style1.css', 'assets/css/style2.css'],
+            'path' => $themeDir . '/',
+            'extension' => 'css',
+        ], $info);
+        $this->assertSame(200, CombineAssets::instance()->getContents($cacheKey)->getStatusCode());
+    }
+
+    public function testUnusableCacheInfoIsReplaced()
+    {
+        $combiner = CombineAssets::instance();
+
+        foreach ([base64_encode(serialize(['version' => new stdClass])), base64_encode(serialize('text')), 'garbage'] as $entry) {
+            Cache::forever('combiner.unusable', $entry);
+
+            $this->assertFalse(self::callProtectedMethod($combiner, 'getCache', ['unusable']));
+            $this->assertTrue(self::callProtectedMethod($combiner, 'putCache', ['unusable', ['version' => 1]]));
+            $this->assertSame(['version' => 1], self::callProtectedMethod($combiner, 'getCache', ['unusable']));
+            $this->assertFalse(self::callProtectedMethod($combiner, 'putCache', ['unusable', ['version' => 2]]));
+        }
+    }
+
+    public function testCacheIndexIsReadBackFromTheCache()
+    {
+        $combiner = CombineAssets::instance();
+        $index = fn () => unserialize(base64_decode(Cache::get('combiner.index')), ['allowed_classes' => false]);
+
+        self::callProtectedMethod($combiner, 'putCache', ['one', ['version' => 1]]);
+        self::callProtectedMethod($combiner, 'putCache', ['two', ['version' => 2]]);
+        $this->assertSame(['combiner.one', 'combiner.two'], $index());
+
+        CombineAssets::resetCache();
+        $this->assertFalse(Cache::has('combiner.one'));
+        $this->assertFalse(Cache::has('combiner.two'));
+        $this->assertFalse(Cache::has('combiner.index'));
+
+        foreach ([base64_encode(serialize([new stdClass])), 'garbage'] as $entry) {
+            Cache::forever('combiner.index', $entry);
+            self::callProtectedMethod($combiner, 'putCacheIndex', ['combiner.three']);
+            $this->assertSame(['combiner.three'], $index());
+
+            Cache::forever('combiner.index', $entry);
+            CombineAssets::resetCache();
+            $this->assertFalse(Cache::has('combiner.index'));
+        }
     }
 
     public function testGetTargetPath()

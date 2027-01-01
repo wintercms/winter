@@ -451,8 +451,9 @@ class CombineAssets
                 'version'   => $cacheKey.'-'.$lastMod,
                 'etag'      => $cacheKey,
                 'lastMod'   => $lastMod,
-                'files'     => $assets,
-                'path'      => $this->localPath,
+                // Paths may be given as Stringable objects, but only plain values can be read back from the cache
+                'files'     => array_map('strval', $assets),
+                'path'      => (string) $this->localPath,
                 'extension' => $extension
             ];
 
@@ -834,7 +835,7 @@ class CombineAssets
     {
         $cacheKey = 'combiner.'.$cacheKey;
 
-        if (Cache::has($cacheKey)) {
+        if (CacheHelper::decodeArray(Cache::get($cacheKey))) {
             return false;
         }
 
@@ -848,17 +849,11 @@ class CombineAssets
     /**
      * Look up information about a cache identifier.
      * @param string $cacheKey Cache identifier
-     * @return array Cache information
+     * @return array|false Cache information, or false if there is none.
      */
     protected function getCache($cacheKey)
     {
-        $cacheKey = 'combiner.'.$cacheKey;
-
-        if (!Cache::has($cacheKey)) {
-            return false;
-        }
-
-        return @unserialize(@base64_decode(Cache::get($cacheKey)));
+        return CacheHelper::decodeArray(Cache::get('combiner.'.$cacheKey)) ?? false;
     }
 
     /**
@@ -903,7 +898,7 @@ class CombineAssets
     public static function resetCache()
     {
         if (Cache::has('combiner.index')) {
-            $index = (array) @unserialize(@base64_decode(Cache::get('combiner.index'))) ?: [];
+            $index = CacheHelper::decodeArray(Cache::get('combiner.index')) ?? [];
 
             foreach ($index as $cacheKey) {
                 Cache::forget($cacheKey);
@@ -923,11 +918,7 @@ class CombineAssets
      */
     protected function putCacheIndex($cacheKey)
     {
-        $index = [];
-
-        if (Cache::has('combiner.index')) {
-            $index = (array) @unserialize(@base64_decode(Cache::get('combiner.index'))) ?: [];
-        }
+        $index = CacheHelper::decodeArray(Cache::get('combiner.index')) ?? [];
 
         if (in_array($cacheKey, $index)) {
             return false;

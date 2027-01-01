@@ -5,6 +5,7 @@ use Lang;
 use Cache;
 use Config;
 use SystemException;
+use System\Helpers\Cache as CacheHelper;
 use Winter\Storm\Support\Str;
 
 /**
@@ -262,16 +263,7 @@ class CodeParser
      */
     protected function getCachedInfo()
     {
-        $cached = Cache::get($this->dataCacheKey, false);
-
-        if (
-            $cached !== false &&
-            ($cached = @unserialize(@base64_decode($cached))) !== false
-        ) {
-            return $cached;
-        }
-
-        return null;
+        return CacheHelper::decodeArray(Cache::get($this->dataCacheKey));
     }
 
     /**
