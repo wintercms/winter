@@ -5,7 +5,11 @@ namespace Cms\Tests\Classes;
 use System\Tests\Bootstrap\TestCase;
 use Cms\Classes\CmsCompoundObject;
 use Cms\Classes\CmsObject;
+use Cms\Classes\ComponentBase;
+use Cms\Classes\ComponentManager;
 use Cms\Classes\Theme;
+use DateTimeImmutable;
+use ReflectionProperty;
 use Winter\Storm\Halcyon\Model;
 
 class TestCmsCompoundObject extends CmsCompoundObject
@@ -28,6 +32,21 @@ class TestTemporaryCmsCompoundObject extends CmsCompoundObject
 
     protected function parseSettings()
     {
+    }
+}
+
+class ObjectPropertyComponent extends ComponentBase
+{
+    public static $default;
+
+    public function componentDetails()
+    {
+        return ['name' => 'Object property', 'description' => 'Has a property with an object as its default value.'];
+    }
+
+    public function defineProperties()
+    {
+        return ['since' => ['title' => 'Since', 'default' => static::$default]];
     }
 }
 
@@ -118,6 +137,28 @@ class CmsCompoundObjectTest extends TestCase
         $this->assertCount(1, $properties);
         $this->assertCount(0, $emptyProperties);
         $this->assertCount(0, $notExistingProperties);
+    }
+
+    public function testObjectsInComponentPropertiesAreReadBackFromTheCache()
+    {
+        ComponentManager::instance()->registerComponent(ObjectPropertyComponent::class, 'objectProperty');
+        $requestCache = new ReflectionProperty(CmsCompoundObject::class, 'objectComponentPropertyMap');
+
+        $object = TestCmsCompoundObject::load(Theme::load('test'), 'components.htm');
+        $object->settings = ['components' => ['objectProperty' => []]];
+
+        ObjectPropertyComponent::$default = new DateTimeImmutable('2020-01-02');
+        $requestCache->setValue(null, null);
+        $object->getComponentProperties('objectProperty');
+
+        // With the default changed, the original value can only come from the cache
+        $requestCache->setValue(null, null);
+        ObjectPropertyComponent::$default = null;
+        $properties = $object->getComponentProperties('objectProperty');
+        $requestCache->setValue(null, null);
+
+        $this->assertInstanceOf(DateTimeImmutable::class, $properties['since']);
+        $this->assertSame('2020-01-02', $properties['since']->format('Y-m-d'));
     }
 
     public function testCache()

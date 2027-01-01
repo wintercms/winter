@@ -5,6 +5,7 @@ use File;
 use Cache;
 use Config;
 use Event;
+use System\Helpers\Cache as CacheHelper;
 use Winter\Storm\Router\Router as StormRouter;
 use Winter\Storm\Router\Helper as RouterHelper;
 
@@ -230,13 +231,13 @@ class Router
 
         $cacheable = Config::get('cms.enableRoutesCache');
         if ($cacheable) {
-            $cached = Cache::get($key, false);
+            $cached = CacheHelper::decodeArray(Cache::get($key));
         }
         else {
-            $cached = false;
+            $cached = null;
         }
 
-        if (!$cached || ($unserialized = @unserialize(@base64_decode($cached))) === false) {
+        if ($cached === null) {
             /*
              * The item doesn't exist in the cache, create the map
              */
@@ -259,7 +260,7 @@ class Router
             return false;
         }
 
-        $this->urlMap = $unserialized;
+        $this->urlMap = $cached;
         return true;
     }
 
@@ -343,16 +344,8 @@ class Router
     protected function getCachedUrlFileName($url, &$urlList)
     {
         $key = $this->getUrlListCacheKey();
-        $urlList = Cache::get($key, false);
+        $urlList = CacheHelper::decodeArray(Cache::get($key)) ?? [];
 
-        if ($urlList
-            && ($urlList = @unserialize(@base64_decode($urlList)))
-            && is_array($urlList)
-            && array_key_exists($url, $urlList)
-        ) {
-            return $urlList[$url];
-        }
-
-        return null;
+        return $urlList[$url] ?? null;
     }
 }

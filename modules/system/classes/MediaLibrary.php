@@ -8,6 +8,7 @@ use Config;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Lang;
 use Storage;
+use System\Helpers\Cache as CacheHelper;
 use SystemException;
 use Url;
 use Winter\Storm\Filesystem\Definitions as FileDefinitions;
@@ -123,12 +124,7 @@ class MediaLibrary
          * Try to load the contents from cache
          */
 
-        $cached = Cache::get($this->cacheKey, false);
-        $cached = $cached ? @unserialize(@base64_decode($cached)) : [];
-
-        if (!is_array($cached)) {
-            $cached = [];
-        }
+        $cached = CacheHelper::decodeArray(Cache::get($this->cacheKey), [MediaLibraryItem::class]) ?? [];
 
         if (array_key_exists($fullFolderPath, $cached)) {
             $folderContents = $cached[$fullFolderPath];

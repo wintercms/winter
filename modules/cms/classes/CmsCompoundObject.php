@@ -278,6 +278,7 @@ class CmsCompoundObject extends CmsObject
             $objectComponentMap = self::$objectComponentPropertyMap;
         }
         else {
+            // Property values come from plugins and can be objects, so the classes can't be restricted here
             $cached = Cache::get($key, false);
             $unserialized = $cached ? @unserialize(@base64_decode($cached)) : false;
             $objectComponentMap = $unserialized ?: [];

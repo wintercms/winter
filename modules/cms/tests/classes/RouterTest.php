@@ -2,6 +2,8 @@
 
 namespace Cms\Tests\Classes;
 
+use Cache;
+use stdClass;
 use System\Tests\Bootstrap\TestCase;
 use Cms\Classes\Router;
 use Cms\Classes\Theme;
@@ -89,6 +91,60 @@ class RouterTest extends TestCase
         $router->clearCache();
         $result = $method->invokeArgs($router, ['/', &$urlList]);
         $this->assertNull($result);
+    }
+
+    public function testRoutesAreReadBackFromTheCache()
+    {
+        $router = new Router(self::$theme);
+        $router->clearCache();
+        $router->findByUrl('blog/post/my-post-title');
+        $router->findByUrl('AuthOrs');
+        $map = self::getProperty('urlMap')->getValue($router);
+
+        $router = new Router(self::$theme);
+        $urlList = [];
+        $lookup = self::getMethod('getCachedUrlFileName');
+        $this->assertSame(
+            ['blog-post.htm', ['url_title' => 'my-post-title']],
+            $lookup->invokeArgs($router, ['/blog/post/my-post-title', &$urlList])
+        );
+        $this->assertSame(
+            ['authors.htm', ['author_id' => 'no-author']],
+            $lookup->invokeArgs($router, ['/AuthOrs', &$urlList])
+        );
+
+        $this->assertTrue(self::getMethod('loadUrlMap')->invoke($router));
+        $this->assertSame($map, self::getProperty('urlMap')->getValue($router));
+    }
+
+    public function testUnusableRouteCacheEntriesAreRebuilt()
+    {
+        $getCacheKey = self::getMethod('getCacheKey');
+        $router = new Router(self::$theme);
+        $mapKey = $getCacheKey->invoke($router, 'page-url-map');
+        $listKey = $getCacheKey->invoke($router, 'cms-url-list');
+
+        $entries = [
+            [[['file' => 'index.htm', 'pattern' => new stdClass]], ['/' => ['index.htm', [new stdClass]]]],
+            ['text', 'text'],
+        ];
+
+        foreach ($entries as [$map, $list]) {
+            Cache::put($mapKey, base64_encode(serialize($map)));
+            Cache::put($listKey, base64_encode(serialize($list)));
+
+            $router = new Router(self::$theme);
+            $this->assertSame('index.htm', $router->findByUrl('/')->getFileName());
+            $this->assertSame([], $router->getParameters());
+
+            // Both entries were replaced with usable ones
+            $router = new Router(self::$theme);
+            $urlList = [];
+            $this->assertTrue(self::getMethod('loadUrlMap')->invoke($router));
+            $this->assertSame('index.htm', self::getMethod('getCachedUrlFileName')->invokeArgs($router, ['/', &$urlList]));
+        }
+
+        $router->clearCache();
     }
 
     public function testFindPageByUrl()

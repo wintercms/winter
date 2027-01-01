@@ -2,6 +2,8 @@
 
 namespace Cms\Tests\Classes;
 
+use Cache;
+use stdClass;
 use System\Tests\Bootstrap\TestCase;
 use Cms\Classes\CodeParser;
 use Cms\Classes\Controller;
@@ -127,6 +129,39 @@ class CodeParserTest extends TestCase
         $this->assertIsArray($info);
         $this->assertEquals('parser', $info['source']);
         $this->assertFileExists($info['filePath']);
+    }
+
+    public function testUnusableCacheEntriesAreRebuilt()
+    {
+        $layout = Layout::load(Theme::load('test'), 'php-parser-test.htm');
+        $requestCache = $this->getProperty('cache');
+        $cacheKey = 'cms-php-file-data';
+
+        $requestCache->setValue(null, []);
+        $className = (new CodeParser($layout))->parse()['className'];
+        $entry = unserialize(base64_decode(Cache::get($cacheKey)), ['allowed_classes' => false]);
+        $this->assertSame(
+            ['filePath', 'className', 'source', 'offset', 'mtime'],
+            array_keys($entry[$layout->getFilePath()])
+        );
+
+        $withObject = $entry;
+        $withObject[$layout->getFilePath()]['offset'] = new stdClass;
+
+        foreach ([base64_encode(serialize($withObject)), base64_encode(serialize('text')), 'garbage'] as $unusable) {
+            Cache::put($cacheKey, $unusable);
+
+            // The generated file is still valid, so only the cache entry is rebuilt
+            $requestCache->setValue(null, []);
+            $info = (new CodeParser($layout))->parse();
+            $this->assertSame('file-cache', $info['source']);
+            $this->assertSame($className, $info['className']);
+
+            $requestCache->setValue(null, []);
+            $info = (new CodeParser($layout))->parse();
+            $this->assertSame('cache', $info['source']);
+            $this->assertSame($className, $info['className']);
+        }
     }
 
     public function testParseNoPhp()
