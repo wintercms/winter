@@ -208,6 +208,7 @@ return [
             'delete_confirm' => 'Delete this administrator role?',
             'return' => 'Return to role list',
             'users_count' => 'Users',
+            'authorization_denied' => 'Only superusers can create or change roles.',
         ],
         'preferences' => [
             'not_authenticated' => 'There is no an authenticated user to load or save preferences for.',

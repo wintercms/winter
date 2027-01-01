@@ -1,6 +1,9 @@
 <?php namespace Backend\Models;
 
 use Backend\Classes\AuthManager;
+use Backend\Facades\BackendAuth;
+use Illuminate\Support\Facades\Lang;
+use Winter\Storm\Auth\AuthorizationException;
 use Winter\Storm\Auth\Models\Role as RoleBase;
 
 /**
@@ -57,12 +60,49 @@ class UserRole extends RoleBase
     {
         // System roles cannot have their code or permissions changed
         if ($this->isSystemRole()) {
-            $this->is_system = true;
+            // Only set when it differs, so that an unchanged role stays clean
+            if (!$this->is_system) {
+                $this->is_system = true;
+            }
             $this->permissions = [];
             if ($this->exists) {
                 $this->code = $this->getOriginal('code');
             }
         }
+    }
+
+    /**
+     * Before create event — only superusers may create roles.
+     */
+    public function beforeCreate()
+    {
+        $this->authorizeChange();
+    }
+
+    /**
+     * Before update event — only superusers may change roles.
+     *
+     * Bound to update rather than save so that saving a role with nothing to write is still allowed.
+     */
+    public function beforeUpdate()
+    {
+        $this->authorizeChange();
+    }
+
+    /**
+     * Applies the rule that Backend\Controllers\UserRoles has for its own pages to the record itself, as other forms can also save a role.
+     *
+     * @throws AuthorizationException if the current user is not a superuser
+     */
+    protected function authorizeChange(): void
+    {
+        // Without an authenticated user (console, queue) there is nobody to check
+        $actor = BackendAuth::getUser();
+        if (!$actor || $actor->isSuperUser()) {
+            return;
+        }
+
+        throw new AuthorizationException(Lang::get('backend::lang.user.role.authorization_denied'));
     }
 
     public function isSystemRole()

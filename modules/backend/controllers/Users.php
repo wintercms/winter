@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Str;
 use System\Classes\SettingsManager;
+use Winter\Storm\Auth\AuthorizationException;
 use Winter\Storm\Support\Facades\Flash;
 use Winter\Storm\Support\Facades\Mail;
 
@@ -100,6 +101,16 @@ class Users extends Controller
 
         // Ensure soft-deleted records can still be managed
         $query->withTrashed();
+    }
+
+    /**
+     * The role field selects an existing role, so only superusers may submit role attributes through it
+     */
+    public function formBeforeSave($model)
+    {
+        if (!$this->user->isSuperUser() && is_array(post('User.role'))) {
+            throw new AuthorizationException(Lang::get('backend::lang.user.role.authorization_denied'));
+        }
     }
 
     /**

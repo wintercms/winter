@@ -451,7 +451,7 @@ return [
         'manage_mail_settings' => 'Manage mail settings',
         'manage_mail_settings_comment' => 'This permission allows the user to configure how the system sends mail, including the mail server and the program used to deliver mail in sendmail mode. This may be a security risk if given to an untrusted user.',
         'manage_other_administrators' => 'Manage other administrators',
-        'manage_other_administrators_comment' => 'Allows the user to create, update, and delete other administrator accounts. This permission should only be given to trusted users.',
+        'manage_other_administrators_comment' => 'Allows the user to create, update, and delete other administrator accounts that are not superusers, including assigning their role and managing their credentials. This permission should only be given to trusted users.',
         'impersonate_users' => 'Impersonate users',
         'impersonate_users_comment' => 'Allows the user to impersonate other users at their level of access. This permission should only be given to trusted users.',
         'manage_preferences' => 'Manage backend preferences',
