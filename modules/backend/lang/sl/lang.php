@@ -47,7 +47,7 @@ return [
         'impersonate_confirm'  => 'Ali ste prepričani, da želite impersonirati tega uporabnika? V prvotno stanje se lahko vrnete tako, da se odjavite.',
         'impersonate_success'  => 'Sedaj impersonirate tega uporabnika.',
         'impersonate_working'  => 'Impersoniram...',
-        'impersonating'        => 'Impersonacija uporabnika :full_name',
+        'impersonating'        => 'Impersonacija uporabnika :impersonatee',
         'stop_impersonating'   => 'Prekliči impersonacijo',
         'unsuspend'            => 'Odsuspendiraj',
         'unsuspend_confirm'    => 'Ali ste prepričani, da želite odsuspendirati tega uporabnika?',

@@ -391,7 +391,7 @@ return [
         'locale_comment' => 'Velg ønsket språk.'
     ],
     'access_log' => [
-        'hint' => 'Denne loggen viser en liste over vellykkede administratorinnlogginger. Innloggingene blir lagret i 60 dager.',
+        'hint' => 'Denne loggen viser en liste over vellykkede administratorinnlogginger. Innloggingene blir lagret i :days dager.',
         'menu_label' => 'Aksesslogg',
         'menu_description' => 'Se en liste over vellykkede innlogginger på backend.',
         'created_at' => 'Tid',

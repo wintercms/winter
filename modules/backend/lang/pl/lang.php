@@ -44,7 +44,7 @@
         'impersonate_confirm' => 'Czy na pewno chcesz wcielić się w tego użytkownika? Możesz wrócić do poprzedniego stanu przez wylogowanie się.',
         'impersonate_success' => 'Wcieliłeś się w użytkownika',
         'impersonate_working' => 'Wcielanie się',
-        'impersonating' => 'Wcielanie się w :full_name',
+        'impersonating' => 'Wcielanie się w :impersonatee',
         'stop_impersonating' => 'Zakończ wcielanie się w użytkownika',
         'signed_in_as' => 'Zalogowany jako :full_name',
         'sign_out' => 'Wyloguj',

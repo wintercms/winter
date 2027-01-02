@@ -316,7 +316,7 @@ return [
         'update_warnings_title'=> 'Обнаружены проблемы требующие вашего внимания',
         'update_warnings_plugin_missing' => 'Плагин :code ялвяется зависисмостью плагина :parent_code, но он не обнаружен в системе. Пожалуйста установите этот плагин.',
         'update_warnings_plugin_replace' => 'Плагин :plugin заменяет :alias, пожалуйста удалите :alias чтобы не было конфликтов',
-        'update_warnings_plugin_replace_cli' => 'Плагин :plugin заменяет :alias, пожалуйста удалите :alias чтобы не было конфликтов',
+        'update_warnings_plugin_replace_cli' => 'Этот плагин заменяет :alias, пожалуйста удалите :alias чтобы не было конфликтов',
         'changelog'=> 'Список изменений',
         'changelog_view_details' => 'Просмотр подробностей',
         'plugins'=> 'Плагины',
