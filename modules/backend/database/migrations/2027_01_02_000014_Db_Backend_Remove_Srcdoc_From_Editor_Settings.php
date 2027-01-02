@@ -6,7 +6,7 @@ use Winter\Storm\Database\Updates\Migration;
 /**
  * Saving the editor settings stores every field, so a site that never touched the allowed attributes still has the default list of the day on record. Moves those sites to the current default, which leaves out `srcdoc`. A customised list is left as it is.
  */
-class DbBackendRemoveSrcdocFromEditorSettings extends Migration
+return new class extends Migration
 {
     public const PREVIOUS_DEFAULT = 'accept, accept-charset, accesskey, action, align, allowfullscreen, allowtransparency, alt, aria-.*, async, autocomplete, autofocus, autoplay, autosave, background, bgcolor, border, charset, cellpadding, cellspacing, checked, cite, class, color, cols, colspan, content, contenteditable, contextmenu, controls, coords, data, data-.*, datetime, default, defer, dir, dirname, disabled, download, draggable, dropzone, enctype, for, form, formaction, frameborder, headers, height, hidden, high, href, hreflang, http-equiv, icon, id, ismap, itemprop, keytype, kind, label, lang, language, list, loop, low, max, maxlength, media, method, min, mozallowfullscreen, multiple, muted, name, novalidate, open, optimum, pattern, ping, placeholder, playsinline, poster, preload, pubdate, radiogroup, readonly, rel, required, reversed, rows, rowspan, sandbox, scope, scoped, scrolling, seamless, selected, shape, size, sizes, span, src, srcdoc, srclang, srcset, start, step, summary, spellcheck, style, tabindex, target, title, type, translate, usemap, value, valign, webkitallowfullscreen, width, wrap';
 
@@ -41,4 +41,4 @@ class DbBackendRemoveSrcdocFromEditorSettings extends Migration
     {
         return preg_split('/[\s,]+/', $attributes, -1, PREG_SPLIT_NO_EMPTY);
     }
-}
+};

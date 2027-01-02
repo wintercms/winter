@@ -544,8 +544,6 @@ class EditorSettingTest extends PluginTestCase
 
     protected function srcdocMigration()
     {
-        require_once base_path('modules/backend/database/migrations/2027_01_02_000014_Db_Backend_Remove_Srcdoc_From_Editor_Settings.php');
-
-        return new \DbBackendRemoveSrcdocFromEditorSettings;
+        return require base_path('modules/backend/database/migrations/2027_01_02_000014_Db_Backend_Remove_Srcdoc_From_Editor_Settings.php');
     }
 }
