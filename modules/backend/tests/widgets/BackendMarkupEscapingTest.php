@@ -100,8 +100,7 @@ class BackendMarkupEscapingTest extends PluginTestCase
     }
 
     /**
-     * The menu mode is validated on save, but a value stored before that, or written around the model, is still
-     * read back into the main menu of every backend page.
+     * The menu mode is not limited to the core options, since a backend skin can add its own, so it is escaped where the main menu prints it.
      */
     public function testMainMenuModeIsEscaped()
     {

@@ -138,27 +138,4 @@ class BrandSettingTest extends PluginTestCase
             @unlink($tmpSecret);
         }
     }
-
-    /**
-     * The menu mode is a four-option radio, and is written into the main menu of every backend page.
-     */
-    public function testMenuModeRejectsAValueOutsideItsOptions()
-    {
-        $this->expectException(\Winter\Storm\Exception\ValidationException::class);
-
-        BrandSetting::set('menu_mode', 'inline"><img src=x onerror="window.pwned=1');
-    }
-
-    /**
-     * Invalidation case: every option the form offers still saves.
-     */
-    public function testMenuModeAcceptsEachOfItsOptions()
-    {
-        foreach (['inline', 'inline_no_icons', 'tile', 'collapse'] as $mode) {
-            BrandSetting::set('menu_mode', $mode);
-            \System\Behaviors\SettingsModel::clearInternalCache();
-
-            $this->assertSame($mode, BrandSetting::get('menu_mode'));
-        }
-    }
 }
