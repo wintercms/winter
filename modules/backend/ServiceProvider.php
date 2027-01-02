@@ -114,6 +114,7 @@ class ServiceProvider extends ModuleServiceProvider
         });
 
         PackageManager::registerCallback(function ($mix) {
+            $mix->registerPackage('module-backend.assets', '~/modules/backend/assets/winter.mix.js');
             $mix->registerPackage('module-backend.formwidgets.codeeditor', '~/modules/backend/formwidgets/codeeditor/assets/winter.mix.js');
         });
     }

@@ -99,10 +99,17 @@
             this.$popupElement.find('[data-control="selection-mode"]').select2('destroy').remove()
             this.$popupElement.find('[data-control=toolbar]').toolbar('dispose').remove()
 
-            this.jCrop.destroy()
+            this.destroyCrop()
         }
 
         this.jCrop = null
+    }
+
+    MediaManagerImageCropPopup.prototype.destroyCrop = function() {
+        this.jCrop.destroy()
+
+        // Jcrop leaves this handler behind, which keeps the removed image in memory
+        $(document).off('touchstart.jcrop-ios')
     }
 
     MediaManagerImageCropPopup.prototype.hide = function() {
@@ -334,7 +341,7 @@
     }
 
     MediaManagerImageCropPopup.prototype.updateImage = function(url, width, hegiht) {
-        this.jCrop.destroy()
+        this.destroyCrop()
 
         this.$popupElement.find('span[data-label=width]').text(width)
         this.$popupElement.find('span[data-label=height]').text(hegiht)

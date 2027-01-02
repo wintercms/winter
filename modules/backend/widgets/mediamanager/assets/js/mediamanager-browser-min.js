@@ -420,7 +420,9 @@ this.imageArea.removeEventListener('scroll',this.proxy(this.onImageScroll))}this
 this.getHeightInput().off('change',this.proxy(this.onSizeInputChange))}
 MediaManagerImageCropPopup.prototype.removeAttachedControls=function(){if(this.$popupElement){this.$popupElement.find('[data-control="selection-mode"]').select2('destroy').remove()
 this.$popupElement.find('[data-control=toolbar]').toolbar('dispose').remove()
-this.jCrop.destroy()}this.jCrop=null}
+this.destroyCrop()}this.jCrop=null}
+MediaManagerImageCropPopup.prototype.destroyCrop=function(){this.jCrop.destroy()
+$(document).off('touchstart.jcrop-ios')}
 MediaManagerImageCropPopup.prototype.hide=function(){if(this.$popupElement)this.$popupElement.trigger('close.oc.popup')}
 MediaManagerImageCropPopup.prototype.getSelectionMode=function(){return this.$popupElement.find('[data-control="selection-mode"]').val()}
 MediaManagerImageCropPopup.prototype.initRulers=function(){if(!Modernizr.csstransforms)return
@@ -486,7 +488,7 @@ ev.preventDefault()
 return false}
 MediaManagerImageCropPopup.prototype.imageResized=function(response){this.$popupElement.find('button[data-command=resize]').popup('hide')
 this.updateImage(response.url,response.dimensions[0],response.dimensions[1])}
-MediaManagerImageCropPopup.prototype.updateImage=function(url,width,hegiht){this.jCrop.destroy()
+MediaManagerImageCropPopup.prototype.updateImage=function(url,width,hegiht){this.destroyCrop()
 this.$popupElement.find('span[data-label=width]').text(width)
 this.$popupElement.find('span[data-label=height]').text(hegiht)
 this.$popupElement.find('input[data-control=dimension-width]').val(width)

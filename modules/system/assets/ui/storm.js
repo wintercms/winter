@@ -15,7 +15,6 @@
 =require vendor/raphael/raphael.js
 =require vendor/flot/jquery.flot.js
 =require vendor/flot/jquery.flot.tooltip.js
-=require vendor/flot/jquery.flot.resize.js
 =require vendor/flot/jquery.flot.time.js
 =require vendor/select2/js/select2.full.js
 =require vendor/mousewheel/mousewheel.js
@@ -49,6 +48,7 @@
 =require js/popover.js
 =require js/popup.js
 =require js/chart.utils.js
+=require js/chart.resize.js
 =require js/chart.line.js
 =require js/chart.bar.js
 =require js/chart.pie.js

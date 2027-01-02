@@ -75,8 +75,8 @@ return [
             'filter_button_text' => 'Filtrēt',
             'reset_button_text' => 'Atiestatīt',
             'date_placeholder' => 'Datums',
-            'after_placeholder' => 'Pirms',
-            'before_placeholder' => 'Pēc',
+            'after_placeholder' => 'Pēc',
+            'before_placeholder' => 'Pirms',
         ],
         'numbers' => [
             'all' => 'visi',

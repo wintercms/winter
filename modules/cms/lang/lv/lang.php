@@ -171,7 +171,7 @@ return [
         'not_found' => "AJAX pieprasījumu apstrādātājs ':name' netika atrasts.",
     ],
     'cms' => [
-        'menu_label' => 'CMS',
+        'menu_label' => 'Tēmas redaktors',
     ],
     'sidebar' => [
         'add' => 'Pievienot',
@@ -271,15 +271,22 @@ return [
         'no_list_records' => 'Nav ierakstu',
         'delete_confirm' => 'Dzēst izvēlētās veidnes?',
         'order_by' => 'Kārtot pēc',
+        'type_not_permitted' => 'Lai pārvaldītu :type, nepieciešamas ":permission" tiesības',
     ],
     'permissions' => [
         'name' => 'CMS',
         'manage_content' => 'Pārvaldīt vietnes satura failus',
+        'manage_content_comment' => 'Šīs tiesības jāpiešķir tikai uzticamiem lietotājiem, jo tās sniedz tiešu piekļuvi tēmas satura failiem.',
         'manage_assets' => 'Pārvaldīt vietnes papildu failus - attēlus, JavaScript un CSS failus',
+        'manage_assets_comment' => 'Šīs tiesības jāpiešķir tikai uzticamiem lietotājiem, jo tās sniedz tiešu piekļuvi tēmas papildu failiem, kas tiek apvienoti un ir publiski pieejami.',
         'manage_pages' => 'Izveidot, modificēt un dzēst vietnes lapas',
+        'manage_pages_comment' => 'Šīs tiesības jāpiešķir tikai uzticamiem lietotājiem, jo tās sniedz tiešu piekļuvi tēmas lapu satura failiem, tai skaitā PHP kodam, ja tas ir ieslēgts.',
         'manage_layouts' => 'Izveidot, modificēt un dzēst CMS izkārtojumus',
+        'manage_layouts_comment' => 'Šīs tiesības jāpiešķir tikai uzticamiem lietotājiem, jo tās sniedz tiešu piekļuvi tēmas izkārtojumu failiem, tai skaitā PHP kodam, ja tas ir ieslēgts.',
         'manage_partials' => 'Izveidot, modificēt un dzēst CMS daļu elementus',
+        'manage_partials_comment' => 'Šīs tiesības jāpiešķir tikai uzticamiem lietotājiem, jo tās sniedz tiešu piekļuvi tēmas daļu failiem, tai skaitā PHP kodam, ja tas ir ieslēgts.',
         'manage_themes' => 'Aktivizēt, deaktivizēt un konfigurēt CMS tēmas',
+        'manage_themes_comment' => 'Šīs tiesības jāpiešķir tikai uzticamiem lietotājiem, jo tās ļauj lietotājam pievienot jaunas tēmas, mainīt esošo tēmu vai pilnībā dzēst tēmas.',
         'manage_theme_options' => 'Konfigurēt pielāgošanas iespējas aktīvajai tēmai',
     ],
     'theme_log' => [

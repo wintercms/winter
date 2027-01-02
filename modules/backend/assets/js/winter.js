@@ -7,7 +7,6 @@
  *
 
 =require vendor/jquery.touchwipe.js
-=require vendor/jquery.autoellipsis.js
 =require vendor/jquery.waterfall.js
 =require vendor/jquery.cookie.js
 =require ../vendor/dropzone/dropzone.js
