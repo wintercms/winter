@@ -20,6 +20,7 @@
         frame.addEventListener('load', function() {
             self.syncTheme()
             self.fit()
+            self.observeContent()
         })
 
         // Covers a resized window or panel, and a frame that gains its size when its tab or section is revealed
@@ -29,6 +30,10 @@
                     self.fit()
                 }
             }).observe(frame)
+
+            this.contentObserver = new ResizeObserver(function() {
+                self.fit()
+            })
         }
 
         if (this.isStyled) {
@@ -66,6 +71,18 @@
 
         if (this.isStyled && doc && doc.documentElement) {
             doc.documentElement.className = document.documentElement.className
+        }
+    }
+
+    /*
+     * Content can change height by itself, such as a `details` element being opened. Each load brings a new document.
+     */
+    RichEditorPreview.prototype.observeContent = function() {
+        var doc = this.frame.contentDocument
+
+        if (this.contentObserver && doc && doc.body) {
+            this.contentObserver.disconnect()
+            this.contentObserver.observe(doc.body)
         }
     }
 

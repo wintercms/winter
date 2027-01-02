@@ -219,8 +219,10 @@ this.frame=frame
 this.width=0
 this.isStyled=frame.hasAttribute('data-page-styles')
 frame.addEventListener('load',function(){self.syncTheme()
-self.fit()})
-if(window.ResizeObserver){new ResizeObserver(function(){if(frame.offsetWidth!==self.width){self.fit()}}).observe(frame)}if(this.isStyled){this.applyPageStyles()}this.fit()}
+self.fit()
+self.observeContent()})
+if(window.ResizeObserver){new ResizeObserver(function(){if(frame.offsetWidth!==self.width){self.fit()}}).observe(frame)
+this.contentObserver=new ResizeObserver(function(){self.fit()})}if(this.isStyled){this.applyPageStyles()}this.fit()}
 RichEditorPreview.prototype.applyPageStyles=function(){var doc=new DOMParser().parseFromString(this.frame.srcdoc,'text/html'),reset=doc.querySelector('style[data-preview-reset]')
 doc.head.querySelectorAll('[data-preview-fallback]').forEach(function(element){element.parentNode.removeChild(element)})
 document.querySelectorAll('link[rel~="stylesheet"], style').forEach(function(element){doc.head.insertBefore(doc.importNode(element,true),reset)})
@@ -228,6 +230,9 @@ doc.documentElement.className=document.documentElement.className
 this.frame.srcdoc='<!DOCTYPE html>'+doc.documentElement.outerHTML}
 RichEditorPreview.prototype.syncTheme=function(){var doc=this.frame.contentDocument
 if(this.isStyled&&doc&&doc.documentElement){doc.documentElement.className=document.documentElement.className}}
+RichEditorPreview.prototype.observeContent=function(){var doc=this.frame.contentDocument
+if(this.contentObserver&&doc&&doc.body){this.contentObserver.disconnect()
+this.contentObserver.observe(doc.body)}}
 RichEditorPreview.prototype.fit=function(){var frame=this.frame,doc=frame.contentDocument
 this.width=frame.offsetWidth
 if(!this.width||!doc||!doc.body){return}var style=window.getComputedStyle(frame),chrome=frame.offsetHeight-frame.clientHeight+parseFloat(style.paddingTop)+parseFloat(style.paddingBottom),content
