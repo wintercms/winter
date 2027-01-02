@@ -121,7 +121,7 @@ froalaOptions.toolbarButtonsSM=froalaOptions.toolbarButtons
 froalaOptions.toolbarButtonsXS=froalaOptions.toolbarButtons
 if(this.options.allowEmptyTags){froalaOptions.htmlAllowedEmptyTags=[];this.options.allowEmptyTags.split(/[\s,]+/).forEach(function(selector){var tag=selector.split('.',2)
 if(froalaOptions.htmlAllowedEmptyTags.indexOf(tag[0])===-1){froalaOptions.htmlAllowedEmptyTags.push(selector)}})}else{froalaOptions.htmlAllowedEmptyTags=['textarea','a','iframe','object','video','style','script','.fa','.fr-emoticon','.fr-inner','path','line','hr','i']}froalaOptions.htmlAllowedTags=this.options.allowTags?this.options.allowTags.split(/[\s,]+/):['a','abbr','address','area','article','aside','audio','b','bdi','bdo','blockquote','br','button','canvas','caption','cite','code','col','colgroup','datalist','dd','del','details','dfn','dialog','div','dl','dt','em','embed','fieldset','figcaption','figure','footer','form','h1','h2','h3','h4','h5','h6','header','hgroup','hr','i','iframe','img','input','ins','kbd','keygen','label','legend','li','link','main','map','mark','menu','menuitem','meter','nav','noscript','object','ol','optgroup','option','output','p','param','pre','progress','queue','rp','rt','ruby','s','samp','script','style','section','select','small','source','span','strike','strong','sub','summary','sup','table','tbody','td','textarea','tfoot','th','thead','time','title','tr','track','u','ul','var','video','wbr']
-froalaOptions.htmlAllowedAttrs=this.options.allowAttributes?this.options.allowAttributes.split(/[\s,]+/):['accept','accept-charset','accesskey','action','align','allowfullscreen','allowtransparency','alt','aria-.*','async','autocomplete','autofocus','autoplay','autosave','background','bgcolor','border','charset','cellpadding','cellspacing','checked','cite','class','color','cols','colspan','content','contenteditable','contextmenu','controls','coords','data','data-.*','datetime','default','defer','dir','dirname','disabled','download','draggable','dropzone','enctype','for','form','formaction','frameborder','headers','height','hidden','high','href','hreflang','http-equiv','icon','id','ismap','itemprop','keytype','kind','label','lang','language','list','loop','low','max','maxlength','media','method','min','mozallowfullscreen','multiple','muted','name','novalidate','open','optimum','pattern','ping','placeholder','playsinline','poster','preload','pubdate','radiogroup','readonly','rel','required','reversed','rows','rowspan','sandbox','scope','scoped','scrolling','seamless','selected','shape','size','sizes','span','src','srcdoc','srclang','srcset','start','step','summary','spellcheck','style','tabindex','target','title','type','translate','usemap','value','valign','webkitallowfullscreen','width','wrap']
+froalaOptions.htmlAllowedAttrs=this.options.allowAttributes?this.options.allowAttributes.split(/[\s,]+/):['accept','accept-charset','accesskey','action','align','allowfullscreen','allowtransparency','alt','aria-.*','async','autocomplete','autofocus','autoplay','autosave','background','bgcolor','border','charset','cellpadding','cellspacing','checked','cite','class','color','cols','colspan','content','contenteditable','contextmenu','controls','coords','data','data-.*','datetime','default','defer','dir','dirname','disabled','download','draggable','dropzone','enctype','for','form','formaction','frameborder','headers','height','hidden','high','href','hreflang','http-equiv','icon','id','ismap','itemprop','keytype','kind','label','lang','language','list','loop','low','max','maxlength','media','method','min','mozallowfullscreen','multiple','muted','name','novalidate','open','optimum','pattern','ping','placeholder','playsinline','poster','preload','pubdate','radiogroup','readonly','rel','required','reversed','rows','rowspan','sandbox','scope','scoped','scrolling','seamless','selected','shape','size','sizes','span','src','srclang','srcset','start','step','summary','spellcheck','style','tabindex','target','title','type','translate','usemap','value','valign','webkitallowfullscreen','width','wrap']
 froalaOptions.htmlDoNotWrapTags=this.options.noWrapTags?this.options.noWrapTags.split(/[\s,]+/):['figure','script','style']
 froalaOptions.htmlRemoveTags=this.options.removeTags?this.options.removeTags.split(/[\s,]+/):['script','style','base']
 froalaOptions.lineBreakerTags=this.options.lineBreakerTags?this.options.lineBreakerTags.split(/[\s,]+/):['figure, table, hr, iframe, form, dl']
@@ -214,4 +214,30 @@ return this}
 $(document).render(function(){$('[data-control="richeditor"]').richEditor()})
 if($.wn===undefined)$.wn={}
 if($.oc===undefined)$.oc=$.wn
-$.wn.richEditorButtons=['paragraphFormat','paragraphStyle','quote','bold','italic','align','formatOL','formatUL','insertTable','insertLink','insertImage','insertVideo','insertAudio','insertFile','insertHR','fullscreen','html']}(window.jQuery);
+$.wn.richEditorButtons=['paragraphFormat','paragraphStyle','quote','bold','italic','align','formatOL','formatUL','insertTable','insertLink','insertImage','insertVideo','insertAudio','insertFile','insertHR','fullscreen','html']}(window.jQuery);+function($){"use strict";var RichEditorPreview=function(frame){var self=this
+this.frame=frame
+this.width=0
+this.isStyled=frame.hasAttribute('data-page-styles')
+frame.addEventListener('load',function(){self.syncTheme()
+self.fit()
+self.observeContent()})
+if(window.ResizeObserver){new ResizeObserver(function(){if(frame.offsetWidth!==self.width){self.fit()}}).observe(frame)
+this.contentObserver=new ResizeObserver(function(){self.fit()})}if(this.isStyled){this.applyPageStyles()}this.fit()}
+RichEditorPreview.prototype.applyPageStyles=function(){var doc=new DOMParser().parseFromString(this.frame.srcdoc,'text/html'),reset=doc.querySelector('style[data-preview-reset]')
+doc.head.querySelectorAll('[data-preview-fallback]').forEach(function(element){element.parentNode.removeChild(element)})
+document.querySelectorAll('link[rel~="stylesheet"], style').forEach(function(element){doc.head.insertBefore(doc.importNode(element,true),reset)})
+doc.documentElement.className=document.documentElement.className
+this.frame.srcdoc='<!DOCTYPE html>'+doc.documentElement.outerHTML}
+RichEditorPreview.prototype.syncTheme=function(){var doc=this.frame.contentDocument
+if(this.isStyled&&doc&&doc.documentElement){doc.documentElement.className=document.documentElement.className}}
+RichEditorPreview.prototype.observeContent=function(){var doc=this.frame.contentDocument
+if(this.contentObserver&&doc&&doc.body){this.contentObserver.disconnect()
+this.contentObserver.observe(doc.body)}}
+RichEditorPreview.prototype.fit=function(){var frame=this.frame,doc=frame.contentDocument
+this.width=frame.offsetWidth
+if(!this.width||!doc||!doc.body){return}var style=window.getComputedStyle(frame),chrome=frame.offsetHeight-frame.clientHeight+parseFloat(style.paddingTop)+parseFloat(style.paddingBottom),content
+if(this.isStyled){content=doc.body.offsetHeight}else{frame.style.height=0
+content=doc.documentElement.scrollHeight}frame.style.height=Math.ceil(content+chrome)+'px'}
+$(document).render(function(){$('iframe[data-control="richeditor-preview"]').each(function(){if(!$.data(this,'oc.richEditorPreview')){$.data(this,'oc.richEditorPreview',new RichEditorPreview(this))}})})
+new MutationObserver(function(){$('iframe[data-control="richeditor-preview"]').each(function(){var preview=$.data(this,'oc.richEditorPreview')
+if(preview){preview.syncTheme()}})}).observe(document.documentElement,{attributes:true,attributeFilter:['class']})}(window.jQuery);

@@ -41,6 +41,11 @@ class BackendMarkupEscapingTest extends PluginTestCase
 
     protected const PAYLOAD = '"><img src=x onerror="window.pwned=1';
 
+    /**
+     * Links may open a tab, and that tab is an ordinary one. Scripts stay off in the frame itself.
+     */
+    protected const PREVIEW_SANDBOX = 'allow-same-origin allow-popups allow-popups-to-escape-sandbox';
+
     public function tearDown(): void
     {
         SettingsModel::clearInternalCache();
@@ -373,6 +378,148 @@ class BackendMarkupEscapingTest extends PluginTestCase
         $this->assertSame(1, $attributes->length);
 
         return json_decode($attributes->item(0)->value, true, 512, JSON_THROW_ON_ERROR);
+    }
+
+    /**
+     * The global toolbar is a free-text Editor Setting, written into an attribute on every rich editor.
+     */
+    public function testRichEditorGlobalToolbarButtonsAreEscaped()
+    {
+        EditorSetting::set('html_toolbar_buttons', static::PAYLOAD);
+        SettingsModel::clearInternalCache();
+
+        $html = $this->renderRichEditor();
+
+        $this->assertStringNotContainsString('<img', $html);
+        $this->assertSame([str_replace(' ', '', static::PAYLOAD)], $this->attributeValues($html, 'data-toolbar-buttons'));
+    }
+
+    public function testRichEditorFieldToolbarButtonsAreEscaped()
+    {
+        $html = $this->renderRichEditor(['toolbarButtons' => static::PAYLOAD]);
+
+        $this->assertStringNotContainsString('<img', $html);
+        $this->assertSame([static::PAYLOAD], $this->attributeValues($html, 'data-toolbar-buttons'));
+    }
+
+    /**
+     * Invalidation case: button names, commas and the `|` separator are what a toolbar is made of, and pass unchanged.
+     */
+    public function testRichEditorToolbarButtonsPreserveOrdinaryValues()
+    {
+        EditorSetting::set('html_toolbar_buttons', 'bold, italic, |, insertLink');
+        SettingsModel::clearInternalCache();
+
+        $this->assertSame(['bold,italic,|,insertLink'], $this->attributeValues($this->renderRichEditor(), 'data-toolbar-buttons'));
+        $this->assertSame(
+            ['bold,italic,|,insertLink'],
+            $this->attributeValues($this->renderRichEditor(['toolbarButtons' => 'bold|italic||insertLink']), 'data-toolbar-buttons')
+        );
+    }
+
+    /**
+     * The stored value is HTML that nothing sanitises. Preview mode renders it as markup, so it renders it only inside a
+     * frame whose sandbox withholds `allow-scripts`, never in the backend page.
+     */
+    public function testRichEditorPreviewRendersTheValueOnlyInsideASandboxedFrame()
+    {
+        $value = '<p>Hello <strong>world</strong></p><img src=x onerror="window.pwned=1"><script>window.pwned=2</script>';
+
+        $html = $this->renderRichEditor(['previewMode' => true], $value);
+
+        $this->assertStringNotContainsString('<img', $html);
+        $this->assertStringNotContainsString('<script', $html);
+        $this->assertStringNotContainsString('<strong', $html);
+
+        $this->assertSame([static::PREVIEW_SANDBOX], $this->attributeValues($html, 'sandbox'));
+
+        $documents = $this->attributeValues($html, 'srcdoc');
+        $this->assertCount(1, $documents);
+        $this->assertStringContainsString('<div class="fr-element fr-view">' . $value . '</div>', $documents[0]);
+    }
+
+    /**
+     * Skins style the editor through `.field-richeditor .fr-view`, so the preview has the same elements, and asks for the
+     * page's stylesheets.
+     */
+    public function testRichEditorPreviewIsStyledLikeTheEditor()
+    {
+        $html = $this->renderRichEditor(['previewMode' => true], '<h1>Hello</h1>');
+
+        $this->assertSame(['richeditor-preview'], $this->attributeValues($html, 'data-control'));
+        $this->assertCount(1, $this->attributeValues($html, 'data-page-styles'));
+
+        $document = new DOMDocument;
+        $document->loadHTML($this->attributeValues($html, 'srcdoc')[0]);
+        $xpath = new DOMXPath($document);
+
+        $this->assertSame(1, $xpath->query('//div[@class="field-richeditor"]//div[contains(@class, "fr-view")]/h1')->length);
+        $this->assertSame(1, $xpath->query('//head/link[@data-preview-fallback]')->length);
+        $this->assertSame(1, $xpath->query('//head/style[@data-preview-reset]')->length);
+        $this->assertSame('_blank', $xpath->query('//head/base')->item(0)->getAttribute('target'));
+    }
+
+    /**
+     * Invalidation case: text that is itself an entity is shown as written, so the attribute is double encoded.
+     */
+    public function testRichEditorPreviewKeepsEncodedTextAsText()
+    {
+        $html = $this->renderRichEditor(['previewMode' => true], '<p>Use &lt;b&gt; for bold</p>');
+
+        $this->assertStringContainsString('<p>Use &lt;b&gt; for bold</p>', $this->attributeValues($html, 'srcdoc')[0]);
+    }
+
+    public function testRichEditorPreviewOfAFullPageIsTheDocumentAsStored()
+    {
+        $value = '<!DOCTYPE html><html><head><title>Page</title></head><body><p>Hi</p></body></html>';
+
+        $html = $this->renderRichEditor(['previewMode' => true, 'fullPage' => true], $value);
+
+        $this->assertSame([$value], $this->attributeValues($html, 'srcdoc'));
+        $this->assertSame([], $this->attributeValues($html, 'data-page-styles'));
+        $this->assertSame([static::PREVIEW_SANDBOX], $this->attributeValues($html, 'sandbox'));
+    }
+
+    /**
+     * Invalidation case: the editor itself is unchanged, and still gets the value escaped in its textarea.
+     */
+    public function testRichEditorEditModeIsNotFramed()
+    {
+        $html = $this->renderRichEditor([], '<p>Hello</p>');
+
+        $this->assertStringNotContainsString('<iframe', $html);
+        $this->assertStringContainsString('data-control="richeditor"', $html);
+        $this->assertStringContainsString('&lt;p&gt;Hello&lt;/p&gt;</textarea>', $html);
+    }
+
+    protected function renderRichEditor(array $config = [], ?string $value = null): string
+    {
+        $user = new User;
+        $user->is_superuser = true;
+        $this->actingAs($user);
+
+        $field = new FormField('test', 'Test');
+        $field->value = $value;
+
+        return (string) (new RichEditor(new Controller, $field, ['model' => $user] + $config))->render();
+    }
+
+    /**
+     * Every value of $attribute in $html, entity decoded by the parser exactly as a browser would.
+     */
+    protected function attributeValues(string $html, string $attribute): array
+    {
+        $document = new DOMDocument;
+        libxml_use_internal_errors(true);
+        $document->loadHTML('<html><body>' . $html . '</body></html>');
+        libxml_clear_errors();
+
+        $values = [];
+        foreach ((new DOMXPath($document))->query('//@' . $attribute) as $node) {
+            $values[] = $node->value;
+        }
+
+        return $values;
     }
 
     protected function listenForPageLinks(array $links): void

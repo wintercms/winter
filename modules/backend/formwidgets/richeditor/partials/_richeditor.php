@@ -1,6 +1,13 @@
 <!-- Rich Editor -->
 <?php if ($this->previewMode): ?>
-    <div class="form-control"><?= $value ?></div>
+    <iframe
+        class="form-control field-richeditor-preview"
+        data-control="richeditor-preview"
+        <?= $fullPage ? '' : 'data-page-styles' ?>
+
+        sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+        srcdoc="<?= e($previewDocument) ?>"
+    ></iframe>
 <?php else: ?>
     <div
         id="<?= $this->getId() ?>"
@@ -18,9 +25,9 @@
             data-editor-lang="<?= $editorLang ?>"
         <?php endif ?>
         <?php if ($toolbarButtons): ?>
-            data-toolbar-buttons="<?= implode(',', $toolbarButtons) ?>"
+            data-toolbar-buttons="<?= e(implode(',', $toolbarButtons)) ?>"
         <?php elseif ($globalToolbarButtons): ?>
-            data-toolbar-buttons="<?= str_replace(" ", "", $globalToolbarButtons) ?>"
+            data-toolbar-buttons="<?= e(str_replace(" ", "", $globalToolbarButtons)) ?>"
         <?php endif ?>
         <?php if ($allowEmptyTags): ?>
             data-allow-empty-tags="<?= e($allowEmptyTags) ?>"

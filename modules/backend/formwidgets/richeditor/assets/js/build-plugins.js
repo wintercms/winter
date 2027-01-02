@@ -10,5 +10,6 @@
 =require plugins/pagelinks.js
 =require plugins/figures.js
 =require richeditor.js
+=require richeditor.preview.js
 
 */
