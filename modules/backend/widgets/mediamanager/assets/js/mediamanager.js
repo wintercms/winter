@@ -32,6 +32,7 @@
         this.sidebarThumbnailAjax = null
         this.selectionMarker = null
         this.dropzone = null
+        this.pendingUploads = []
         this.searchTrackInputTimer = null
         this.navigationAjax = null
         this.dblTouchTimer = null
@@ -732,7 +733,9 @@
             paramName: 'file_data',
             timeout: 0,
             headers: {},
-            createImageThumbnails: false
+            createImageThumbnails: false,
+            parallelUploads: 1, // Files in a batch can end up with the same name, so each must see the previous one
+            accept: this.proxy(this.uploadAccept)
             // fallback: implement method that would set a flag that the uploader is not supported by the browser
         }
 
@@ -811,8 +814,132 @@
         this.refresh()
     }
 
+    /*
+     * Holds files back until the server has reported which names are taken. Files added
+     * together are checked in a single request, so the user is only asked once.
+     */
+    MediaManager.prototype.uploadAccept = function(file, done) {
+        // The user can open another folder before the file is sent
+        file.uploadPath = this.$el.find('[data-type="current-folder"]').val()
+
+        // A request checks a single folder
+        if (this.pendingUploads.length && this.pendingUploads[0].file.uploadPath !== file.uploadPath) {
+            this.checkUploadConflicts()
+        }
+
+        this.pendingUploads.push({ file: file, done: done })
+
+        if (this.pendingUploads.length === 1) {
+            window.setTimeout(this.proxy(this.checkUploadConflicts), 50)
+        }
+    }
+
+    MediaManager.prototype.checkUploadConflicts = function() {
+        var self = this,
+            uploads = this.pendingUploads
+
+        this.pendingUploads = []
+
+        if (!this.dropzone || !uploads.length)
+            return
+
+        this.$form.request(this.options.alias+'::onCheckUploadConflicts', {
+            data: {
+                path: uploads[0].file.uploadPath,
+                names: uploads.map(function(upload) { return upload.file.name })
+            }
+        }).done(function(response) {
+            var conflicting = []
+
+            uploads.forEach(function(upload, index) {
+                if (!self.isUploadPending(upload))
+                    return
+
+                if (response.conflicts[index] === undefined) {
+                    upload.done()
+                    return
+                }
+
+                upload.existingName = response.conflicts[index]
+                conflicting.push(upload)
+            })
+
+            if (conflicting.length) {
+                self.showUploadConflicts(conflicting)
+            }
+        }).fail(function() {
+            self.discardUploads(uploads)
+        })
+    }
+
+    MediaManager.prototype.showUploadConflicts = function(uploads) {
+        var self = this,
+            resolution = null,
+            $trigger = $('<a />')
+
+        $trigger.on('shown.oc.popup', function(ev, button, popup) {
+            var $list = $(popup).find('[data-control="conflict-list"]')
+
+            uploads.forEach(function(upload) {
+                $('<li />').text(upload.existingName).appendTo($list)
+            })
+
+            $(popup).on('click', '[data-resolution]', function() {
+                resolution = $(this).data('resolution')
+                $trigger.popup('hide')
+            })
+            $(popup).find('[data-resolution="keep"]').focus()
+        }).on('hidden.oc.popup', function() {
+            if (!resolution) {
+                self.discardUploads(uploads)
+                return
+            }
+
+            var replaced = []
+
+            uploads.filter(self.isUploadPending, self).forEach(function(upload) {
+                // When several files take the same name only the first replaces the existing file,
+                // otherwise they would replace each other
+                if (resolution === 'replace' && replaced.indexOf(upload.existingName) === -1) {
+                    upload.file.replaceExisting = true
+                    replaced.push(upload.existingName)
+                }
+
+                upload.done()
+            })
+        })
+
+        $trigger.popup({
+            content: this.$el.find('[data-control="upload-conflict-template"]').html(),
+            zIndex: 1200 // Media Manager can be opened in a popup, so this new popup should have a higher z-index
+        })
+    }
+
+    MediaManager.prototype.isUploadPending = function(upload) {
+        // The upload may have been cancelled while waiting for an answer
+        return this.dropzone && this.dropzone.files.indexOf(upload.file) !== -1
+    }
+
+    MediaManager.prototype.discardUploads = function(uploads) {
+        if (!this.dropzone)
+            return
+
+        uploads.forEach(function(upload) {
+            this.dropzone.removeFile(upload.file)
+        }, this)
+
+        // Dropzone does not report the queue as complete when the last waiting file is removed
+        if (!this.dropzone.getActiveFiles().length && !this.dropzone.getAddedFiles().length) {
+            this.hideUploadUi()
+            this.refresh()
+        }
+    }
+
     MediaManager.prototype.uploadSending = function(file, xhr, formData) {
-        formData.append('path', this.$el.find('[data-type="current-folder"]').val())
+        formData.append('path', file.uploadPath)
+        if (file.replaceExisting) {
+            formData.append('replace_existing', 1)
+        }
         xhr.setRequestHeader('X-WINTER-REQUEST-HANDLER', this.options.uploadHandler)
     }
 

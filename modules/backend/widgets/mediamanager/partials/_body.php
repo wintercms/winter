@@ -67,4 +67,5 @@
     </div>
 
     <?= $this->makePartial('new-folder-form') ?>
+    <?= $this->makePartial('upload-conflict') ?>
 </div>

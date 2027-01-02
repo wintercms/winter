@@ -1,5 +1,6 @@
 <?php namespace Backend\Widgets;
 
+use Arr;
 use Str;
 use Lang;
 use Input;
@@ -8,6 +9,7 @@ use Config;
 use Backend;
 use ApplicationException;
 use Backend\Classes\WidgetBase;
+use Illuminate\Filesystem\FilesystemAdapter;
 use System\Classes\ImageResizer;
 use System\Classes\MediaLibrary;
 use System\Classes\MediaLibraryItem;
@@ -375,7 +377,7 @@ class MediaManager extends WidgetBase
     /**
      * Rename the provided path from the request ("originalPath") to the new name ("name")
      *
-     * @throws ApplicationException if the new name is invalid
+     * @throws ApplicationException if the new name is invalid or already taken
      * @todo Move media events to the MediaLibary class instead.
      */
     public function onApplyName(): void
@@ -404,6 +406,8 @@ class MediaManager extends WidgetBase
                 throw new ApplicationException(Lang::get('backend::lang.media.type_blocked'));
             }
 
+            $this->ensurePathsAreFree([[$originalPath, $newPath]]);
+
             /*
              * Move single file
              */
@@ -428,6 +432,8 @@ class MediaManager extends WidgetBase
              */
             $this->fireSystemEvent('media.file.rename', [$originalPath, $newPath]);
         } else {
+            $this->ensurePathsAreFree([[$originalPath, $newPath]]);
+
             /*
              * Move single folder
              */
@@ -454,6 +460,36 @@ class MediaManager extends WidgetBase
         }
 
         MediaLibrary::instance()->resetCache();
+    }
+
+    /**
+     * Find which of the files about to be uploaded ("names") already exist in the current folder ("path")
+     */
+    public function onCheckUploadConflicts(): array
+    {
+        $this->abortIfReadOnly();
+
+        $conflicts = $listings = [];
+
+        foreach (array_filter((array) Input::get('names'), 'is_string') as $index => $name) {
+            try {
+                $fileName = $this->validateMediaFileName($name, pathinfo($name, PATHINFO_EXTENSION));
+            } catch (ApplicationException $ex) {
+                // The upload itself reports why the name is rejected
+                continue;
+            }
+
+            $storedName = $this->getStoredName(
+                $this->uploadableGetDisk(),
+                $this->uploadableGetRequestedPath($fileName),
+                $listings
+            );
+            if ($storedName !== null) {
+                $conflicts[$index] = $storedName;
+            }
+        }
+
+        return ['conflicts' => (object) $conflicts];
     }
 
     /**
@@ -559,7 +595,7 @@ class MediaManager extends WidgetBase
     /**
      * Move the selected items ("files", "folders") to the provided destination path from the request ("dest")
      *
-     * @throws ApplicationException if the input data is invalid
+     * @throws ApplicationException if the input data is invalid or the destination already has an item with the same name
      */
     public function onMoveItems(): array
     {
@@ -586,6 +622,12 @@ class MediaManager extends WidgetBase
         }
 
         $library = MediaLibrary::instance();
+
+        // Check every item first so that a conflict does not leave the selection partially moved
+        $this->ensurePathsAreFree(array_map(
+            fn ($path) => [$path, $dest . '/' . basename($path)],
+            array_merge(array_values($files), array_values($folders))
+        ));
 
         foreach ($files as $path) {
             /*
@@ -1337,58 +1379,78 @@ class MediaManager extends WidgetBase
     }
 
     /**
-     * Process the provided path and add a suffix of _$int to prevent conflicts
-     * with existing paths, optionally storing it under a different extension
+     * Ensure that moving items would not overwrite an existing item, or each other
      *
-     * @todo Consider moving this into the File helper and accepting a $disk instance
+     * @param array $moves List of [current path, new path] pairs
+     * @throws ApplicationException if any of the new paths is taken
      */
-    protected function deduplicatePath(string $path, ?string $suffix = null, ?string $extension = null): string
+    protected function ensurePathsAreFree(array $moves): void
     {
-        $parts = pathinfo($path);
-        $i = 1;
+        $library = MediaLibrary::instance();
+        $claimed = $conflicts = $listings = [];
+        $getStoredName = function ($path) use ($library, &$listings) {
+            return $this->getStoredName($library->getStorageDisk(), $library->getMediaPath($path), $listings);
+        };
 
-        // Path generation adds a DIRECTORY_SEPARATOR between the dirname and
-        // the filename so ensure that the dirname doesn't already end with one
-        $parts['dirname'] = rtrim($parts['dirname'], DIRECTORY_SEPARATOR);
+        foreach ($moves as [$path, $newPath]) {
+            $path = MediaLibrary::validatePath($path);
+            $newPath = MediaLibrary::validatePath($newPath);
+            $key = Str::lower($newPath);
+            $storedName = $getStoredName($newPath);
 
-        // The file may be stored under a different extension than it was named with
-        if ($extension !== null) {
-            $parts['extension'] = $extension;
+            // On a case-insensitive disk an item that is only changing its letter case finds itself
+            $taken = $key === Str::lower($path)
+                ? $storedName === basename($newPath)
+                : $storedName !== null;
+
+            if (!$taken && isset($claimed[$key])) {
+                // Names that differ only in letter case collide when the disk is case-insensitive,
+                // in which case this item can also be found under the other name
+                $otherName = basename($claimed[$key][0]);
+                $taken = in_array($newPath, $claimed[$key], true)
+                    || !in_array($getStoredName(dirname($path) . '/' . $otherName), [null, $otherName], true);
+            }
+
+            if ($taken) {
+                $conflicts[] = basename($newPath);
+            }
+
+            $claimed[$key][] = $newPath;
         }
 
-        // Apply the requested suffix to the path
-        if (!empty($suffix)) {
-            $parts['filename'] = preg_replace(
-                // Remove the suffix if it's already there before re-adding it
-                '/' . preg_quote($suffix, '/') . '(_\d)?/',
-                '',
-                $parts['filename']
-            ) . $suffix;
+        if ($conflicts) {
+            throw new ApplicationException(sprintf(
+                '%s (%s)',
+                Lang::get('backend::lang.media.folder_or_file_exist'),
+                implode(', ', array_unique($conflicts))
+            ));
+        }
+    }
+
+    /**
+     * Get the name an existing file or folder is stored under, or null if nothing exists at the path.
+     * On a case-insensitive disk its letter case can differ from the requested one.
+     *
+     * @param array $listings Names in the folders listed so far, to list each folder once for several paths
+     */
+    protected function getStoredName(FilesystemAdapter $disk, string $path, array &$listings): ?string
+    {
+        if (!$disk->exists($path)) {
+            return null;
         }
 
-        // Regenerate the path so that it can be checked for existance
-        if (!empty($suffix) || $extension !== null) {
-            $path = sprintf(
-                '%s%s%s.%s',
-                $parts['dirname'],
-                DIRECTORY_SEPARATOR,
-                $parts['filename'],
-                $parts['extension']
-            );
+        $name = basename($path);
+        $folder = dirname($path);
+        $names = $listings[$folder] ??= array_map(
+            'basename',
+            array_merge($disk->files($folder), $disk->directories($folder))
+        );
+
+        if (in_array($name, $names, true)) {
+            return $name;
         }
 
-        while (MediaLibrary::instance()->exists($path)) {
-            $path = sprintf(
-                '%s%s%s_%d.%s',
-                $parts['dirname'],
-                DIRECTORY_SEPARATOR,
-                $parts['filename'],
-                $i++,
-                $parts['extension']
-            );
-        }
-
-        return $path;
+        return Arr::first($names, fn ($stored) => Str::lower($stored) === Str::lower($name), $name);
     }
 
     /**

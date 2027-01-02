@@ -35,9 +35,22 @@ trait UploadableWidget
     }
 
     /**
-     * Returns the path on the disk to store the uploaded file
+     * Returns the path on the disk to store the uploaded file. This is a free path, so that storing the file
+     * does not overwrite an existing one, unless the request asks for that with "replace_existing".
      */
     public function uploadableGetUploadPath(string $fileName): string
+    {
+        $filePath = $this->uploadableGetRequestedPath($fileName);
+
+        return Request::boolean('replace_existing')
+            ? $filePath
+            : $this->deduplicatePath($filePath, disk: $this->uploadableGetDisk());
+    }
+
+    /**
+     * Returns the path on the disk that the uploaded file was requested to have, which can be taken
+     */
+    protected function uploadableGetRequestedPath(string $fileName): string
     {
         // Use the configured upload path unless it's null, in which case use the user-provided path
         $path = !empty($this->uploadPath) ? $this->uploadPath : Request::input('path');
@@ -77,6 +90,7 @@ trait UploadableWidget
         /**
          * @event backend.widgets.uploadable.onUpload
          * Provides an opportunity to process the file upload using custom logic.
+         * Store the file at the path from $widget->uploadableGetUploadPath() to not overwrite an existing one.
          *
          * Example usage ()
          */
@@ -128,7 +142,9 @@ trait UploadableWidget
                 file_put_contents($sourcePath, Svg::extract($sourcePath));
             }
 
-            $this->uploadableGetDisk()->put($filePath, File::get($sourcePath));
+            if (!$this->uploadableGetDisk()->put($filePath, File::get($sourcePath))) {
+                throw new ApplicationException(sprintf('The file "%s" could not be stored.', basename($filePath)));
+            }
 
             /**
              * @event media.file.upload
@@ -183,6 +199,63 @@ trait UploadableWidget
         }
 
         return $fileName;
+    }
+
+    /**
+     * Process the provided path and add a suffix of _$int to prevent conflicts
+     * with existing paths, optionally storing it under a different extension
+     *
+     * When $disk is provided, $path is a path on that disk; otherwise it is a Media Library path
+     *
+     * @todo Consider moving this into the File helper
+     */
+    protected function deduplicatePath(string $path, ?string $suffix = null, ?string $extension = null, ?FilesystemAdapter $disk = null): string
+    {
+        $parts = pathinfo($path);
+        $i = 1;
+
+        // Path generation adds a DIRECTORY_SEPARATOR between the dirname and
+        // the filename so ensure that the dirname doesn't already end with one
+        $parts['dirname'] = rtrim($parts['dirname'], DIRECTORY_SEPARATOR);
+
+        // The file may be stored under a different extension than it was named with
+        if ($extension !== null) {
+            $parts['extension'] = $extension;
+        }
+
+        // Apply the requested suffix to the path
+        if (!empty($suffix)) {
+            $parts['filename'] = preg_replace(
+                // Remove the suffix if it's already there before re-adding it
+                '/' . preg_quote($suffix, '/') . '(_\d)?/',
+                '',
+                $parts['filename']
+            ) . $suffix;
+        }
+
+        // Regenerate the path so that it can be checked for existance
+        if (!empty($suffix) || $extension !== null) {
+            $path = sprintf(
+                '%s%s%s.%s',
+                $parts['dirname'],
+                DIRECTORY_SEPARATOR,
+                $parts['filename'],
+                $parts['extension']
+            );
+        }
+
+        while ($disk ? $disk->exists($path) : MediaLibrary::instance()->exists($path)) {
+            $path = sprintf(
+                '%s%s%s_%d.%s',
+                $parts['dirname'],
+                DIRECTORY_SEPARATOR,
+                $parts['filename'],
+                $i++,
+                $parts['extension']
+            );
+        }
+
+        return $path;
     }
 
     /**

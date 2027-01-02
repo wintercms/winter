@@ -13,6 +13,7 @@ this.activeThumbnailQueueLength=0
 this.sidebarThumbnailAjax=null
 this.selectionMarker=null
 this.dropzone=null
+this.pendingUploads=[]
 this.searchTrackInputTimer=null
 this.navigationAjax=null
 this.dblTouchTimer=null
@@ -211,7 +212,7 @@ this.selectionMarker.setAttribute('data-control','selection-marker')
 this.scrollContentElement.insertBefore(this.selectionMarker,this.scrollContentElement.firstChild)}
 MediaManager.prototype.doObjectsCollide=function(aTop,aLeft,aWidth,aHeight,bTop,bLeft,bWidth,bHeight){return!(((aTop+aHeight)<(bTop))||(aTop>(bTop+bHeight))||((aLeft+aWidth)<bLeft)||(aLeft>(bLeft+bWidth)))}
 MediaManager.prototype.initUploader=function(){if(!this.itemListElement||this.options.readOnly)return
-var uploaderOptions={clickable:this.$el.find('[data-control="upload"]').get(0),url:this.options.url,paramName:'file_data',timeout:0,headers:{},createImageThumbnails:false}
+var uploaderOptions={clickable:this.$el.find('[data-control="upload"]').get(0),url:this.options.url,paramName:'file_data',timeout:0,headers:{},createImageThumbnails:false,parallelUploads:1,accept:this.proxy(this.uploadAccept)}
 var token=$('meta[name="csrf-token"]').attr('content')
 if(token){uploaderOptions.headers['X-CSRF-TOKEN']=token}this.dropzone=new Dropzone(this.$el.get(0),uploaderOptions)
 this.dropzone.on('addedfile',this.proxy(this.uploadFileAdded))
@@ -239,8 +240,35 @@ progressBar.setAttribute('class','progress-bar')}
 MediaManager.prototype.uploadQueueComplete=function(){this.$el.find('[data-command="cancel-uploading"]').addClass('hide')
 this.$el.find('[data-command="close-uploader"]').removeClass('hide')
 this.refresh()}
-MediaManager.prototype.uploadSending=function(file,xhr,formData){formData.append('path',this.$el.find('[data-type="current-folder"]').val())
-xhr.setRequestHeader('X-WINTER-REQUEST-HANDLER',this.options.uploadHandler)}
+MediaManager.prototype.uploadAccept=function(file,done){file.uploadPath=this.$el.find('[data-type="current-folder"]').val()
+if(this.pendingUploads.length&&this.pendingUploads[0].file.uploadPath!==file.uploadPath){this.checkUploadConflicts()}this.pendingUploads.push({file:file,done:done})
+if(this.pendingUploads.length===1){window.setTimeout(this.proxy(this.checkUploadConflicts),50)}}
+MediaManager.prototype.checkUploadConflicts=function(){var self=this,uploads=this.pendingUploads
+this.pendingUploads=[]
+if(!this.dropzone||!uploads.length)return
+this.$form.request(this.options.alias+'::onCheckUploadConflicts',{data:{path:uploads[0].file.uploadPath,names:uploads.map(function(upload){return upload.file.name})}}).done(function(response){var conflicting=[]
+uploads.forEach(function(upload,index){if(!self.isUploadPending(upload))return
+if(response.conflicts[index]===undefined){upload.done()
+return}upload.existingName=response.conflicts[index]
+conflicting.push(upload)})
+if(conflicting.length){self.showUploadConflicts(conflicting)}}).fail(function(){self.discardUploads(uploads)})}
+MediaManager.prototype.showUploadConflicts=function(uploads){var self=this,resolution=null,$trigger=$('<a />')
+$trigger.on('shown.oc.popup',function(ev,button,popup){var $list=$(popup).find('[data-control="conflict-list"]')
+uploads.forEach(function(upload){$('<li />').text(upload.existingName).appendTo($list)})
+$(popup).on('click','[data-resolution]',function(){resolution=$(this).data('resolution')
+$trigger.popup('hide')})
+$(popup).find('[data-resolution="keep"]').focus()}).on('hidden.oc.popup',function(){if(!resolution){self.discardUploads(uploads)
+return}var replaced=[]
+uploads.filter(self.isUploadPending,self).forEach(function(upload){if(resolution==='replace'&&replaced.indexOf(upload.existingName)===-1){upload.file.replaceExisting=true
+replaced.push(upload.existingName)}upload.done()})})
+$trigger.popup({content:this.$el.find('[data-control="upload-conflict-template"]').html(),zIndex:1200})}
+MediaManager.prototype.isUploadPending=function(upload){return this.dropzone&&this.dropzone.files.indexOf(upload.file)!==-1}
+MediaManager.prototype.discardUploads=function(uploads){if(!this.dropzone)return
+uploads.forEach(function(upload){this.dropzone.removeFile(upload.file)},this)
+if(!this.dropzone.getActiveFiles().length&&!this.dropzone.getAddedFiles().length){this.hideUploadUi()
+this.refresh()}}
+MediaManager.prototype.uploadSending=function(file,xhr,formData){formData.append('path',file.uploadPath)
+if(file.replaceExisting){formData.append('replace_existing',1)}xhr.setRequestHeader('X-WINTER-REQUEST-HANDLER',this.options.uploadHandler)}
 MediaManager.prototype.uploadCancelAll=function(){this.dropzone.removeAllFiles(true)
 this.hideUploadUi()}
 MediaManager.prototype.updateUploadBar=function(templateName,classNames){var fileNumberLabel=this.$el.get(0).querySelector('[data-label="file-number-and-progress"]'),successTemplate=fileNumberLabel.getAttribute('data-'+templateName+'-template'),progressBar=this.$el.get(0).querySelector('[data-control="upload-progress-bar"]')
