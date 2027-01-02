@@ -256,6 +256,16 @@ class WinterUtil extends Command
         $locales = array_keys($locales);
         $stub = base_path() . '/modules/system/assets/js/lang/lang.stub';
 
+        // Winter locales that Moment provides under a different name
+        $momentLocales = [
+            'es-ar' => 'es',
+            'kr'    => 'ko',
+            'nb-no' => 'nb',
+            'pt-pt' => 'pt',
+            'rs'    => 'sr',
+            'vn'    => 'vi',
+        ];
+
         foreach ($locales as $locale) {
             /*
              * Generate messages
@@ -305,9 +315,15 @@ class WinterUtil extends Command
             /*
              * Include the moment localization data
              */
-            $momentPath = base_path() . '/modules/system/assets/ui/vendor/moment/locale/'.$locale.'.js';
+            $momentLocale = $momentLocales[$locale] ?? $locale;
+            $momentPath = base_path() . '/modules/system/assets/ui/vendor/moment/locale/'.$momentLocale.'.js';
             if (File::exists($momentPath)) {
                 $contents .= PHP_EOL.PHP_EOL.File::get($momentPath).PHP_EOL;
+
+                // The backend asks Moment for the Winter locale, so register it under that name too
+                if ($momentLocale !== $locale) {
+                    $contents .= PHP_EOL."moment.defineLocale('$locale', { parentLocale: '$momentLocale' });".PHP_EOL;
+                }
             }
 
             File::put($destPath, $contents);
