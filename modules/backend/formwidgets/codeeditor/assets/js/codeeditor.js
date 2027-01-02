@@ -379,6 +379,7 @@ registerHTMLLanguageService('twig', undefined, {
                 },
                 occurrencesHighlight: this.config.get('showOccurrences') ? 'singleFile' : 'off',
                 quickSuggestions: this.config.get('showSuggestions'),
+                readOnly: this.config.get('readOnly'),
                 renderLineHighlight: this.getLineHighlightOption(),
                 renderWhitespace: this.config.get('showInvisibles') ? 'all' : 'selection',
                 scrollbar: {
@@ -522,6 +523,10 @@ registerHTMLLanguageService('twig', undefined, {
                 if (!text) return;
                 event.preventDefault();
                 event.stopPropagation();
+
+                if (this.config.get('readOnly')) {
+                    return;
+                }
 
                 const target = this.editor.getTargetAtClientPoint(event.clientX, event.clientY);
                 if (target && target.position) {
@@ -1644,6 +1649,10 @@ registerHTMLLanguageService('twig', undefined, {
             this.editor.addCommand(
                 monaco.KeyMod.CtrlCmd | monaco.KeyMod.Shift | monaco.KeyCode.KeyD,
                 () => {
+                    if (this.config.get('readOnly')) {
+                        return;
+                    }
+
                     const selection = this.editor.getSelection();
                     const model = this.editor.getModel();
                     const startLine = selection.startLineNumber;
