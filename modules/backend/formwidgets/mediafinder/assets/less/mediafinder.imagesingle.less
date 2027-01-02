@@ -28,10 +28,15 @@
             right: 0;
             bottom: 0;
             height: 39px;
-        }
 
-        &:hover {
-            h4 { padding-right: 20px; }
+            // Keep the remove button visible, directly after the file name
+            h4 {
+                display: inline-block;
+                max-width: 100%;
+                padding-right: 20px;
+
+                a { display: block; }
+            }
         }
     }
 
