@@ -1805,8 +1805,8 @@ class RelationController extends ControllerBehavior
     {
         $foreignKeyName = $this->relationModel->getQualifiedKeyName();
 
-        $results = $this->relationObject
-            ->getBaseQuery()
+        // clone, so the select() does not stay on the relation's own query
+        $results = (clone $this->relationObject->getBaseQuery())
             ->select($foreignKeyName);
 
         if ($checkIds !== null && is_array($checkIds) && count($checkIds)) {
