@@ -4,7 +4,7 @@ $mySettings = System\Classes\SettingsManager::instance()->listItems('mysettings'
 $navbarMode = Backend\Models\BrandSetting::get('menu_mode', 'inline');
 ?>
 
-<nav class="navbar control-toolbar navbar-mode-<?= $navbarMode ?>" id="layout-mainmenu" role="navigation">
+<nav class="navbar control-toolbar navbar-mode-<?= e($navbarMode) ?>" id="layout-mainmenu" role="navigation">
     <div class="toolbar-item toolbar-primary">
         <div data-control="toolbar" data-use-native-drag="true">
             <a class="menu-toggle" href="javascript:;">
