@@ -271,6 +271,7 @@ return [
         'no_list_records' => 'Kayıt bulunamadı',
         'delete_confirm' => 'Seçilen şablonlar silinsin mi?',
         'order_by' => 'Sırala',
+        'type_not_permitted' => ':type yönetimi için ":permission" iznine sahip olmalısınız',
     ],
     'permissions' => [
         'name' => 'CMS Sistemi',
@@ -281,6 +282,12 @@ return [
         'manage_partials' => 'Parça Kodları düzenleyebilsin',
         'manage_themes' => 'Temaları düzenleyebilsin',
         'manage_theme_options' => 'Aktif tema için özelleştirme seçeneklerini yapılandırın',
+        'manage_content_comment' => 'Bu yetki yalnızca güvenilir kullanıcılara verilmelidir, çünkü temanın içerik dosyalarına doğrudan erişim sağlar.',
+        'manage_assets_comment' => 'Bu yetki yalnızca güvenilir kullanıcılara verilmelidir, çünkü temanın birleştirilip herkese açık sunulan varlık dosyalarına doğrudan erişim sağlar.',
+        'manage_pages_comment' => 'Bu yetki yalnızca güvenilir kullanıcılara verilmelidir, çünkü temanın sayfa dosyalarına, etkinse PHP kodu dahil, doğrudan erişim sağlar.',
+        'manage_layouts_comment' => 'Bu yetki yalnızca güvenilir kullanıcılara verilmelidir, çünkü temanın yerleşim dosyalarına, etkinse PHP kodu dahil, doğrudan erişim sağlar.',
+        'manage_partials_comment' => 'Bu yetki yalnızca güvenilir kullanıcılara verilmelidir, çünkü temanın parça (partial) dosyalarına, etkinse PHP kodu dahil, doğrudan erişim sağlar.',
+        'manage_themes_comment' => 'Bu yetki yalnızca güvenilir kullanıcılara verilmelidir, çünkü kullanıcının yeni tema eklemesine, mevcut temayı değiştirmesine veya temaları tamamen silmesine izin verir.',
     ],
     'theme_log' => [
         'hint' => 'Bu kayıtlar, backend yöneticileri tarafından temada yapılan değişiklikleri görüntüler.',
