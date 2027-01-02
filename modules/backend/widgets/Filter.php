@@ -62,6 +62,14 @@ class Filter extends WidgetBase
     protected $scopeModels = [];
 
     /**
+     * Option methods shared by several filters on one page.
+     * Stored for the request and copied on read so callers can drop keys.
+     *
+     * @var array
+     */
+    protected static $optionsMethodCache = [];
+
+    /**
      * @var array List of CSS classes to apply to the filter container element
      */
     public $cssClasses = [];
@@ -499,7 +507,7 @@ class Filter extends WidgetBase
                 if (!empty($scope->dependsOn)) {
                     $options = $model->$methodName($this->getScopes());
                 } else {
-                    $options = $model->$methodName();
+                    $options = $this->cachedOptionsMethod($model, $methodName);
                 }
             }
         }
@@ -513,6 +521,30 @@ class Filter extends WidgetBase
         $searchQuery = Str::lower((string) $searchQuery);
         if (strlen($searchQuery)) {
             $options = $this->filterOptionsBySearch($options, $searchQuery);
+        }
+
+        return $options;
+    }
+
+    /**
+     * Same option method is often used by several filters in one request.
+     * Return a copy so filterActiveOptions can unset keys without emptying the cache.
+     */
+    protected function cachedOptionsMethod($model, $methodName)
+    {
+        $key = get_class($model) . '::' . $methodName;
+        if (!array_key_exists($key, self::$optionsMethodCache)) {
+            self::$optionsMethodCache[$key] = $model->$methodName();
+        }
+
+        $cached = self::$optionsMethodCache[$key];
+        if (!is_array($cached)) {
+            return $cached;
+        }
+
+        $options = [];
+        foreach ($cached as $id => $label) {
+            $options[$id] = $label;
         }
 
         return $options;
@@ -739,9 +771,14 @@ class Filter extends WidgetBase
         $this->defineFilterScopes();
 
         foreach ($this->allScopes as $scope) {
-            // Ensure that only valid values are set scopes of type: group
-            if ($scope->type === 'group') {
-                $activeKeys = $scope->value ? array_keys($scope->value) : [];
+            /*
+             * Group values are already id => label. Rebuilding the whole
+             * option list here only drops unknown keys, and an empty scope
+             * has nothing to drop. The dropdown loads options when opened
+             * (onFilterGetOptions).
+             */
+            if ($scope->type === 'group' && $scope->value) {
+                $activeKeys = array_keys($scope->value);
                 $available = $this->getAvailableOptions($scope);
                 $active = $this->filterActiveOptions($activeKeys, $available);
                 $value = !empty($active) ? $active : null;
