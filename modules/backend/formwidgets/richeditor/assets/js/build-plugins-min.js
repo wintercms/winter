@@ -214,4 +214,25 @@ return this}
 $(document).render(function(){$('[data-control="richeditor"]').richEditor()})
 if($.wn===undefined)$.wn={}
 if($.oc===undefined)$.oc=$.wn
-$.wn.richEditorButtons=['paragraphFormat','paragraphStyle','quote','bold','italic','align','formatOL','formatUL','insertTable','insertLink','insertImage','insertVideo','insertAudio','insertFile','insertHR','fullscreen','html']}(window.jQuery);
+$.wn.richEditorButtons=['paragraphFormat','paragraphStyle','quote','bold','italic','align','formatOL','formatUL','insertTable','insertLink','insertImage','insertVideo','insertAudio','insertFile','insertHR','fullscreen','html']}(window.jQuery);+function($){"use strict";var RichEditorPreview=function(frame){var self=this
+this.frame=frame
+this.width=0
+this.isStyled=frame.hasAttribute('data-page-styles')
+frame.addEventListener('load',function(){self.syncTheme()
+self.fit()})
+if(window.ResizeObserver){new ResizeObserver(function(){if(frame.offsetWidth!==self.width){self.fit()}}).observe(frame)}if(this.isStyled){this.applyPageStyles()}this.fit()}
+RichEditorPreview.prototype.applyPageStyles=function(){var doc=new DOMParser().parseFromString(this.frame.srcdoc,'text/html'),reset=doc.querySelector('style[data-preview-reset]')
+doc.head.querySelectorAll('[data-preview-fallback]').forEach(function(element){element.parentNode.removeChild(element)})
+document.querySelectorAll('link[rel~="stylesheet"], style').forEach(function(element){doc.head.insertBefore(doc.importNode(element,true),reset)})
+doc.documentElement.className=document.documentElement.className
+this.frame.srcdoc='<!DOCTYPE html>'+doc.documentElement.outerHTML}
+RichEditorPreview.prototype.syncTheme=function(){var doc=this.frame.contentDocument
+if(this.isStyled&&doc&&doc.documentElement){doc.documentElement.className=document.documentElement.className}}
+RichEditorPreview.prototype.fit=function(){var frame=this.frame,doc=frame.contentDocument
+this.width=frame.offsetWidth
+if(!this.width||!doc||!doc.body){return}var style=window.getComputedStyle(frame),chrome=frame.offsetHeight-frame.clientHeight+parseFloat(style.paddingTop)+parseFloat(style.paddingBottom),content
+if(this.isStyled){content=doc.body.offsetHeight}else{frame.style.height=0
+content=doc.documentElement.scrollHeight}frame.style.height=Math.ceil(content+chrome)+'px'}
+$(document).render(function(){$('iframe[data-control="richeditor-preview"]').each(function(){if(!$.data(this,'oc.richEditorPreview')){$.data(this,'oc.richEditorPreview',new RichEditorPreview(this))}})})
+new MutationObserver(function(){$('iframe[data-control="richeditor-preview"]').each(function(){var preview=$.data(this,'oc.richEditorPreview')
+if(preview){preview.syncTheme()}})}).observe(document.documentElement,{attributes:true,attributeFilter:['class']})}(window.jQuery);

@@ -39,6 +39,11 @@ class BackendMarkupEscapingTest extends PluginTestCase
 
     protected const PAYLOAD = '"><img src=x onerror="window.pwned=1';
 
+    /**
+     * Links may open a tab, and that tab is an ordinary one. Scripts stay off in the frame itself.
+     */
+    protected const PREVIEW_SANDBOX = 'allow-same-origin allow-popups allow-popups-to-escape-sandbox';
+
     public function tearDown(): void
     {
         SettingsModel::clearInternalCache();
@@ -366,11 +371,32 @@ class BackendMarkupEscapingTest extends PluginTestCase
         $this->assertStringNotContainsString('<script', $html);
         $this->assertStringNotContainsString('<strong', $html);
 
-        $this->assertSame(['allow-same-origin'], $this->attributeValues($html, 'sandbox'));
+        $this->assertSame([static::PREVIEW_SANDBOX], $this->attributeValues($html, 'sandbox'));
 
         $documents = $this->attributeValues($html, 'srcdoc');
         $this->assertCount(1, $documents);
-        $this->assertStringContainsString('<body class="fr-view" style="margin: 0">' . $value . '</body>', $documents[0]);
+        $this->assertStringContainsString('<div class="fr-element fr-view">' . $value . '</div>', $documents[0]);
+    }
+
+    /**
+     * Skins style the editor through `.field-richeditor .fr-view`, so the preview has the same elements, and asks for the
+     * page's stylesheets.
+     */
+    public function testRichEditorPreviewIsStyledLikeTheEditor()
+    {
+        $html = $this->renderRichEditor(['previewMode' => true], '<h1>Hello</h1>');
+
+        $this->assertSame(['richeditor-preview'], $this->attributeValues($html, 'data-control'));
+        $this->assertCount(1, $this->attributeValues($html, 'data-page-styles'));
+
+        $document = new DOMDocument;
+        $document->loadHTML($this->attributeValues($html, 'srcdoc')[0]);
+        $xpath = new DOMXPath($document);
+
+        $this->assertSame(1, $xpath->query('//div[@class="field-richeditor"]//div[contains(@class, "fr-view")]/h1')->length);
+        $this->assertSame(1, $xpath->query('//head/link[@data-preview-fallback]')->length);
+        $this->assertSame(1, $xpath->query('//head/style[@data-preview-reset]')->length);
+        $this->assertSame('_blank', $xpath->query('//head/base')->item(0)->getAttribute('target'));
     }
 
     /**
@@ -390,7 +416,8 @@ class BackendMarkupEscapingTest extends PluginTestCase
         $html = $this->renderRichEditor(['previewMode' => true, 'fullPage' => true], $value);
 
         $this->assertSame([$value], $this->attributeValues($html, 'srcdoc'));
-        $this->assertSame(['allow-same-origin'], $this->attributeValues($html, 'sandbox'));
+        $this->assertSame([], $this->attributeValues($html, 'data-page-styles'));
+        $this->assertSame([static::PREVIEW_SANDBOX], $this->attributeValues($html, 'sandbox'));
     }
 
     /**

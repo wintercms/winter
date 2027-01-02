@@ -2,9 +2,11 @@
 <?php if ($this->previewMode): ?>
     <iframe
         class="form-control field-richeditor-preview"
-        sandbox="allow-same-origin"
+        data-control="richeditor-preview"
+        <?php if (!$fullPage): ?>data-page-styles<?php endif ?>
+
+        sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
         srcdoc="<?= e($previewDocument) ?>"
-        onload="var d = this.contentDocument, s = getComputedStyle(this); if (!d || !d.body) return; if (d.body.classList.contains('fr-view')) { d.body.style.fontFamily = s.fontFamily; d.body.style.fontSize = s.fontSize; d.body.style.color = s.color; } this.style.height = (d.documentElement.scrollHeight + this.offsetHeight - this.clientHeight + parseFloat(s.paddingTop) + parseFloat(s.paddingBottom)) + 'px'"
     ></iframe>
 <?php else: ?>
     <div

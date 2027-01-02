@@ -135,6 +135,9 @@ class RichEditor extends FormWidgetBase
     /**
      * Returns the document the preview frame renders. The stored value is HTML that nothing has sanitised, so it is
      * only ever rendered inside a frame sandboxed without `allow-scripts`, never in the backend page itself.
+     *
+     * The elements around the value carry the editor's own classes, for the styles that reach the editor to reach the
+     * preview too. Those styles come from the page: richeditor.preview.js swaps them in for the fallback ones here.
      */
     protected function getPreviewDocument($value): string
     {
@@ -144,14 +147,24 @@ class RichEditor extends FormWidgetBase
             return $value;
         }
 
-        $styles = '<link rel="stylesheet" href="' . e($this->getAssetPath('css/richeditor.css')) . '">';
+        $styles = '<link data-preview-fallback rel="stylesheet" href="' . e($this->getAssetPath('css/richeditor.css')) . '">';
 
         if (EditorSetting::isConfigured()) {
-            $styles .= '<style>' . EditorSetting::renderCss() . '</style>';
+            $styles .= '<style data-preview-fallback>' . EditorSetting::renderCss() . '</style>';
         }
 
-        return '<!DOCTYPE html><html><head><meta charset="utf-8">' . $styles . '</head>'
-            . '<body class="fr-view" style="margin: 0">' . $value . '</body></html>';
+        // The frame's element already has the field's border, padding and background
+        $styles .= '<style data-preview-reset>'
+            . 'html, body { background: transparent !important; height: auto !important; min-height: 0 !important; }'
+            . 'body { display: flow-root !important; margin: 0 !important; padding: 0 !important; }'
+            . '.field-richeditor { background: transparent; border: 0; box-shadow: none; }'
+            . '.fr-box.fr-basic .fr-element { height: auto; min-height: 0; padding: 0; }'
+            . '.fr-element table tr { -webkit-user-select: auto; user-select: auto; }'
+            . '</style>';
+
+        return '<!DOCTYPE html><html><head><meta charset="utf-8"><base target="_blank">' . $styles . '</head>'
+            . '<body><div class="field-richeditor"><div class="control-richeditor fr-box fr-basic">'
+            . '<div class="fr-element fr-view">' . $value . '</div></div></div></body></html>';
     }
 
     public function onLoadPageLinksForm()
