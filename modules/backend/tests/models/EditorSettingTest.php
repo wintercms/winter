@@ -495,4 +495,57 @@ class EditorSettingTest extends PluginTestCase
             $this->assertStringNotContainsString("'srcdoc'", $source, $script);
         }
     }
+
+    /**
+     * Saving the settings stores the default list with everything else, so a site that never changed it still has the
+     * list that allowed `srcdoc` on record.
+     */
+    public function testMigrationMovesAStoredPreviousDefaultToTheCurrentOne()
+    {
+        $migration = $this->srcdocMigration();
+
+        EditorSetting::set([
+            'html_allow_attributes' => $migration::PREVIOUS_DEFAULT,
+            'html_toolbar_buttons' => 'bold,italic',
+        ]);
+        \System\Behaviors\SettingsModel::clearInternalCache();
+        $this->assertStringContainsString('srcdoc', EditorSetting::getConfigured('html_allow_attributes'));
+
+        $migration->up();
+
+        $this->assertNull(EditorSetting::getConfigured('html_allow_attributes'));
+        $this->assertStringNotContainsString('srcdoc', EditorSetting::get('html_allow_attributes'));
+        $this->assertSame('bold,italic', EditorSetting::get('html_toolbar_buttons'));
+    }
+
+    /**
+     * Invalidation case: a list somebody chose is theirs, `srcdoc` included.
+     */
+    public function testMigrationLeavesACustomListAlone()
+    {
+        EditorSetting::set('html_allow_attributes', 'class, src, srcdoc');
+        \System\Behaviors\SettingsModel::clearInternalCache();
+
+        $this->srcdocMigration()->up();
+        \System\Behaviors\SettingsModel::clearInternalCache();
+
+        $this->assertSame('class, src, srcdoc', EditorSetting::getConfigured('html_allow_attributes'));
+    }
+
+    public function testMigrationDoesNothingWithoutSavedSettings()
+    {
+        EditorSetting::instance()->resetDefault();
+
+        $this->srcdocMigration()->up();
+        \System\Behaviors\SettingsModel::clearInternalCache();
+
+        $this->assertFalse(EditorSetting::isConfigured());
+    }
+
+    protected function srcdocMigration()
+    {
+        require_once base_path('modules/backend/database/migrations/2027_01_02_000014_Db_Backend_Remove_Srcdoc_From_Editor_Settings.php');
+
+        return new \DbBackendRemoveSrcdocFromEditorSettings;
+    }
 }
