@@ -448,6 +448,7 @@ return [
         'manage_software_updates' => 'Manage software updates',
         'access_logs' => 'View system logs',
         'manage_mail_templates' => 'Manage mail templates',
+        'manage_mail_templates_comment' => 'Allows the user to edit the Twig of every message the site sends. This permission should only be given to trusted users: a mail template is code, is not sandboxed, and reaches the same application a CMS template does.',
         'manage_mail_settings' => 'Manage mail settings',
         'manage_mail_settings_comment' => 'This permission allows the user to configure how the system sends mail, including the mail server and the program used to deliver mail in sendmail mode. This may be a security risk if given to an untrusted user.',
         'manage_other_administrators' => 'Manage other administrators',

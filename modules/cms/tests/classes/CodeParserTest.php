@@ -185,6 +185,41 @@ class CodeParserTest extends TestCase
         $this->assertEquals($expectedContent, file_get_contents($info['filePath']));
     }
 
+    /**
+     * CmsCompoundObject::__get() returns a setting or ViewBag value named `code` before the attribute, so the parser
+     * must read the attribute itself or it compiles that value in place of the template's PHP code section.
+     */
+    public function testParserReadsTheCodeSectionNotAViewBagValue()
+    {
+        $theme = Theme::load('test');
+        $path = $theme->getPath() . '/pages/code-shadow-test.htm';
+        file_put_contents($path, implode(PHP_EOL, [
+            'url = "/code-shadow-test"',
+            '',
+            '[viewBag]',
+            'code = "$this[\'shadow\'] = \'viewbag value\';"',
+            '==',
+            '<?php',
+            'function onStart() { $this[\'shadow\'] = \'code section\'; }',
+            '?>',
+            '==',
+            '<p>{{ shadow }}</p>',
+        ]));
+
+        try {
+            $page = Page::load($theme, 'code-shadow-test.htm');
+            $this->assertSame('$this[\'shadow\'] = \'viewbag value\';', $page->code, 'the ViewBag value shadows code through __get()');
+
+            $info = (new CodeParser($page))->parse();
+            $compiled = file_get_contents($info['filePath']);
+
+            $this->assertStringContainsString("\$this['shadow'] = 'code section';", $compiled);
+            $this->assertStringNotContainsString('viewbag value', $compiled);
+        } finally {
+            @unlink($path);
+        }
+    }
+
     public function testOptionalPhpTags()
     {
         $theme = Theme::load('test');
