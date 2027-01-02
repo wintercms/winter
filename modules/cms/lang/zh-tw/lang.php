@@ -3,15 +3,15 @@
 return [
     'cms_object' => [
         'invalid_file' => '不合法的檔案名: :name. 檔案名只能包括字母或數字, _, - 和 .. 一些正確的檔案名: page.htm, page, subdirectory/page',
-        'invalid_property' => '屬性 \':name\' 不能設定',
-        'file_already_exists' => '檔案 \':name\' 已經存在.',
-        'error_saving' => '保存檔案 \':name\' 錯誤. 請檢查寫權限.',
+        'invalid_property' => "屬性 ':name' 不能設定",
+        'file_already_exists' => "檔案 ':name' 已經存在.",
+        'error_saving' => "保存檔案 ':name' 錯誤. 請檢查寫權限.",
         'error_creating_directory' => '建立檔案夾 :name 錯誤. 請檢查寫權限.',
-        'invalid_file_extension' => '不合法的檔案擴展: :invalid. 允許的擴展: :allowed.',
-        'error_deleting' => '刪除模板檔案 \':name\' 錯誤. 請檢查寫權限.',
+        'invalid_file_extension'=>'不合法的檔案擴展: :invalid. 允許的擴展: :allowed.',
+        'error_deleting' => "刪除模板檔案 ':name' 錯誤. 請檢查寫權限.",
         'delete_success' => '模板成功刪除: :count.',
         'file_name_required' => '需要檔案名字串.',
-        'safe_mode_enabled' => '安全模式目前已啟用. CMS 範本的 PHP 程式碼編輯功能已停用. 若要停用安全模式, 請將 `cms.enableSafeMode` 設定值設為 `false`.',
+        'safe_mode_enabled' => '安全模式目前已啟用. CMS 範本的 PHP 程式碼編輯功能已停用. 若要停用安全模式, 請將 `cms.enableSafeMode` 設定值設為 `false`.'
     ],
     'dashboard' => [
         'active_theme' => [
@@ -20,19 +20,19 @@ return [
             'maintenance' => '維護中',
             'manage_themes' => '管理主題',
             'customize_theme' => '自訂主題',
-        ],
+        ]
     ],
     'theme' => [
-        'not_found_name' => '主題 \':name\' 沒找到.',
+        'not_found_name' => "主題 ':name' 沒找到.",
         'by_author' => '作者: :name',
         'active' => [
             'not_set' => '活動主題沒設定.',
-            'not_found' => '活動主題找不到.',
+            'not_found' => '活動主題找不到.'
         ],
         'edit' => [
             'not_set' => '編輯主題沒設定.',
             'not_found' => '編輯主題沒找到.',
-            'not_match' => '您嘗試訪問的對象不屬於正在編輯的主題. 請重載頁面.',
+            'not_match' => "您嘗試訪問的對象不屬於正在編輯的主題. 請重載頁面."
         ],
         'settings_menu' => '前端主題',
         'settings_menu_description' => '預覽安裝的主題, 選擇一個活動主題.',
@@ -113,17 +113,17 @@ return [
             'prompt' => '新增 IP 位址',
             'ip' => 'IP 位址',
             'label' => '描述',
-        ],
+        ]
     ],
     'page' => [
-        'not_found_name' => '頁面 \':name\' 找不到',
+        'not_found_name' => "頁面 ':name' 找不到",
         'not_found' => [
             'label' => '頁面找不到',
-            'help' => '請求的頁面找不到.',
+            'help' => '請求的頁面找不到.'
         ],
         'custom_error' => [
             'label' => '頁面錯誤',
-            'help' => '很抱歉, 有一些地方發生了錯誤導致頁面不能顯示.',
+            'help' => "很抱歉, 有一些地方發生了錯誤導致頁面不能顯示."
         ],
         'menu_label' => '頁面',
         'unsaved_label' => '未保存頁面',
@@ -139,43 +139,43 @@ return [
         'file_name' => '頁面檔案名稱',
     ],
     'layout' => [
-        'not_found_name' => '佈局 \':name\' 找不到',
+        'not_found_name' => "佈局 ':name' 找不到",
         'menu_label' => '佈局',
         'unsaved_label' => '未保存佈局',
         'no_list_records' => '找不到佈局',
         'new' => '新佈局',
         'delete_confirm_multiple' => '您真的想要刪除選取的佈局?',
-        'delete_confirm_single' => '您真的想要刪除這個佈局?',
+        'delete_confirm_single' => '您真的想要刪除這個佈局?'
     ],
     'partial' => [
-        'not_found_name' => '部件 \':name\' 找不到.',
+        'not_found_name' => "部件 ':name' 找不到.",
         'invalid_name' => '不合法的部件名: :name.',
         'menu_label' => '部件',
         'unsaved_label' => '未保存的部件',
         'no_list_records' => '找不到部件',
         'delete_confirm_multiple' => '您真的想要刪除選擇的部件?',
         'delete_confirm_single' => '您真的想要刪除這個部件?',
-        'new' => '新部件',
+        'new' => '新部件'
     ],
     'content' => [
-        'not_found_name' => '內容檔案 \':name\' 找不到.',
+        'not_found_name' => "內容檔案 ':name' 找不到.",
         'menu_label' => '內容',
         'unsaved_label' => '未保存內容',
         'no_list_records' => '找不到內容檔案',
         'delete_confirm_multiple' => '您真的想要刪除選取的檔案或目錄嗎?',
         'delete_confirm_single' => '您真的想要刪除這個內容檔案?',
-        'new' => '新內容檔案',
+        'new' => '新內容檔案'
     ],
     'ajax_handler' => [
         'invalid_name' => '不合法的 AJAX 處理器: :name.',
-        'not_found' => ' AJAX 處理器 \':name\' 找不到.',
+        'not_found' => " AJAX 處理器 ':name' 找不到."
     ],
     'cms' => [
-        'menu_label' => 'CMS',
+        'menu_label' => 'CMS'
     ],
     'sidebar' => [
         'add' => '增加',
-        'search' => '搜尋...',
+        'search' => '搜尋...'
     ],
     'editor' => [
         'settings' => '設定',
@@ -236,7 +236,7 @@ return [
         'too_large' => '上傳的檔案太大. 最大檔案大小是 :max_size',
         'type_not_allowed' => '只有下面的檔案類型是允許的: :allowed_types',
         'file_not_valid' => '檔案不合法',
-        'error_uploading_file' => '上傳檔案錯誤 \':name\': :error',
+        'error_uploading_file' => "上傳檔案錯誤 ':name': :error",
         'move_destination' => '目標目錄',
         'move_popup_title' => '移動資源',
         'selected_files_not_found' => '選擇的檔案找不到',
@@ -247,7 +247,7 @@ return [
         'error_deleting_directory' => '刪除原始目錄 :dir 錯誤',
         'no_list_records' => '找不到檔案',
         'delete_confirm' => '刪除選取的檔案或目錄?',
-        'path' => '路徑',
+        'path' => '路徑'
     ],
     'component' => [
         'menu_label' => '組件',
@@ -258,20 +258,20 @@ return [
         'validation_message' => '需要組件別名, 且只能包含拉丁字元, 數字和下劃線. 別名必須以拉丁字元開頭.',
         'invalid_request' => '模板不能保存, 因為非法組件數據.',
         'no_records' => '找不到組件',
-        'not_found' => '組件 \':name\' 找不到.',
+        'not_found' => "組件 ':name' 找不到.",
         'no_default_partial' => '此組件沒有 \'default\' 部件',
-        'method_not_found' => '組件 \':name\' 不包含方法 \':method\'.',
+        'method_not_found' => "組件 ':name' 不包含方法 ':method'.",
         'soft_component' => '軟性組件',
-        'soft_component_description' => '此組件不存在, 但為非必要組件.',
+        'soft_component_description' => '此組件不存在, 但為非必要組件.'
     ],
     'template' => [
         'invalid_type' => '未知模板類型.',
         'not_found' => '請求模板找不到.',
-        'saved' => '模板保存成功.',
+        'saved'=> '模板保存成功.',
         'no_list_records' => '找不到記錄',
         'delete_confirm' => '刪除選取的範本?',
         'order_by' => '排序方式',
-        'type_not_permitted' => '您需要 ":permission" 權限才能管理 :type',
+        'type_not_permitted' => '您需要 ":permission" 權限才能管理 :type'
     ],
     'permissions' => [
         'name' => 'Cms',
@@ -287,7 +287,7 @@ return [
         'manage_partials_comment' => '此權限應僅授予受信任的使用者, 因為它允許直接存取主題的部件檔案, 包括啟用時的 PHP 程式碼.',
         'manage_themes' => '管理主題',
         'manage_themes_comment' => '此權限應僅授予受信任的使用者, 因為它允許使用者新增主題, 變更現有主題或完全刪除主題.',
-        'manage_theme_options' => '設定活動主題的自訂選項',
+        'manage_theme_options' => '設定活動主題的自訂選項'
     ],
     'theme_log' => [
         'hint' => '此紀錄顯示管理員在後台區域對主題所做的任何變更.',

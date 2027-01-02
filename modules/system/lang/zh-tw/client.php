@@ -1,6 +1,17 @@
 <?php
 
 return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | Client-side Language Lines
+    |--------------------------------------------------------------------------
+    |
+    | These are messages made available to the client browser via JavaScript.
+    | To compile this file run: php artisan winter:util compile lang
+    |
+    */
+
     'markdowneditor' => [
         'formatting' => '格式',
         'quote' => '引用',
@@ -41,38 +52,9 @@ return [
     'datepicker' => [
         'previousMonth' => '上個月',
         'nextMonth' => '下個月',
-        'months' => [
-            '一月',
-            '二月',
-            '三月',
-            '四月',
-            '五月',
-            '六月',
-            '七月',
-            '八月',
-            '九月',
-            '十月',
-            '十一月',
-            '十二月',
-        ],
-        'weekdays' => [
-            '星期日',
-            '星期一',
-            '星期二',
-            '星期三',
-            '星期四',
-            '星期五',
-            '星期六',
-        ],
-        'weekdaysShort' => [
-            '週日',
-            '週一',
-            '週二',
-            '週三',
-            '週四',
-            '週五',
-            '週六',
-        ],
+        'months' => ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'],
+        'weekdays' => ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'],
+        'weekdaysShort' => ['週日', '週一', '週二', '週三', '週四', '週五', '週六']
     ],
     'colorpicker' => [
         'last_color' => '使用先前選取的顏色',
@@ -120,5 +102,5 @@ return [
             'open' => '開啟',
             'cancel' => '取消',
         ],
-    ],
+    ]
 ];

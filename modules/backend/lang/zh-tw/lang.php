@@ -3,19 +3,19 @@
 return [
     'auth' => [
         'title' => '管理介面',
-        'invalid_login' => '您輸入的資料與我們的紀錄不符。請再次確認後重試。',
+        'invalid_login' => '您輸入的資料與我們的紀錄不符。請再次確認後重試。'
     ],
     'field' => [
         'invalid_type' => '錯誤的字串類型 :type',
         'options_method_invalid_model' => '屬性 \':field\' 無法對應到有效的模型。請嘗試明確指定模型類別 :model 的選項方法。',
-        'options_method_not_exists' => '模型 :model 必須定義一個返回 \':field\' 表單字串選項的方法 :method()。',
+        'options_method_not_exists' => "模型 :model 必須定義一個返回 ':field' 表單字串選項的方法 :method()。",
         'options_static_method_invalid_value' => ':class 上的靜態方法 \':method()\' 未傳回有效的選項陣列。',
         'colors_method_not_exists' => '模型類別 :model 必須定義一個方法 :method()，傳回 \':field\' 表單欄位的 HTML 顏色 HEX 代碼。',
-        'colors_invalid_input' => '提供的顏色值無效，請再試一次。',
+        'colors_invalid_input' => '提供的顏色值無效，請再試一次。'
     ],
     'widget' => [
-        'not_registered' => '元件 \':name\' 還沒註冊',
-        'not_bound' => '元件 \':name\' 沒綁到控制器',
+        'not_registered' => "元件 ':name' 還沒註冊",
+        'not_bound' => "元件 ':name' 沒綁到控制器"
     ],
     'page' => [
         'untitled' => '未命名',
@@ -26,18 +26,18 @@ return [
         ],
         'access_denied' => [
             'label' => '拒絕訪問',
-            'help' => '您沒有訪問這個頁面需要的權限.',
-            'cms_link' => '返回管理介面',
+            'help' => "您沒有訪問這個頁面需要的權限.",
+            'cms_link' => '返回管理介面'
         ],
         'no_database' => [
             'label' => '缺少資料庫',
             'help' => '存取後台需要資料庫。請確認資料庫已設定並完成遷移後再試一次。',
             'cms_link' => '返回首頁',
-        ],
+        ]
     ],
     'partial' => [
-        'not_found_name' => '元件 \':name\' 找不到.',
-        'invalid_name' => '無效的局部範本名稱：:name。',
+        'not_found_name' => "元件 ':name' 找不到.",
+        'invalid_name' => '無效的局部範本名稱：:name。'
     ],
     'ajax_handler' => [
         'invalid_name' => '無效的 AJAX 處理器名稱：:name。',
@@ -79,15 +79,15 @@ return [
         'sending' => '正在傳送...',
         'password_reset_email' => '傳送密碼重置郵件',
         'manual_password_reset_confirm' => '確定要傳送密碼重置郵件給此使用者嗎？',
-        'manual_password_reset_success' => '已傳送郵件給該使用者，內含重置密碼的說明。',
+        'manual_password_reset_success' => '已傳送郵件給該使用者，內含重置密碼的說明。'
     ],
     'dashboard' => [
         'menu_label' => '儀表板',
         'widget_label' => '元件',
         'widget_width' => '寬度',
         'full_width' => '全部寬度',
-        'manage_widgets' => '管理元件',
         'add_widget' => '新增元件',
+        'manage_widgets' => '管理元件',
         'widget_inspector_title' => '元件設定',
         'widget_inspector_description' => '設定報表元件',
         'widget_columns_label' => '寬度 :columns',
@@ -118,7 +118,7 @@ return [
             'core_build' => '系統建置版本',
             'event_log' => '事件紀錄',
             'request_log' => '請求紀錄',
-            'app_birthday' => '上線自',
+            'app_birthday' => '上線自'
         ],
         'welcome' => [
             'widget_title_default' => '歡迎',
@@ -128,7 +128,7 @@ return [
             'last_sign_in' => '您上次登入時間為',
             'view_access_logs' => '檢視存取紀錄',
             'nice_message' => '祝您有美好的一天！',
-        ],
+        ]
     ],
     'user' => [
         'name' => '管理員',
@@ -186,6 +186,7 @@ return [
             'description_field' => '描述',
             'is_new_user_default_field_label' => '預設群組',
             'is_new_user_default_field_comment' => '預設將新管理員加入此群組',
+            'is_new_user_default_field' => '預設增加新管理員到這個群組',
             'code_field' => '代碼',
             'code_comment' => '如果您想訪問 API, 請輸入唯一碼',
             'menu_label' => '群組',
@@ -194,7 +195,6 @@ return [
             'delete_confirm' => '您真的想要刪除這個管理群組?',
             'return' => '返回群組列表',
             'users_count' => '使用者',
-            'is_new_user_default_field' => '預設增加新管理員到這個群組',
         ],
         'role' => [
             'name' => '角色',
@@ -211,10 +211,10 @@ return [
             'users_count' => '使用者',
         ],
         'preferences' => [
-            'not_authenticated' => '沒有認證使用者載入或儲存設定',
+            'not_authenticated' => '沒有認證使用者載入或儲存設定'
         ],
         'trashed_hint_title' => '此帳號已被刪除',
-        'trashed_hint_desc' => '此帳號已被刪除，無法以此帳號登入。若要還原，請點選右下角的還原使用者圖示',
+        'trashed_hint_desc' => '此帳號已被刪除，無法以此帳號登入。若要還原，請點選右下角的還原使用者圖示'
     ],
     'list' => [
         'default_title' => '列表',
@@ -223,10 +223,10 @@ return [
         'missing_model' => ':class 中的列表沒有定義好的模型。',
         'missing_column' => '沒有 :columns 的欄定義',
         'missing_columns' => ':class 中使用的列表沒有定義好的欄',
-        'missing_definition' => '列表不包含 \':field\' 欄.',
+        'missing_definition' => "列表不包含 ':field' 欄.",
         'missing_parent_definition' => '列表行為不包含 \':definition\' 的定義。',
         'behavior_not_ready' => '列表沒有初始化, 確認您的控制器中調用了makeLists()',
-        'invalid_column_datetime' => '欄值 \':column\' 不是時間對象, 缺少了 $dates 在模型中的引用嗎?',
+        'invalid_column_datetime' => "欄值 ':column' 不是時間對象, 缺少了 \$dates 在模型中的引用嗎?",
         'pagination' => '顯示記錄: :from-:to :total',
         'first_page' => '第一頁',
         'last_page' => '最後一頁',
@@ -270,7 +270,7 @@ return [
         'upload_file' => '上傳檔案',
         'upload_error' => '上傳錯誤',
         'remove_confirm' => '您確定嗎？',
-        'remove_file' => '移除檔案',
+        'remove_file' => '移除檔案'
     ],
     'repeater' => [
         'add_new_item' => '新增項目',
@@ -289,7 +289,7 @@ return [
         'reset_success' => '重置完成',
         'missing_id' => '表單記錄ID沒有指定',
         'missing_model' => ':class 中使用的表單沒有定義的model',
-        'missing_definition' => '表單不包含字串 \':field\'.',
+        'missing_definition' => "表單不包含字串 ':field'.",
         'not_found' => '表單 ID :id 找不到',
         'action_confirm' => '您確定?',
         'create' => '建立',
@@ -337,14 +337,14 @@ return [
         'insert_row_below' => '在下方插入行',
         'delete_row' => '刪除行',
         'concurrency_file_changed_title' => '檔案異動',
-        'concurrency_file_changed_description' => '您正在編輯的檔案正在被其他使用者修改. 您可以重新載入或覆蓋硬碟上的檔案.',
+        'concurrency_file_changed_description' => "您正在編輯的檔案正在被其他使用者修改. 您可以重新載入或覆蓋硬碟上的檔案.",
         'return_to_list' => '返回列表',
         'record_navigation' => '記錄導覽',
         'previous_record' => '上一筆記錄',
         'next_record' => '下一筆記錄',
         'expand_all' => '全部開啟',
         'collapse_all' => '全部關閉',
-        'expand_checked' => '開啟選取的項目',
+        'expand_checked' => '開啟選取的項目'
     ],
     'recordfinder' => [
         'find_record' => '尋找記錄',
@@ -358,39 +358,39 @@ return [
     ],
     'relation' => [
         'missing_behavior' => '欄位 ":field" 需要 ":controller" 控制器實作 "RelationController" 行為。',
-        'missing_config' => '關聯沒有\':config\'的設定檔案.',
-        'missing_definition' => '關聯不包含 \':field\' 的定義.',
-        'missing_model' => '用於 :class 的關聯沒有定義好的model.',
-        'invalid_action_single' => '這個操作不能在單一關聯上執行.',
-        'invalid_action_multi' => '這個操作不能在多重關聯上執行.',
+        'missing_config' => "關聯沒有':config'的設定檔案.",
+        'missing_definition' => "關聯不包含 ':field' 的定義.",
+        'missing_model' => "用於 :class 的關聯沒有定義好的model.",
+        'invalid_action_single' => "這個操作不能在單一關聯上執行.",
+        'invalid_action_multi' => "這個操作不能在多重關聯上執行.",
         'relationwidget_unsupported_type' => 'Relation 元件不支援 ":type" 關聯類型。',
-        'help' => '點選增加',
-        'related_data' => '相關的 :name',
+        'help' => "點選增加",
+        'related_data' => "相關的 :name",
         'refresh' => '重新整理',
-        'add' => '增加',
-        'add_selected' => '增加選取的',
-        'add_a_new' => '增加一個新的 :name',
-        'link_selected' => '關聯選取',
-        'link_a_new' => '關聯一個新的 :name',
-        'cancel' => '取消',
-        'close' => '關閉',
-        'add_name' => '增加 :name',
-        'create' => '建立',
-        'create_name' => '建立 :name',
-        'update' => '更新',
-        'update_name' => '更新 :name',
-        'preview' => '預覽',
-        'preview_name' => '預覽 :name',
-        'remove' => '移除',
-        'remove_name' => '移除 :name',
-        'delete' => '刪除',
-        'delete_name' => '刪除 :name',
-        'delete_confirm' => '您確定?',
-        'link' => '關聯',
-        'link_name' => '關聯 :name',
-        'unlink' => '取消關聯',
-        'unlink_name' => '取消關聯 :name',
-        'unlink_confirm' => '您確定?',
+        'add' => "增加",
+        'add_selected' => "增加選取的",
+        'add_a_new' => "增加一個新的 :name",
+        'link_selected' => "關聯選取",
+        'link_a_new' => "關聯一個新的 :name",
+        'cancel' => "取消",
+        'close' => "關閉",
+        'add_name' => "增加 :name",
+        'create' => "建立",
+        'create_name' => "建立 :name",
+        'update' => "更新",
+        'update_name' => "更新 :name",
+        'preview' => "預覽",
+        'preview_name' => "預覽 :name",
+        'remove' => "移除",
+        'remove_name' => "移除 :name",
+        'delete' => "刪除",
+        'delete_name' => "刪除 :name",
+        'delete_confirm' => "您確定?",
+        'link' => "關聯",
+        'link_name' => "關聯 :name",
+        'unlink' => "取消關聯",
+        'unlink_name' => "取消關聯 :name",
+        'unlink_confirm' => "您確定?",
     ],
     'reorder' => [
         'default_title' => '重新排序記錄',
@@ -399,18 +399,18 @@ return [
     ],
     'model' => [
         'name' => 'Model',
-        'not_found' => 'Model \':class\' ID :id 找不到',
+        'not_found' => "Model ':class' ID :id 找不到",
         'missing_id' => '沒有指定的ID搜尋model記錄',
-        'missing_relation' => 'Model \':class\' 不包含 \':relation\'.',
-        'missing_method' => 'Model \':class\' 不包含 \':method\'.',
-        'invalid_class' => 'Model :model 在 :class 中是錯誤的, 必須繼承 \\Model class.',
-        'mass_assignment_failed' => '針對Model屬性\':attribute\'的大量賦值失敗.',
+        'missing_relation' => "Model ':class' 不包含 ':relation'.",
+        'missing_method' => "Model ':class' 不包含 ':method'.",
+        'invalid_class' => "Model :model 在 :class 中是錯誤的, 必須繼承 \\Model class.",
+        'mass_assignment_failed' => "針對Model屬性':attribute'的大量賦值失敗."
     ],
     'warnings' => [
         'tips' => '系統設定技巧',
         'tips_description' => '您需要注意那些issue, 以使系統設定正確',
         'how_to_fix' => '如何修正',
-        'permissions' => '目錄 :name 或子目錄對PHP不可寫. 請對這個目錄上的webserver設定正確的權限',
+        'permissions'  => '目錄 :name 或子目錄對PHP不可寫. 請對這個目錄上的webserver設定正確的權限',
         'extension' => 'PHP外掛 :name 沒安裝. 請安裝這個庫並且啟用外掛',
         'plugin_missing' => '外掛 :name 是已安裝外掛的相依項目，但目前無法使用。請安裝此外掛。',
         'debug' => '偵錯模式已啟用。正式環境安裝不建議啟用，因為可能會洩漏僅供開發人員查看的敏感資訊。',
@@ -418,7 +418,7 @@ return [
         'default_backend_user' => '發現使用預設登入資料（admin / admin@domain.tld）的使用者。請變更其使用者名稱及／或電子郵件地址，以協助保護系統。',
         'auth_throttle_disabled' => '後台驗證節流已停用。正式環境安裝不建議停用，因為可能會讓惡意使用者暴力破解使用者密碼。',
         'csrf' => 'CSRF 防護已停用。正式環境安裝不建議停用，因為會損害安裝的安全性，並可能允許跨站指令碼攻擊。',
-        'restrict_base_dir' => '基礎目錄限制已停用。正式環境安裝不建議停用，因為可能會讓佈景主題和設定檔存取 Winter CMS 安裝目錄以外的檔案。',
+        'restrict_base_dir' => '基礎目錄限制已停用。正式環境安裝不建議停用，因為可能會讓佈景主題和設定檔存取 Winter CMS 安裝目錄以外的檔案。'
     ],
     'editor' => [
         'menu_label' => '代碼編輯器選項',
@@ -431,6 +431,7 @@ return [
         'bracket_colors' => '啟用括號配對著色',
         'show_colors' => '啟用內嵌顏色選擇器',
         'autocompletion' => '自動完成',
+        'code_folding' => '代碼摺疊',
         'word_wrap' => '自動換行',
         'highlight_active_line' => '醒目顯示操作中的行',
         'auto_closing' => '自動關閉標籤',
@@ -484,19 +485,18 @@ return [
         'paragraph_formats' => '段落格式',
         'paragraph_formats_comment' => '將顯示在段落格式下拉選單中的選項。',
         'toggle_fullscreen' => '切換全螢幕',
-        'code_folding' => '代碼摺疊',
     ],
     'tooltips' => [
-        'preview_website' => '預覽網站',
+        'preview_website' => '預覽網站'
     ],
     'mysettings' => [
         'menu_label' => '我的設定',
-        'menu_description' => '設定涉及到您的管理帳號',
+        'menu_description' => '設定涉及到您的管理帳號'
     ],
     'myaccount' => [
         'menu_label' => '我的帳號',
         'menu_description' => '更新您的帳號細節, 例如名字, 郵件地址和密碼',
-        'menu_keywords' => '安全登入',
+        'menu_keywords' => '安全登入'
     ],
     'branding' => [
         'menu_label' => '自訂管理介面',
@@ -526,7 +526,7 @@ return [
         'menu_mode_inline' => '內嵌',
         'menu_mode_inline_no_icons' => '內嵌（無圖示）',
         'menu_mode_tile' => '磚塊',
-        'menu_mode_collapsed' => '已收合',
+        'menu_mode_collapsed' => '已收合'
     ],
     'backend_preferences' => [
         'menu_label' => '管理介面設定',
@@ -536,7 +536,7 @@ return [
         'timezone' => '時區',
         'timezone_comment' => '將顯示的日期調整為此時區。',
         'locale' => '語言',
-        'locale_comment' => '選擇您希望使用的本地語言。',
+        'locale_comment' => '選擇您希望使用的本地語言。'
     ],
     'access_log' => [
         'hint' => '這個log顯示了管理員成功登入的訊息. 記錄保持:days天。',
@@ -549,7 +549,7 @@ return [
         'ip_address' => 'IP地址',
         'first_name' => '名',
         'last_name' => '姓',
-        'email' => 'Email',
+        'email' => 'Email'
     ],
     'filter' => [
         'all' => '全部',
@@ -636,12 +636,12 @@ return [
     'permissions' => [
         'manage_media' => '上傳和管理媒體內容－圖片、影片、聲音、文件',
         'allow_unsafe_markdown' => '允許不安全的 Markdown',
-        'allow_unsafe_markdown_comment' => '允許不安全的 Markdown 將允許 Markdown 內容中包含 HTML 標籤，包括 JavaScript。若授予不受信任的使用者，可能會有安全風險。',
+        'allow_unsafe_markdown_comment' => '允許不安全的 Markdown 將允許 Markdown 內容中包含 HTML 標籤，包括 JavaScript。若授予不受信任的使用者，可能會有安全風險。'
     ],
     'mediafinder' => [
         'label' => '媒體尋找器',
         'default_prompt' => '點選 %s 按鈕以尋找媒體項目',
-        'no_image' => '找不到圖片',
+        'no_image' => '找不到圖片'
     ],
     'media' => [
         'menu_label' => '媒體',
@@ -672,9 +672,6 @@ return [
         'uploading_error' => '上傳失敗',
         'type_blocked' => '基於安全理由，已封鎖所使用的檔案類型。',
         'order_by' => '排列方式',
-        'direction' => '順序',
-        'direction_asc' => '升冪',
-        'direction_desc' => '降冪',
         'folder' => '檔案夾',
         'no_files_found' => '沒找到您請求的檔案.',
         'delete_empty' => '請選擇刪除項.',
@@ -705,9 +702,12 @@ return [
         'resize_image' => '調整圖片',
         'image_size' => '圖片大小:',
         'selected_size' => '選中:',
+        'direction' => '順序',
+        'direction_asc' => '升冪',
+        'direction_desc' => '降冪',
         'rename_popup_title' => '重新命名',
         'rename_new_name' => '新名稱',
         'move_please_select' => '請選擇',
         'move_button' => '移動',
-    ],
+    ]
 ];

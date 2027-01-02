@@ -3,7 +3,7 @@
 return [
     'app' => [
         'name' => 'Winter CMS',
-        'tagline' => '登入',
+        'tagline' => '登入'
     ],
     'locale' => [
         'ar' => 'العربية',
@@ -51,14 +51,14 @@ return [
         'vn' => 'Tiếng việt',
     ],
     'directory' => [
-        'create_fail' => '不能建立目錄: :name',
+        'create_fail' => '不能建立目錄: :name'
     ],
     'file' => [
-        'create_fail' => '不能建立檔案: :name',
+        'create_fail' => '不能建立檔案: :name'
     ],
     'combiner' => [
-        'not_found' => '混合檔案 \':name\' 沒找到.',
-        'error' => '無法產生合併檔案。',
+        'not_found' => "混合檔案 ':name' 沒找到.",
+        'error' => '無法產生合併檔案。'
     ],
     'system' => [
         'name' => '系統',
@@ -77,15 +77,15 @@ return [
             'events' => '事件',
             'customers' => '自訂',
             'my_settings' => '我的設定',
-            'notifications' => '通知',
-        ],
+            'notifications' => '通知'
+        ]
     ],
     'theme' => [
         'label' => '主題',
         'unnamed' => '未命名主題',
         'name' => [
             'label' => '主題名稱',
-            'help' => '主題的唯一名稱，例如：Winter.Vanilla',
+            'help' => '主題的唯一名稱，例如：Winter.Vanilla'
         ],
     ],
     'themes' => [
@@ -94,19 +94,21 @@ return [
         'installed' => '已安裝主題',
         'no_themes' => '市集上沒有已安裝的主題。',
         'recommended' => '推薦',
-        'remove_confirm' => '您確定要刪除這些主題嗎？',
+        'remove_confirm' => '您確定要刪除這些主題嗎？'
     ],
     'plugin' => [
         'label' => '外掛',
         'unnamed' => '未命名的外掛',
         'name' => [
             'label' => '外掛名稱',
-            'help' => '外掛的唯一名稱，例如：Winter.Blog',
+            'help' => '外掛的唯一名稱，例如：Winter.Blog'
         ],
-        'by_author' => '作者：:name',
+        'by_author' => '作者：:name'
     ],
     'plugins' => [
         'manage' => '管理外掛',
+        'enable_or_disable' => '啟用或停用',
+        'enable_or_disable_title' => '啟用或停用外掛',
         'install' => '安裝外掛',
         'install_products' => '安裝產品',
         'search' => '搜尋外掛...',
@@ -114,6 +116,29 @@ return [
         'no_plugins' => '市集中沒有已安裝的外掛。',
         'recommended' => '推薦',
         'plugin_label' => '外掛',
+        'remove' => '移除',
+        'freeze_label' => '停用更新',
+        'unfreeze_label' => '啟用更新',
+        'enable_label' => '啟用外掛',
+        'disable_label' => '停用外掛',
+        'refresh_label' => '重設外掛資料',
+        'action_confirm' => '您確定要對這些外掛執行「:action」嗎？',
+        'freeze_success' => '已成功停用所選外掛的更新。',
+        'unfreeze_success' => '已成功啟用所選外掛的更新。',
+        'refresh' => '更新',
+        'disabled_label' => '停用',
+        'disabled_help' => '被停用的外掛被應用程式忽略了.',
+        'selected_amount' => '選取的外掛: :數目',
+        'remove_confirm' => '您確定嗎?',
+        'remove_success' => '成功從系統移除這些外掛.',
+        'replace' => [
+            'multi_install_error' => '目前不支援取代多個外掛',
+        ],
+        'refresh_confirm' => '您確定嗎?',
+        'refresh_success' => '成功更新了系統中的外掛.',
+        'disable_confirm' => '您確定嗎?',
+        'disable_success' => '成功停用了這些外掛.',
+        'enable_success' => '成功啟用了這些外掛',
         'unknown_plugin' => '外掛從檔案系統中移除了.',
         'select_label' => '選取操作...',
         'bulk_actions_label' => '批次操作',
@@ -125,31 +150,6 @@ return [
         'unfreeze' => '啟用更新',
         'enable' => '啟用',
         'disable' => '停用',
-        'refresh' => '更新',
-        'remove' => '移除',
-        'freeze_label' => '停用更新',
-        'unfreeze_label' => '啟用更新',
-        'enable_label' => '啟用外掛',
-        'disable_label' => '停用外掛',
-        'refresh_label' => '重設外掛資料',
-        'action_confirm' => '您確定要對這些外掛執行「:action」嗎？',
-        'freeze_success' => '已成功停用所選外掛的更新。',
-        'unfreeze_success' => '已成功啟用所選外掛的更新。',
-        'enable_success' => '成功啟用了這些外掛',
-        'disable_success' => '成功停用了這些外掛.',
-        'refresh_confirm' => '您確定嗎?',
-        'refresh_success' => '成功更新了系統中的外掛.',
-        'remove_confirm' => '您確定嗎?',
-        'remove_success' => '成功從系統移除這些外掛.',
-        'replace' => [
-            'multi_install_error' => '目前不支援取代多個外掛',
-        ],
-        'enable_or_disable' => '啟用或停用',
-        'enable_or_disable_title' => '啟用或停用外掛',
-        'disabled_label' => '停用',
-        'disabled_help' => '被停用的外掛被應用程式忽略了.',
-        'selected_amount' => '選取的外掛: :數目',
-        'disable_confirm' => '您確定嗎?',
     ],
     'project' => [
         'name' => '產品',
@@ -160,10 +160,10 @@ return [
         'id' => [
             'label' => '產品ID',
             'help' => '如何找到您的產品ID',
-            'missing' => '請確認您想使用的產品ID.',
+            'missing' => '請確認您想使用的產品ID.'
         ],
         'detach_confirm' => '您確定要刪除這個產品嗎?',
-        'unbind_success' => '產品刪除成功.',
+        'unbind_success' => '產品刪除成功.'
     ],
     'settings' => [
         'menu_label' => '設定',
@@ -174,7 +174,7 @@ return [
         'test_content' => '這是一封測試郵件，用於確認所提供的郵件設定可正常運作。',
         'test_confirm' => '這將儲存您目前的設定，並發送一封測試郵件至 :email。',
         'return' => '返回系統設定',
-        'search' => '搜尋',
+        'search' => '搜尋'
     ],
     'mail' => [
         'failover' => '故障轉移',
@@ -240,7 +240,7 @@ return [
         'sending' => '正在發送測試訊息...',
         'return' => '返回模板列表',
         'options' => '選項',
-        'disable_auto_inline_css' => '停用自動內嵌 CSS',
+        'disable_auto_inline_css' => '停用自動內嵌 CSS'
     ],
     'mail_brand' => [
         'menu_label' => '郵件品牌',
@@ -300,7 +300,7 @@ return [
         'missing_plugin_name' => '請輸入要安裝的外掛名稱。',
         'missing_theme_name' => '請輸入要安裝的主題名稱。',
         'install_completing' => '完成安裝過程',
-        'install_success' => '外掛安裝成功。',
+        'install_success' => '外掛安裝成功。'
     ],
     'updates' => [
         'title' => '管理更新',
@@ -348,11 +348,11 @@ return [
         'force_label' => '強制更新',
         'found' => [
             'label' => '發現新的更新!',
-            'help' => '點選更新.',
+            'help' => '點選更新.'
         ],
         'none' => [
             'label' => '沒有更新',
-            'help' => '沒有發現新的更新.',
+            'help' => '沒有發現新的更新.'
         ],
         'important_action' => [
             'empty' => '選取操作',
@@ -375,7 +375,7 @@ return [
         'details_licence' => '授權條款',
         'details_licence_missing' => '未提供授權條款。',
         'details_current_version' => '目前版本',
-        'details_author' => '作者',
+        'details_author' => '作者'
     ],
     'server' => [
         'connect_error' => '連接伺服器失敗.',
@@ -383,17 +383,17 @@ return [
         'response_invalid' => '伺服器返回異常.',
         'response_empty' => '伺服器返回為空.',
         'file_error' => '伺服器下載檔案失敗.',
-        'file_corrupt' => '伺服器下載檔案校驗失敗.',
+        'file_corrupt' => '伺服器下載檔案校驗失敗.'
     ],
     'behavior' => [
-        'missing_property' => 'Class :class 必須定義屬性 $:property 被 :behavior behavior 使用.',
+        'missing_property' => 'Class :class 必須定義屬性 $:property 被 :behavior behavior 使用.'
     ],
     'config' => [
         'not_found' => '不能搜尋設定檔案 :file 為 :location 定義.',
-        'required' => '設定 :location 必須有 \':property\'.',
+        'required' => "設定 :location 必須有 ':property'."
     ],
     'zip' => [
-        'extract_failed' => '不能解壓縮檔案 \':file\'.',
+        'extract_failed' => "不能解壓縮檔案 ':file'."
     ],
     'event_log' => [
         'hint' => '日誌顯示了程序中的潛在錯誤, 比如異常和測試訊息.',
@@ -430,7 +430,7 @@ return [
             'code' => '代碼',
             'stack_trace' => '堆疊追蹤 <small>(:count 個框架)</small>',
             'in_app' => '在應用程式中',
-        ],
+        ]
     ],
     'request_log' => [
         'hint' => '這個日誌顯示了需要注意的瀏覽器請求. 比如如果一個訪問者打開一個沒有的CMS頁面, 一條返回狀態404的記錄被建立.',
@@ -446,7 +446,7 @@ return [
         'referer' => '來源',
         'url' => 'URL',
         'status_code' => '狀態',
-        'preview_title' => '請求',
+        'preview_title' => '請求'
     ],
     'permissions' => [
         'name' => '系統',
@@ -468,7 +468,7 @@ return [
         'manage_default_dashboard' => '管理預設儀表板',
         'manage_default_dashboard_comment' => '此權限允許使用者變更顯示給所有其他後台使用者的預設儀表板，包括報表小工具設定。若授予不受信任的使用者，可能會有安全風險。',
         'manage_branding' => '自訂後台',
-        'manage_branding_comment' => '此權限允許使用者自訂後台外觀，包括自訂 CSS 內容。若授予不受信任的使用者，可能會有安全風險。',
+        'manage_branding_comment' => '此權限允許使用者自訂後台外觀，包括自訂 CSS 內容。若授予不受信任的使用者，可能會有安全風險。'
     ],
     'log' => [
         'menu_label' => '日誌設定',
@@ -482,7 +482,7 @@ return [
         'log_theme_comment' => '當透過後台變更主題時。',
     ],
     'media' => [
-        'invalid_path' => '不合法的路徑: \':path\'.',
+        'invalid_path' => "不合法的路徑: ':path'.",
         'folder_size_items' => '個數',
     ],
     'page' => [
