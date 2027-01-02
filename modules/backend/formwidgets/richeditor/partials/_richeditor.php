@@ -3,7 +3,7 @@
     <iframe
         class="form-control field-richeditor-preview"
         data-control="richeditor-preview"
-        <?php if (!$fullPage): ?>data-page-styles<?php endif ?>
+        <?= $fullPage ? '' : 'data-page-styles' ?>
 
         sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
         srcdoc="<?= e($previewDocument) ?>"
