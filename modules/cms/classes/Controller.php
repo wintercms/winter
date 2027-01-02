@@ -694,7 +694,7 @@ class Controller
     protected function validateHandlerName(string $handler): void
     {
         if (!preg_match('/^(?:\w+\:{2})?on[A-Z]{1}[\w+]*$/', $handler)) {
-            throw new SystemException(Lang::get('cms::lang.ajax_handler.invalid_name', ['name' => $handler]), 400);
+            throw new SystemException(Lang::get('cms::lang.ajax_handler.invalid_name', ['name' => e($handler)]), 400);
         }
     }
 
@@ -721,7 +721,7 @@ class Controller
 
                     foreach ($partialList as $partial) {
                         if (!preg_match('/^(?:\w+\:{2}|@)?[a-z0-9\_\-\.\/]+$/i', $partial)) {
-                            throw new SystemException(Lang::get('cms::lang.partial.invalid_name', ['name'=>$partial]), 400);
+                            throw new SystemException(Lang::get('cms::lang.partial.invalid_name', ['name' => e($partial)]), 400);
                         }
                     }
                 }

@@ -507,7 +507,7 @@ class Controller extends ControllerBase
     protected function validateHandlerName(string $handler): void
     {
         if (!preg_match('/^(?:\w+\:{2})?on[A-Z]{1}[\w+]*$/', $handler)) {
-            throw new SystemException(Lang::get('backend::lang.ajax_handler.invalid_name', ['name' => $handler]));
+            throw new SystemException(Lang::get('backend::lang.ajax_handler.invalid_name', ['name' => e($handler)]));
         }
     }
 
@@ -532,7 +532,7 @@ class Controller extends ControllerBase
 
                     foreach ($partialList as $partial) {
                         if (!preg_match('/^(?!.*\/\/)[a-z0-9\_][a-z0-9\_\-\/]*$/i', $partial)) {
-                            throw new SystemException(Lang::get('backend::lang.partial.invalid_name', ['name'=>$partial]));
+                            throw new SystemException(Lang::get('backend::lang.partial.invalid_name', ['name' => e($partial)]));
                         }
                     }
                 }
