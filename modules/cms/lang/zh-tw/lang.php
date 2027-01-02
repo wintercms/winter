@@ -10,16 +10,21 @@ return [
         'invalid_file_extension'=>'不合法的檔案擴展: :invalid. 允許的擴展: :allowed.',
         'error_deleting' => "刪除模板檔案 ':name' 錯誤. 請檢查寫權限.",
         'delete_success' => '模板成功刪除: :count.',
-        'file_name_required' => '需要檔案名字串.'
+        'file_name_required' => '需要檔案名字串.',
+        'safe_mode_enabled' => '安全模式目前已啟用. CMS 範本的 PHP 程式碼編輯功能已停用. 若要停用安全模式, 請將 `cms.enableSafeMode` 設定值設為 `false`.'
     ],
     'dashboard' => [
         'active_theme' => [
+            'widget_title_default' => '網站',
             'online' => '在線',
             'maintenance' => '維護中',
+            'manage_themes' => '管理主題',
+            'customize_theme' => '自訂主題',
         ]
     ],
     'theme' => [
         'not_found_name' => "主題 ':name' 沒找到.",
+        'by_author' => '作者: :name',
         'active' => [
             'not_set' => '活動主題沒設定.',
             'not_found' => '活動主題找不到.'
@@ -42,6 +47,8 @@ return [
         'homepage_placeholder' => '網站地址',
         'code_label' => '代碼',
         'code_placeholder' => '發行主題的唯一碼',
+        'preview_image_label' => '預覽圖片',
+        'preview_image_placeholder' => '主題預覽圖片的路徑.',
         'dir_name_label' => '目錄名',
         'dir_name_create_label' => '目標主題目錄',
         'theme_label' => '主題',
@@ -86,12 +93,27 @@ return [
         'find_more_themes' => '在 Winter CMS 主題商店中搜尋更多主題',
         'saving' => '保存主題...',
         'return' => '返回主題列表',
+        'default_description' => '為 :url 產生的自訂主題',
+        'scaffold' => [
+            'label' => '初始範本',
+            'empty' => '空白',
+            'less' => '基本 (LESS)',
+            'tailwind' => 'Tailwind CSS',
+        ],
     ],
     'maintenance' => [
         'settings_menu' => '維護模式',
         'settings_menu_description' => '設定維護模式頁面和開關設定.',
         'is_enabled' => '啟用維護模式',
-        'is_enabled_comment' => '當啟用時, 網站訪問者會看到下述頁面.'
+        'is_enabled_comment' => '當啟用時, 網站訪問者會看到下述頁面.',
+        'hint' => '維護模式會向未登入後台區域的訪客顯示維護頁面.',
+        'allowed_ips' => [
+            'name' => '允許的 IP 位址',
+            'description' => '維護模式啟用期間允許檢視網站的 IP 位址',
+            'prompt' => '新增 IP 位址',
+            'ip' => 'IP 位址',
+            'label' => '描述',
+        ]
     ],
     'page' => [
         'not_found_name' => "頁面 ':name' 找不到",
@@ -111,6 +133,7 @@ return [
         'delete_confirm_multiple' => '真的想要刪除選擇的頁面嗎?',
         'delete_confirm_single' => '真的想要刪除這個頁面嗎?',
         'no_layout' => '-- 沒有佈局 --',
+        'cms_page' => 'CMS 頁面',
         'title' => '頁面標題',
         'url' => '頁面網址',
         'file_name' => '頁面檔案名稱',
@@ -173,6 +196,18 @@ return [
         'hidden_comment' => '隱藏頁面只能被登錄的後台使用者訪問.',
         'enter_fullscreen' => '進入全螢幕模式',
         'exit_fullscreen' => '退出全螢幕模式',
+        'open_searchbox' => '開啟搜尋框',
+        'close_searchbox' => '關閉搜尋框',
+        'open_replacebox' => '開啟取代框',
+        'close_replacebox' => '關閉取代框',
+        'commit' => '提交',
+        'reset' => '重置',
+        'commit_confirm' => '您確定要將此檔案的變更提交至檔案系統嗎? 這將覆寫檔案系統上現有的檔案',
+        'reset_confirm' => '您確定要將此檔案重置為檔案系統上的副本嗎? 這將完全以檔案系統上的檔案取代它',
+        'committing' => '提交中',
+        'resetting' => '重置中',
+        'commit_success' => ':type 已提交至檔案系統',
+        'reset_success' => ':type 已重置為檔案系統版本',
     ],
     'asset' => [
         'menu_label' => '資源',
@@ -210,6 +245,8 @@ return [
         'error_moving_file' => '移動檔案 :file 錯誤',
         'error_moving_directory' => '移動目錄 :dir 錯誤',
         'error_deleting_directory' => '刪除原始目錄 :dir 錯誤',
+        'no_list_records' => '找不到檔案',
+        'delete_confirm' => '刪除選取的檔案或目錄?',
         'path' => '路徑'
     ],
     'component' => [
@@ -222,20 +259,63 @@ return [
         'invalid_request' => '模板不能保存, 因為非法組件數據.',
         'no_records' => '找不到組件',
         'not_found' => "組件 ':name' 找不到.",
-        'method_not_found' => "組件 ':name' 不包含方法 ':method'."
+        'no_default_partial' => '此組件沒有 \'default\' 部件',
+        'method_not_found' => "組件 ':name' 不包含方法 ':method'.",
+        'soft_component' => '軟性組件',
+        'soft_component_description' => '此組件不存在, 但為非必要組件.'
     ],
     'template' => [
         'invalid_type' => '未知模板類型.',
         'not_found' => '請求模板找不到.',
-        'saved'=> '模板保存成功.'
+        'saved'=> '模板保存成功.',
+        'no_list_records' => '找不到記錄',
+        'delete_confirm' => '刪除選取的範本?',
+        'order_by' => '排序方式',
+        'type_not_permitted' => '您需要 ":permission" 權限才能管理 :type'
     ],
     'permissions' => [
         'name' => 'Cms',
         'manage_content' => '管理內容',
+        'manage_content_comment' => '此權限應僅授予受信任的使用者, 因為它允許直接存取主題的內容檔案.',
         'manage_assets' => '管理資源',
+        'manage_assets_comment' => '此權限應僅授予受信任的使用者, 因為它允許直接存取主題的資源檔案, 這些檔案會被合併並公開提供.',
         'manage_pages' => '管理頁面',
+        'manage_pages_comment' => '此權限應僅授予受信任的使用者, 因為它允許直接存取主題的頁面內容檔案, 包括啟用時的 PHP 程式碼.',
         'manage_layouts' => '管理佈局',
+        'manage_layouts_comment' => '此權限應僅授予受信任的使用者, 因為它允許直接存取主題的佈局檔案, 包括啟用時的 PHP 程式碼.',
         'manage_partials' => '管理部件',
-        'manage_themes' => '管理主題'
+        'manage_partials_comment' => '此權限應僅授予受信任的使用者, 因為它允許直接存取主題的部件檔案, 包括啟用時的 PHP 程式碼.',
+        'manage_themes' => '管理主題',
+        'manage_themes_comment' => '此權限應僅授予受信任的使用者, 因為它允許使用者新增主題, 變更現有主題或完全刪除主題.',
+        'manage_theme_options' => '設定活動主題的自訂選項'
+    ],
+    'theme_log' => [
+        'hint' => '此紀錄顯示管理員在後台區域對主題所做的任何變更.',
+        'menu_label' => '主題紀錄',
+        'menu_description' => '檢視對活動主題所做的變更.',
+        'empty_link' => '清空主題紀錄',
+        'empty_loading' => '正在清空主題紀錄...',
+        'empty_success' => '主題紀錄已清空',
+        'return_link' => '返回主題紀錄',
+        'id' => 'ID',
+        'id_label' => '紀錄 ID',
+        'created_at' => '日期與時間',
+        'user' => '使用者',
+        'type' => '類型',
+        'type_create' => '建立',
+        'type_update' => '更新',
+        'type_delete' => '刪除',
+        'theme_name' => '主題',
+        'theme_code' => '主題代碼',
+        'old_template' => '範本 (舊)',
+        'new_template' => '範本 (新)',
+        'template' => '範本',
+        'diff' => '變更',
+        'old_value' => '舊值',
+        'new_value' => '新值',
+        'preview_title' => '範本變更',
+        'template_updated' => '範本已更新',
+        'template_created' => '範本已建立',
+        'template_deleted' => '範本已刪除',
     ],
 ];

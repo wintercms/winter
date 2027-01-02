@@ -57,6 +57,10 @@ return [
         'weekdaysShort' => ['週日', '週一', '週二', '週三', '週四', '週五', '週六']
     ],
     'colorpicker' => [
+        'last_color' => '使用先前選取的顏色',
+        'aria_palette' => '顏色選取區域',
+        'aria_hue' => '色相選取滑桿',
+        'aria_opacity' => '不透明度選取滑桿',
         'choose' => '確定',
     ],
     'filter' => [
@@ -81,6 +85,22 @@ return [
             'reset_button_text' => '重置',
             'min_placeholder' => '最小值',
             'max_placeholder' => '最大值',
+        ],
+    ],
+    'eventlog' => [
+        'show_stacktrace' => '顯示堆疊追蹤',
+        'hide_stacktrace' => '隱藏堆疊追蹤',
+        'tabs' => [
+            'formatted' => '已格式化',
+            'raw' => '原始',
+        ],
+        'editor' => [
+            'title' => '原始碼編輯器',
+            'description' => '您的作業系統應設定為監聽其中一種 URL 配置。',
+            'openWith' => '開啟方式',
+            'remember_choice' => '記住本次工作階段選取的選項',
+            'open' => '開啟',
+            'cancel' => '取消',
         ],
     ]
 ];
